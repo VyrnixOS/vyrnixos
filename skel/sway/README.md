@@ -9,6 +9,10 @@ Vorlage für ein Home-Verzeichnis einer VyrnixOS-Sway-Sitzung mit dem Theme **Vy
 
 Enthalten: foot, gtk-3.0/gtk-4.0 (inkl. libadwaita-Overrides `gtk-4.0/gtk.css`), kdeglobals, kdenliverc (Farbschema Vyrnix, überspringt Kdenlives Quick Setup, das sonst BreezeDark erzwingt), mako, qt5ct, qt6ct, sway (`config.d/50-vyrnix-theme.conf`, wird über `include` aus der Haupt-Config geladen), swaylock, waybar, wofi.
 
+Außerdem: `schemas/90_vyrnix-skel-sway.gschema.override` kommt nach `/usr/share/glib-2.0/schemas/` und setzt die GSettings-Voreinstellungen (Theme, Icons, Cursor, Schriften, Textskalierung). Unter Wayland lesen GTK 3 und GTK 4 diese Werte aus GSettings und nicht aus `settings.ini`. Es sind nur Voreinstellungen, eigene Einstellungen des Benutzers haben Vorrang.
+
+**Bekannte Grenze:** Der Bildbetrachter Loupe malt die Fläche hinter Bildern mit einer fest im Programm hinterlegten Farbe (`#222226`, Loupe 51.2, `src/widgets/image.rs`). Sie lässt sich per Theme nicht ändern, und Arch-Pakete patchen wir nicht.
+
 Voraussetzungen: die Pakete `vyrnix-gtk-theme`, `vyrnix-qt-theme` und `vyrnix-kde-theme` (siehe `theme/`) sowie die Abhängigkeiten in `docs/packages.txt`. Die Farben und Kommentare der Adwaita-Vorlage sind based on Adwaita by The GNOME Project.
 
 ## Lizenz

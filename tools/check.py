@@ -152,10 +152,11 @@ try:
     from gi.repository import GLib
     for p in ("theme/vyrnix-gtk-theme/index.theme", "skel/sway/.config/gtk-3.0/settings.ini",
               "skel/sway/.config/gtk-4.0/settings.ini", "theme/vyrnix-kde-theme/color-schemes/Vyrnix.colors",
-              "skel/sway/.config/kdeglobals", "skel/sway/.config/kdenliverc"):
+              "skel/sway/.config/kdeglobals", "skel/sway/.config/kdenliverc",
+              "skel/sway/schemas/90_vyrnix-skel-sway.gschema.override"):
         k = GLib.KeyFile()
         k.load_from_file(p, GLib.KeyFileFlags.NONE)
-    report("GKeyFile liest index.theme, settings.ini, Vyrnix.colors, kdeglobals, kdenliverc", True)
+    report("GKeyFile liest index.theme, settings.ini, Vyrnix.colors, kdeglobals, kdenliverc, gschema.override", True)
 except ImportError:
     print("[--] GKeyFile-Prüfung übersprungen (PyGObject fehlt)")
 try:

@@ -11,7 +11,7 @@ GTK-Theme **Vyrnix** (Dark) für VyrnixOS, based on Adwaita by The GNOME Project
 - `gtk-4.0/gtk.css`: ausschließlich `@define-color`-Overrides der libadwaita-Named-Colors. Für libadwaita-Apps muss dieselbe Datei auch unter `~/.config/gtk-4.0/gtk.css` liegen (siehe `skel/sway`).
 - `index.theme`: Metadaten, Anzeigename `Vyrnix`.
 
-Installation (später als Paket): Ordner nach `/usr/share/themes/vyrnix-gtk-theme/` und `gtk-theme-name=vyrnix-gtk-theme` setzen (unter Wayland zusätzlich `gsettings set org.gnome.desktop.interface gtk-theme 'vyrnix-gtk-theme'`).
+Installation (später als Paket): Ordner nach `/usr/share/themes/vyrnix-gtk-theme/` und `gtk-theme-name=vyrnix-gtk-theme` setzen (unter Wayland zählt `org.gnome.desktop.interface gtk-theme` in GSettings; die Voreinstellung dafür liefert `vyrnix-skel-sway`, siehe `skel/sway/README.md`).
 
 ## Lizenz
 

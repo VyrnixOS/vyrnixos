@@ -8,7 +8,7 @@
 
 pkgbase=vyrnix-theme
 pkgname=(vyrnix-gtk-theme vyrnix-icon-theme vyrnix-qt-theme vyrnix-kde-theme vyrnix-skel-sway)
-pkgver=0.2.2
+pkgver=0.2.3
 pkgrel=1
 pkgdesc='Vyrnix theme for VyrnixOS'
 arch=('any')
@@ -103,7 +103,9 @@ package_vyrnix-skel-sway() {
   pkgdesc='Default Sway session configuration with the Vyrnix theme for new users (/etc/skel)'
   license=('MIT')
   # bash: Interpreter von waybar/scripts/clock.sh (von namcap gemeldet), util-linux: cal in clock.sh
-  depends=('vyrnix-gtk-theme' 'vyrnix-icon-theme' 'vyrnix-qt-theme' 'vyrnix-kde-theme' 'bash' 'util-linux')
+  # gsettings-desktop-schemas: owns org.gnome.desktop.interface, which the schema override sets
+  depends=('vyrnix-gtk-theme' 'vyrnix-icon-theme' 'vyrnix-qt-theme' 'vyrnix-kde-theme' 'bash' 'util-linux'
+           'gsettings-desktop-schemas')
   optdepends=('sway: Wayland compositor the configuration is made for'
               'foot: terminal emulator (foot.ini)'
               'mako: notification daemon (mako/config)'
@@ -134,5 +136,8 @@ package_vyrnix-skel-sway() {
           'etc/skel/.config/wofi/style.css')
 
   _install_tree "$srcdir/vyrnixos/skel/sway/.config" "$pkgdir/etc/skel/.config"
+  # GSettings defaults (theme, icons, fonts) for GTK under Wayland; glib2's hook compiles them
+  install -Dm644 "$srcdir/vyrnixos/skel/sway/schemas/90_vyrnix-skel-sway.gschema.override" \
+    "$pkgdir/usr/share/glib-2.0/schemas/90_vyrnix-skel-sway.gschema.override"
   _install_legal skel/sway
 }

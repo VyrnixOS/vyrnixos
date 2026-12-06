@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Vyrnix defaults for GSettings, installed to /usr/share/glib-2.0/schemas/
+# (glib2's pacman hook recompiles the schemas).
+#
+# Under Wayland, GTK 3 and GTK 4 take theme, icons, cursor, fonts and text
+# scaling from org.gnome.desktop.interface, not from ~/.config/gtk-3.0/settings.ini.
+# Without these defaults a new user gets Adwaita (blue accents) in GTK 3
+# applications such as wofi. They are defaults only: values a user sets with
+# gsettings or a settings application still win.
+# Same values as skel gtk-3.0/settings.ini and docs/gsettings.txt.
+
+[org.gnome.desktop.interface]
+color-scheme='prefer-dark'
+gtk-theme='vyrnix-gtk-theme'
+icon-theme='vyrnix-icon-theme'
+cursor-theme='Adwaita'
+font-name='Adwaita Sans 9'
+document-font-name='Adwaita Sans 9'
+monospace-font-name='Adwaita Mono 10'
+# 0.96 matches gtk-xft-dpi=94372 (96 dpi x 1024 x 0.96) in settings.ini
+text-scaling-factor=0.96

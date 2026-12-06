@@ -1,13 +1,13 @@
 pkgbase = vyrnix-theme
 	pkgdesc = Vyrnix theme for VyrnixOS
-	pkgver = 0.2.2
+	pkgver = 0.2.3
 	pkgrel = 1
 	url = https://vyrnixos.org
 	arch = any
 	license = MIT
 	makedepends = git
 	makedepends = util-linux
-	source = vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=theme-v0.2.2
+	source = vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=theme-v0.2.3
 	sha256sums = SKIP
 
 pkgname = vyrnix-gtk-theme
@@ -47,6 +47,7 @@ pkgname = vyrnix-skel-sway
 	depends = vyrnix-kde-theme
 	depends = bash
 	depends = util-linux
+	depends = gsettings-desktop-schemas
 	optdepends = sway: Wayland compositor the configuration is made for
 	optdepends = foot: terminal emulator (foot.ini)
 	optdepends = mako: notification daemon (mako/config)
