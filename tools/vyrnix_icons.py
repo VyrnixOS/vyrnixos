@@ -19,7 +19,8 @@ import re
 import shutil
 import sys
 
-SRC = "/usr/share/icons/Papirus"
+# VYRNIX_PAPIRUS only for tests (e.g. an empty directory = "Papirus missing")
+SRC = os.environ.get("VYRNIX_PAPIRUS", "/usr/share/icons/Papirus")
 DST = "theme/vyrnix-icon-theme"
 SIZES = ["22x22", "24x24", "32x32", "48x48", "64x64"]
 DIRLINKS = {"96x96/places": "../64x64/places", "128x128/places": "../48x48/places"}
@@ -164,18 +165,30 @@ def check():
     # Nur Farbwerte geändert: neue Farben zurückübersetzen -> muss byteweise dem Original gleichen
     inv = {v: k for k, v in MAP.items()}
     pat = re.compile("|".join(map(re.escape, inv)), re.I)
-    diff, olds, foreign = [], [], set()
+    diff, olds, foreign, noorig = [], [], set(), []
     n = 0
     for s, name, p in svgs():
         n += 1
         t = open(p, encoding="utf-8").read()
-        if pat.sub(lambda m: inv[m.group(0).lower()], t) != open(f"{SRC}/{s}/places/{name}", encoding="utf-8").read():
+        orig = f"{SRC}/{s}/places/{name}"
+        # the comparison needs the installed Papirus; without it (e.g. a fresh
+        # clone on a system without papirus-icon-theme) only this check is skipped
+        if not os.path.isfile(orig):
+            noorig.append(orig)
+        elif pat.sub(lambda m: inv[m.group(0).lower()], t) != open(orig, encoding="utf-8").read():
             diff.append(p)
         cs = {c.lower() for c in re.findall(r"#[0-9a-fA-F]{3,8}\b", t)}
         if cs & set(MAP):
             olds.append(p)
         foreign |= cs - set(MAP.values()) - KEEP
-    rep("Diff zum Original nur Farbwerte", not diff, f"{n} SVGs" if not diff else str(diff[:5]))
+    if not os.path.isdir(SRC):
+        print(f"[--] Diff zum Original übersprungen (Papirus fehlt: {SRC})")
+    elif noorig and len(noorig) == n:
+        print(f"[--] Diff zum Original übersprungen (keine der {n} Vorlagen in {SRC})")
+    else:
+        if noorig:
+            print(f"[--] {len(noorig)} von {n} Vorlagen fehlen in {SRC} (andere Papirus-Version?), nicht verglichen")
+        rep("Diff zum Original nur Farbwerte", not diff, f"{n - len(noorig)} SVGs" if not diff else str(diff[:5]))
     rep("keine alten Ordnerfarben (#e25252, #bf4b4b)", not olds, str(olds[:5]))
     rep("nur #e0524d/#ab2b28 neu, sonst unveränderte Symbolfarben", not foreign, str(sorted(foreign)))
 
