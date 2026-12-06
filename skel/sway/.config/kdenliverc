@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+# Vyrnix (Dark) - Kdenlive defaults for the Sway session.
+#
+# Kdenlive keeps its own colour scheme in [UiSettings] and does not follow
+# kdeglobals. Outside Plasma an empty entry means Breeze Light.
+[UiSettings]
+ColorScheme=Vyrnix
+
+# Kdenlive treats a missing [version] group as its first start and then shows
+# the "Quick Setup" page, which switches to BreezeDark unconditionally
+# (src/dialogs/splash.cpp, Splash::switchPalette in Kdenlive 26.08.3) and so
+# overwrites ColorScheme above. With this group present Kdenlive skips only that
+# page: hardware/FFmpeg detection still runs (MainWindow::readOptions checks
+# sdlAudioBackend) and Kdenlive writes its real version here.
+[version]
+version=0

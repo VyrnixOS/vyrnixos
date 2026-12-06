@@ -1,13 +1,13 @@
 pkgbase = vyrnix-theme
 	pkgdesc = Vyrnix theme for VyrnixOS
-	pkgver = 0.2.1
-	pkgrel = 2
+	pkgver = 0.2.2
+	pkgrel = 1
 	url = https://vyrnixos.org
 	arch = any
 	license = MIT
 	makedepends = git
 	makedepends = util-linux
-	source = vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=theme-v0.2.1
+	source = vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=theme-v0.2.2
 	sha256sums = SKIP
 
 pkgname = vyrnix-gtk-theme
@@ -64,6 +64,7 @@ pkgname = vyrnix-skel-sway
 	backup = etc/skel/.config/gtk-4.0/gtk.css
 	backup = etc/skel/.config/gtk-4.0/settings.ini
 	backup = etc/skel/.config/kdeglobals
+	backup = etc/skel/.config/kdenliverc
 	backup = etc/skel/.config/mako/config
 	backup = etc/skel/.config/qt5ct/qt5ct.conf
 	backup = etc/skel/.config/qt6ct/qt6ct.conf

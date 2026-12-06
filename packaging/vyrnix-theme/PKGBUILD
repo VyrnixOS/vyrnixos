@@ -8,8 +8,8 @@
 
 pkgbase=vyrnix-theme
 pkgname=(vyrnix-gtk-theme vyrnix-icon-theme vyrnix-qt-theme vyrnix-kde-theme vyrnix-skel-sway)
-pkgver=0.2.1
-pkgrel=2
+pkgver=0.2.2
+pkgrel=1
 pkgdesc='Vyrnix theme for VyrnixOS'
 arch=('any')
 url='https://vyrnixos.org'
@@ -121,6 +121,7 @@ package_vyrnix-skel-sway() {
           'etc/skel/.config/gtk-4.0/gtk.css'
           'etc/skel/.config/gtk-4.0/settings.ini'
           'etc/skel/.config/kdeglobals'
+          'etc/skel/.config/kdenliverc'
           'etc/skel/.config/mako/config'
           'etc/skel/.config/qt5ct/qt5ct.conf'
           'etc/skel/.config/qt6ct/qt6ct.conf'
