@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+# Build-Ausgaben und temporäre Bauordner (makepkg), nicht committen
+out/
+build/
+srcdest/
+src/
+pkg/
+test-screenshots/
+*.pkg.tar.*
+*.log

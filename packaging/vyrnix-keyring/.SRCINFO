@@ -1,0 +1,14 @@
+pkgbase = vyrnix-keyring
+	pkgdesc = VyrnixOS PGP keyring for pacman
+	pkgver = 20261206
+	pkgrel = 2
+	url = https://vyrnixos.org
+	install = vyrnix-keyring.install
+	arch = any
+	license = MIT
+	makedepends = git
+	depends = pacman
+	source = vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=keyring-v20261206
+	sha256sums = SKIP
+
+pkgname = vyrnix-keyring

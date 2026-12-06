@@ -1,0 +1,68 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+
+# mako – Vyrnix
+# Schrift wie der Rest des Systems: Adwaita Sans, ×0.96 (10 → 9.6)
+
+# ── Layout ──────────────────────────────────────────────
+anchor=top-right
+layer=top
+outer-margin=10
+margin=6,10
+width=380
+height=200
+padding=14,16
+border-size=1
+border-radius=12
+max-visible=5
+sort=-time
+
+# ── Typografie ──────────────────────────────────────────
+font=Adwaita Sans 9.6
+markup=1
+format=<b>%s</b>\n<span alpha="78%%">%b</span>
+text-alignment=left
+
+# ── Farben (Vyrnix) ─────────────────────────────────────
+background-color=#1f2728f5
+text-color=#e2e2d6
+border-color=#e2e2d61a
+progress-color=over #ab2b28
+
+# ── Icons ───────────────────────────────────────────────
+icons=1
+icon-path=/usr/share/icons/vyrnix-icon-theme:/usr/share/icons/Papirus-Dark:/usr/share/icons/Papirus:/usr/share/icons/hicolor:/var/lib/flatpak/exports/share/icons/hicolor
+max-icon-size=40
+icon-location=left
+icon-border-radius=8
+
+# ── Verhalten ───────────────────────────────────────────
+default-timeout=6000
+ignore-timeout=0
+history=1
+max-history=50
+group-by=app-name
+
+# ── Dringlichkeit ───────────────────────────────────────
+[urgency=low]
+text-color=#e2e2d6b3
+border-color=#e2e2d60f
+default-timeout=4000
+
+[urgency=critical]
+background-color=#ab2b28f5
+text-color=#f0eee2
+border-color=#e0524d
+default-timeout=0
+layer=overlay
+
+# Gruppierte Benachrichtigungen: Anzahl anzeigen
+[grouped]
+format=<b>%s</b>  <span alpha="55%%">(%g)</span>\n<span alpha="78%%">%b</span>
+
+# Nicht stören (makoctl mode -t dnd)
+[mode=dnd]
+invisible=1
+
+[mode=dnd urgency=critical]
+invisible=0

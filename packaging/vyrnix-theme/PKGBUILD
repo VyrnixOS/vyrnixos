@@ -1,0 +1,137 @@
+# Maintainer: The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Split-Paket für das Theme "Vyrnix" (Dark) des vyrnix-repo.
+# license=() je Paket ist mit packaging/spdx_licenses.py aus den SPDX-Köpfen und der
+# REUSE.toml der Dateien ermittelt, die tatsächlich im jeweiligen Paket landen.
+
+pkgbase=vyrnix-theme
+pkgname=(vyrnix-gtk-theme vyrnix-icon-theme vyrnix-qt-theme vyrnix-kde-theme vyrnix-skel-sway)
+pkgver=0.2.1
+pkgrel=2
+pkgdesc='Vyrnix theme for VyrnixOS'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+makedepends=('git' 'util-linux')   # util-linux: Abhängigkeit von vyrnix-skel-sway (Split-Paket, namcap)
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=theme-v${pkgver}")
+sha256sums=('SKIP')
+
+# Kopiert einen Baum (Symlinks bleiben relativ erhalten) und normalisiert die Rechte:
+# Verzeichnisse 755, Dateien 644, im Git ausführbare Dateien 755.
+_install_tree() {
+  local src=$1 dst=$2
+  install -dm755 "$dst"
+  cp -a --no-preserve=ownership "$src"/. "$dst"/
+  find "$dst" -type d -exec chmod 755 {} +
+  find "$dst" -type f ! -perm -u+x -exec chmod 644 {} +
+  find "$dst" -type f -perm -u+x -exec chmod 755 {} +
+}
+
+# LICENSE, LICENSES/ und THIRD-PARTY-NOTICES.md nach /usr/share/licenses/<pkg>/,
+# README.md nach /usr/share/doc/<pkg>/
+_install_legal() {
+  local part="$srcdir/vyrnixos/$1"
+  install -Dm644 "$part/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  _install_tree "$part/LICENSES" "$pkgdir/usr/share/licenses/$pkgname/LICENSES"
+  if [[ -f $part/THIRD-PARTY-NOTICES.md ]]; then
+    install -Dm644 "$part/THIRD-PARTY-NOTICES.md" "$pkgdir/usr/share/licenses/$pkgname/THIRD-PARTY-NOTICES.md"
+  fi
+  install -Dm644 "$part/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}
+
+package_vyrnix-gtk-theme() {
+  pkgdesc='Vyrnix dark GTK 3 theme and libadwaita colour overrides for VyrnixOS'
+  license=('LGPL-2.1-or-later' 'MIT')
+  optdepends=('gtk3: GTK 3 applications use the theme'
+              'gtk4: GTK 4 applications read the colour overrides from gtk-4.0/gtk.css'
+              'libadwaita: libadwaita applications use the @define-color overrides')
+
+  local t="$srcdir/vyrnixos/theme/vyrnix-gtk-theme"
+  local d="$pkgdir/usr/share/themes/vyrnix-gtk-theme"
+  install -Dm644 "$t/index.theme" "$d/index.theme"
+  install -Dm644 "$t/gtk-3.0/gtk.css" "$d/gtk-3.0/gtk.css"
+  install -Dm644 "$t/gtk-4.0/gtk.css" "$d/gtk-4.0/gtk.css"
+  _install_legal theme/vyrnix-gtk-theme
+}
+
+package_vyrnix-icon-theme() {
+  pkgdesc='Vyrnix icon theme: Papirus-Dark with folders in VyrnixOS red'
+  license=('CC-BY-SA-4.0' 'GPL-3.0-only' 'LGPL-3.0-only' 'MIT')
+  depends=('papirus-icon-theme' 'hicolor-icon-theme')
+
+  local t="$srcdir/vyrnixos/theme/vyrnix-icon-theme"
+  local d="$pkgdir/usr/share/icons/vyrnix-icon-theme"
+  install -Dm644 "$t/index.theme" "$d/index.theme"
+  local s
+  for s in 22x22 24x24 32x32 48x48 64x64 96x96 128x128; do
+    _install_tree "$t/$s" "$d/$s"
+  done
+  for s in 22x22@2x 24x24@2x 32x32@2x 48x48@2x 64x64@2x; do
+    cp -a --no-preserve=ownership "$t/$s" "$d/$s"        # relativer Ordner-Symlink
+  done
+  _install_legal theme/vyrnix-icon-theme
+  install -Dm644 "$t/REUSE.toml" "$pkgdir/usr/share/licenses/$pkgname/REUSE.toml"
+  # Der Icon-Cache wird vom pacman-Hook gtk-update-icon-cache.hook erzeugt.
+}
+
+package_vyrnix-qt-theme() {
+  pkgdesc='Vyrnix dark colour scheme for qt5ct and qt6ct'
+  license=('MIT')
+  optdepends=('qt5ct: apply the colour scheme to Qt 5 applications'
+              'qt6ct: apply the colour scheme to Qt 6 applications')
+
+  local t="$srcdir/vyrnixos/theme/vyrnix-qt-theme"
+  install -Dm644 "$t/qt5ct/colors/vyrnix.conf" "$pkgdir/usr/share/qt5ct/colors/vyrnix.conf"
+  install -Dm644 "$t/qt6ct/colors/vyrnix.conf" "$pkgdir/usr/share/qt6ct/colors/vyrnix.conf"
+  _install_legal theme/vyrnix-qt-theme
+}
+
+package_vyrnix-kde-theme() {
+  pkgdesc='Vyrnix dark KDE colour scheme'
+  license=('MIT')
+  optdepends=('plasma-workspace: apply the colour scheme with plasma-apply-colorscheme')
+
+  local t="$srcdir/vyrnixos/theme/vyrnix-kde-theme"
+  install -Dm644 "$t/color-schemes/Vyrnix.colors" "$pkgdir/usr/share/color-schemes/Vyrnix.colors"
+  _install_legal theme/vyrnix-kde-theme
+}
+
+package_vyrnix-skel-sway() {
+  pkgdesc='Default Sway session configuration with the Vyrnix theme for new users (/etc/skel)'
+  license=('MIT')
+  # bash: Interpreter von waybar/scripts/clock.sh (von namcap gemeldet), util-linux: cal in clock.sh
+  depends=('vyrnix-gtk-theme' 'vyrnix-icon-theme' 'vyrnix-qt-theme' 'vyrnix-kde-theme' 'bash' 'util-linux')
+  optdepends=('sway: Wayland compositor the configuration is made for'
+              'foot: terminal emulator (foot.ini)'
+              'mako: notification daemon (mako/config)'
+              'waybar: status bar (waybar/config.jsonc, style.css)'
+              'wofi: application launcher (wofi/config, style.css)'
+              'swaylock: screen locker (swaylock/config)'
+              'qt5ct: Qt 5 theming (qt5ct.conf)'
+              'qt6ct: Qt 6 theming (qt6ct.conf)'
+              'adwaita-fonts: Adwaita Sans/Mono fonts used by the configuration'
+              'adwaita-cursors: Adwaita cursor theme used by GTK settings'
+              'adwaita-icon-theme: fallback icons'
+              'gnome-themes-extra: Adwaita-dark for legacy GTK 2 applications')
+  backup=('etc/skel/.config/foot/foot.ini'
+          'etc/skel/.config/gtk-3.0/settings.ini'
+          'etc/skel/.config/gtk-4.0/gtk.css'
+          'etc/skel/.config/gtk-4.0/settings.ini'
+          'etc/skel/.config/kdeglobals'
+          'etc/skel/.config/mako/config'
+          'etc/skel/.config/qt5ct/qt5ct.conf'
+          'etc/skel/.config/qt6ct/qt6ct.conf'
+          'etc/skel/.config/sway/config.d/50-vyrnix-theme.conf'
+          'etc/skel/.config/swaylock/config'
+          'etc/skel/.config/waybar/config.jsonc'
+          'etc/skel/.config/waybar/scripts/clock.sh'
+          'etc/skel/.config/waybar/style.css'
+          'etc/skel/.config/wofi/config'
+          'etc/skel/.config/wofi/style.css')
+
+  _install_tree "$srcdir/vyrnixos/skel/sway/.config" "$pkgdir/etc/skel/.config"
+  _install_legal skel/sway
+}

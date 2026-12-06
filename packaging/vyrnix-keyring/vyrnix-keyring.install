@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Import the VyrnixOS key into the pacman keyring and trust it
+# (pacman-key --populate vyrnix, see man pacman-key).
+# Unlike a silent skip, tell the user what to do if the pacman keyring
+# has not been initialised yet; pacman-key's own error stays visible.
+
+_populate_vyrnix() {
+  if ! /usr/bin/pacman-key --list-keys >/dev/null 2>&1; then
+    echo "==> vyrnix-keyring: the pacman keyring is not initialised (pacman-key --list-keys failed)."
+    echo "    The VyrnixOS key was NOT imported. Run as root:"
+    echo "      pacman-key --init"
+    echo "      pacman-key --populate archlinux vyrnix"
+    return 0
+  fi
+  if ! /usr/bin/pacman-key --populate vyrnix; then
+    echo "==> vyrnix-keyring: 'pacman-key --populate vyrnix' failed (see the error above)."
+    echo "    Packages from [vyrnix] will be rejected until this is fixed."
+  fi
+}
+
+post_install() {
+  _populate_vyrnix
+}
+
+post_upgrade() {
+  _populate_vyrnix
+}

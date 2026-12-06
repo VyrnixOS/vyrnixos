@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+version = 1
+
+[[annotations]]
+path = ["**/*.svg"]
+SPDX-FileCopyrightText = [
+  "2016-2026 Papirus Development Team",
+  "2026 The VyrnixOS Authors <https://vyrnixos.org>",
+]
+SPDX-License-Identifier = "GPL-3.0-only"

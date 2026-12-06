@@ -1,0 +1,69 @@
+/*
+ * SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+ * SPDX-License-Identifier: MIT
+ */
+
+/* Vyrnix (Dark) – libadwaita/GTK4: ausschließlich Farb-Overrides der Named Colors */
+
+/* Akzent (Primär: BSD-Rot) */
+@define-color accent_bg_color #ab2b28;
+@define-color accent_fg_color #f0eee2;
+@define-color accent_color #e0524d;
+
+/* Destruktiv (Orange, unterscheidbar vom Primär-Rot) */
+@define-color destructive_bg_color #c4622d;
+@define-color destructive_fg_color #f0eee2;
+@define-color destructive_color #e8874f;
+
+/* Status */
+@define-color success_bg_color #8a9a3c;
+@define-color success_fg_color #f0eee2;
+@define-color success_color #b0bf58;
+@define-color warning_bg_color #c9952a;
+@define-color warning_fg_color rgba(20, 26, 27, 0.8);
+@define-color warning_color #e6b84a;
+@define-color error_bg_color #c4622d;
+@define-color error_fg_color #f0eee2;
+@define-color error_color #e0524d;
+
+/* Fenster und Views */
+@define-color window_bg_color #1a2122;
+@define-color window_fg_color #e2e2d6;
+@define-color view_bg_color #141a1b;
+@define-color view_fg_color #e2e2d6;
+
+/* Headerbar */
+@define-color headerbar_bg_color #1f2728;
+@define-color headerbar_fg_color #e2e2d6;
+@define-color headerbar_border_color #e2e2d6;
+@define-color headerbar_backdrop_color #1a2122;
+@define-color headerbar_shade_color rgba(20, 26, 27, 0.36);
+@define-color headerbar_darker_shade_color rgba(20, 26, 27, 0.9);
+
+/* Sidebars */
+@define-color sidebar_bg_color #1f2728;
+@define-color sidebar_fg_color #e2e2d6;
+@define-color sidebar_backdrop_color #1a2122;
+@define-color sidebar_shade_color rgba(20, 26, 27, 0.25);
+@define-color sidebar_border_color rgba(20, 26, 27, 0.36);
+@define-color secondary_sidebar_bg_color #1f2728;
+@define-color secondary_sidebar_fg_color #e2e2d6;
+@define-color secondary_sidebar_backdrop_color #1a2122;
+@define-color secondary_sidebar_shade_color rgba(20, 26, 27, 0.25);
+@define-color secondary_sidebar_border_color rgba(20, 26, 27, 0.36);
+
+/* Karten, Dialoge, Popover, Thumbnails */
+@define-color card_bg_color #263031;
+@define-color card_fg_color #e2e2d6;
+@define-color card_shade_color rgba(20, 26, 27, 0.36);
+@define-color dialog_bg_color #1f2728;
+@define-color dialog_fg_color #e2e2d6;
+@define-color popover_bg_color #263031;
+@define-color popover_fg_color #e2e2d6;
+@define-color popover_shade_color rgba(20, 26, 27, 0.25);
+@define-color thumbnail_bg_color #263031;
+@define-color thumbnail_fg_color #e2e2d6;
+
+/* Sonstiges */
+@define-color shade_color rgba(20, 26, 27, 0.25);
+@define-color scrollbar_outline_color rgba(20, 26, 27, 0.5);

@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+
+gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+gsettings set org.gnome.desktop.interface gtk-theme 'vyrnix-gtk-theme'
+gsettings set org.gnome.desktop.interface icon-theme 'vyrnix-icon-theme'
+gsettings set org.gnome.desktop.interface cursor-theme 'Adwaita'

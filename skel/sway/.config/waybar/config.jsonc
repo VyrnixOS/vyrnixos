@@ -1,0 +1,113 @@
+// SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+// SPDX-License-Identifier: MIT
+
+// waybar – Vyrnix (passend zu mako & wofi)
+{
+    "layer": "top",
+    "position": "top",
+    "height": 32,
+    "spacing": 6,
+    "modules-left": [
+        "sway/workspaces",
+        "sway/mode",
+        "sway/scratchpad"
+    ],
+    "modules-center": [
+        "custom/clock"
+    ],
+    "modules-right": [
+        "wireplumber",
+        "wireplumber#source",
+        "cpu",
+        "temperature",
+        "backlight",
+        "battery",
+        "tray"
+    ],
+    "sway/workspaces": {
+        "disable-scroll": false,
+        "all-outputs": false,
+        "format": "{name}"
+    },
+    "sway/mode": {
+        "format": "{}"
+    },
+    "sway/scratchpad": {
+        "format": "󰆄 {count}",
+        "show-empty": false,
+        "tooltip": true,
+        "tooltip-format": "{app}: {title}"
+    },
+    "custom/clock": {
+        "exec": "$HOME/.config/waybar/scripts/clock.sh",
+        "return-type": "json",
+        "interval": 1,
+        "tooltip": true
+    },
+    "wireplumber": {
+        "format": "{icon}  {volume}%",
+        "format-muted": "󰝟  stumm",
+        "format-icons": [
+            "󰕿",
+            "󰖀",
+            "󰕾"
+        ],
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "scroll-step": 2,
+        "tooltip-format": "{node_name}"
+    },
+    "wireplumber#source": {
+        "node-type": "Audio/Source",
+        "format": "󰍬  {volume}%",
+        "format-muted": "󰍭  stumm",
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+        "scroll-step": 2,
+        "tooltip-format": "{node_name}"
+    },
+    "cpu": {
+        "interval": 2,
+        "format": "󰻠  {usage}%",
+        "tooltip": true
+    },
+    "temperature": {
+        "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
+        "input-filename": "temp1_input",
+        "interval": 2,
+        "critical-threshold": 85,
+        "format": "󰔏  {temperatureC}°C",
+        "tooltip": false
+    },
+    "backlight": {
+        "device": "amdgpu_bl1",
+        "format": "{icon}  {percent}%",
+        "format-icons": [
+            "󰃞",
+            "󰃟",
+            "󰃠"
+        ],
+        "on-scroll-up": "brightnessctl -q set 2%+",
+        "on-scroll-down": "brightnessctl -q set 2%-",
+        "tooltip": false
+    },
+    "battery": {
+        "states": {
+            "warning": 20,
+            "critical": 10
+        },
+        "format": "{icon}  {capacity}%",
+        "format-charging": "󰂄  {capacity}%",
+        "format-plugged": "󰚥  {capacity}%",
+        "format-icons": [
+            "󰁺",
+            "󰁼",
+            "󰁾",
+            "󰂀",
+            "󰁹"
+        ],
+        "tooltip-format": "{timeTo}\n{power:.1f} W"
+    },
+    "tray": {
+        "icon-size": 16,
+        "spacing": 8
+    }
+}

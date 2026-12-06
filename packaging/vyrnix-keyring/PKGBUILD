@@ -1,0 +1,29 @@
+# Maintainer: The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS package signing key for pacman (keyring/ in the repository).
+# pkgver is the date of the keyring content, like archlinux-keyring, so that
+# every key change (extension, new subkey, revocation) is a higher version.
+
+pkgname=vyrnix-keyring
+pkgver=20261206
+pkgrel=2
+pkgdesc='VyrnixOS PGP keyring for pacman'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+depends=('pacman')
+makedepends=('git')
+install=vyrnix-keyring.install
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=keyring-v${pkgver}")
+sha256sums=('SKIP')
+
+package() {
+  local k="$srcdir/vyrnixos/keyring"
+  install -Dm644 -t "$pkgdir/usr/share/pacman/keyrings/" \
+    "$k/vyrnix.gpg" "$k/vyrnix-trusted" "$k/vyrnix-revoked"
+  install -Dm644 "$k/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$k/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

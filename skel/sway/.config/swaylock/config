@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+
+# swaylock – Vyrnix (passend zu mako, wofi, waybar)
+color=141a1b
+font=Adwaita Sans
+font-size=22
+indicator-radius=96
+indicator-thickness=6
+show-failed-attempts
+ignore-empty-password
+indicator-caps-lock
+daemonize
+
+# Ring
+ring-color=3d494a
+ring-clear-color=e6b84a
+ring-caps-lock-color=e6b84a
+ring-ver-color=78aeb8
+ring-wrong-color=e0524d
+key-hl-color=ab2b28
+bs-hl-color=e8874f
+caps-lock-key-hl-color=ab2b28
+caps-lock-bs-hl-color=e8874f
+
+# Innenfläche
+inside-color=1f2728cc
+inside-clear-color=1f2728cc
+inside-caps-lock-color=1f2728cc
+inside-ver-color=1f2728cc
+inside-wrong-color=1f2728cc
+
+# Text
+text-color=e2e2d6
+text-clear-color=e6b84a
+text-caps-lock-color=e6b84a
+text-ver-color=78aeb8
+text-wrong-color=e0524d
+
+# keine Trennlinien
+line-color=141a1b00
+line-clear-color=141a1b00
+line-caps-lock-color=141a1b00
+line-ver-color=141a1b00
+line-wrong-color=141a1b00
+separator-color=141a1b00
+layout-bg-color=141a1b00
+layout-border-color=141a1b00
+layout-text-color=e2e2d6

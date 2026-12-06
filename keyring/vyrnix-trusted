@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Ownertrust for pacman-key --populate (format of gpg --export-ownertrust).
+# 4 = full trust: VyrnixOS Package Signing (primary key, certify only).
+43B70B588E1FFA7765A71D80A283370706D1A125:4:

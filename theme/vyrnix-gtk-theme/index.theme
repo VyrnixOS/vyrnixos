@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: The GNOME Project
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: LGPL-2.1-or-later
+#
+# Based on Adwaita-dark/index.theme from gnome-themes-extra 3.28.
+# Changes: renamed, translations removed.
+
+[X-GNOME-Metatheme]
+Name=Vyrnix
+Type=X-GNOME-Metatheme
+Comment=VyrnixOS dark theme
+Encoding=UTF-8
+GtkTheme=vyrnix-gtk-theme
+IconTheme=Adwaita
+CursorTheme=Adwaita
+CursorSize=24

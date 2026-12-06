@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+__pycache__/
+
+# Geheimnisse: nie ins Repository
+*.key
+*.pem
+*.p12
+*.pfx
+id_*
+!id_*.pub
+.env
+.env*
+secrets/
+
+# Build-Reste
+packaging/out/
+*.pkg.tar.*
+*.log
+*~
+*.swp

@@ -1,0 +1,76 @@
+pkgbase = vyrnix-theme
+	pkgdesc = Vyrnix theme for VyrnixOS
+	pkgver = 0.2.1
+	pkgrel = 2
+	url = https://vyrnixos.org
+	arch = any
+	license = MIT
+	makedepends = git
+	makedepends = util-linux
+	source = vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=theme-v0.2.1
+	sha256sums = SKIP
+
+pkgname = vyrnix-gtk-theme
+	pkgdesc = Vyrnix dark GTK 3 theme and libadwaita colour overrides for VyrnixOS
+	license = LGPL-2.1-or-later
+	license = MIT
+	optdepends = gtk3: GTK 3 applications use the theme
+	optdepends = gtk4: GTK 4 applications read the colour overrides from gtk-4.0/gtk.css
+	optdepends = libadwaita: libadwaita applications use the @define-color overrides
+
+pkgname = vyrnix-icon-theme
+	pkgdesc = Vyrnix icon theme: Papirus-Dark with folders in VyrnixOS red
+	license = CC-BY-SA-4.0
+	license = GPL-3.0-only
+	license = LGPL-3.0-only
+	license = MIT
+	depends = papirus-icon-theme
+	depends = hicolor-icon-theme
+
+pkgname = vyrnix-qt-theme
+	pkgdesc = Vyrnix dark colour scheme for qt5ct and qt6ct
+	license = MIT
+	optdepends = qt5ct: apply the colour scheme to Qt 5 applications
+	optdepends = qt6ct: apply the colour scheme to Qt 6 applications
+
+pkgname = vyrnix-kde-theme
+	pkgdesc = Vyrnix dark KDE colour scheme
+	license = MIT
+	optdepends = plasma-workspace: apply the colour scheme with plasma-apply-colorscheme
+
+pkgname = vyrnix-skel-sway
+	pkgdesc = Default Sway session configuration with the Vyrnix theme for new users (/etc/skel)
+	license = MIT
+	depends = vyrnix-gtk-theme
+	depends = vyrnix-icon-theme
+	depends = vyrnix-qt-theme
+	depends = vyrnix-kde-theme
+	depends = bash
+	depends = util-linux
+	optdepends = sway: Wayland compositor the configuration is made for
+	optdepends = foot: terminal emulator (foot.ini)
+	optdepends = mako: notification daemon (mako/config)
+	optdepends = waybar: status bar (waybar/config.jsonc, style.css)
+	optdepends = wofi: application launcher (wofi/config, style.css)
+	optdepends = swaylock: screen locker (swaylock/config)
+	optdepends = qt5ct: Qt 5 theming (qt5ct.conf)
+	optdepends = qt6ct: Qt 6 theming (qt6ct.conf)
+	optdepends = adwaita-fonts: Adwaita Sans/Mono fonts used by the configuration
+	optdepends = adwaita-cursors: Adwaita cursor theme used by GTK settings
+	optdepends = adwaita-icon-theme: fallback icons
+	optdepends = gnome-themes-extra: Adwaita-dark for legacy GTK 2 applications
+	backup = etc/skel/.config/foot/foot.ini
+	backup = etc/skel/.config/gtk-3.0/settings.ini
+	backup = etc/skel/.config/gtk-4.0/gtk.css
+	backup = etc/skel/.config/gtk-4.0/settings.ini
+	backup = etc/skel/.config/kdeglobals
+	backup = etc/skel/.config/mako/config
+	backup = etc/skel/.config/qt5ct/qt5ct.conf
+	backup = etc/skel/.config/qt6ct/qt6ct.conf
+	backup = etc/skel/.config/sway/config.d/50-vyrnix-theme.conf
+	backup = etc/skel/.config/swaylock/config
+	backup = etc/skel/.config/waybar/config.jsonc
+	backup = etc/skel/.config/waybar/scripts/clock.sh
+	backup = etc/skel/.config/waybar/style.css
+	backup = etc/skel/.config/wofi/config
+	backup = etc/skel/.config/wofi/style.css
