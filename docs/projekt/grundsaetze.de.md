@@ -23,6 +23,8 @@ Vyrnix-Pakete erweitern Arch Linux: Konfiguration, Voreinstellungen, Themes, Wer
 
 Nimmt Arch eine Software auf, die wir bisher selbst gepackt haben, ziehen wir unser Paket zurück. Ab dann gilt das Arch-Paket.
 
+Eine Ausnahme machen wir offen: Damit sich ein System als VyrnixOS meldet, lässt `vyrnix-base` den Verweis `/etc/os-release` auf unsere Kennung zeigen. Archs eigene Datei bleibt dabei unverändert, und wer `vyrnix-base` entfernt, hat wieder den Arch-Zustand.
+
 ## Direkt von der Quelle
 
 Vyrnix-Pakete sind Eigenentwicklungen. Software von anderen Projekten, die es bei Arch nicht gibt, holen wir direkt aus deren offiziellen Quellen, also aus dem Git-Repository oder dem Release des Projekts, und packen sie selbst.

@@ -23,6 +23,8 @@ Vyrnix packages extend Arch Linux with configuration, sensible defaults, themes,
 
 If Arch adopts a piece of software we have been packaging ourselves, we retire our package and the Arch package takes over.
 
+We make one exception, openly: so that a system identifies itself as VyrnixOS, `vyrnix-base` points the link `/etc/os-release` to our identity file. Arch's own file stays unchanged, and removing `vyrnix-base` restores the Arch state.
+
 ## Straight from the source
 
 Vyrnix packages are our own work. Software from other projects that Arch does not provide is taken directly from its official upstream source, the project's own Git repository or release, and packaged by us.
