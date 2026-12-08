@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Install and upgrade: 90-vyrnix-os-release.hook sets /etc/os-release.
+# Remove: point /etc/os-release back to Arch's file (the way back), but only
+# if it still points to the VyrnixOS file; a link or file set by the admin
+# stays.
+
+post_remove() {
+  if [ "$(readlink /etc/os-release 2>/dev/null)" = ../usr/lib/vyrnix/os-release ]; then
+    ln -sfn ../usr/lib/os-release /etc/os-release
+    echo "==> /etc/os-release points to Arch's file again (../usr/lib/os-release)."
+  fi
+}

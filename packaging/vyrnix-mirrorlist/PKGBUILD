@@ -1,0 +1,27 @@
+# Maintainer: The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Server list for the VyrnixOS repository [vyrnix] (mirrorlist/ in the
+# repository). pkgver is the date of the list, like pacman-mirrorlist.
+# pacman.conf is not touched (decision 2026-12-08, scope of vyrnix-base).
+
+pkgname=vyrnix-mirrorlist
+pkgver=20261208
+pkgrel=1
+pkgdesc='VyrnixOS repository server list for pacman'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+makedepends=('git')
+backup=('etc/pacman.d/vyrnix-mirrorlist')
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=mirrorlist-v${pkgver}")
+sha256sums=('SKIP')
+
+package() {
+  local m="$srcdir/vyrnixos/mirrorlist"
+  install -Dm644 "$m/vyrnix-mirrorlist" "$pkgdir/etc/pacman.d/vyrnix-mirrorlist"
+  install -Dm644 "$m/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$m/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

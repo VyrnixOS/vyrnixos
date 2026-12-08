@@ -5,9 +5,9 @@ SPDX-License-Identifier: MIT
 
 # The VyrnixOS Principles
 
-**VyrnixOS**, or **Vyrnix** for short, is Arch Linux for creators, gamers and developers: pure Arch, set up for **pro audio, gaming, multimedia, video editing and programming**, with one clear goal: **performance**.
+**VyrnixOS**, or **Vyrnix** for short, is an independent distribution for creators, gamers and developers, built on an unchanged Arch Linux and set up for **pro audio, gaming, multimedia, video editing and programming**, with one clear goal: **performance**.
 
-Vyrnix is not a fork and not a reinvention. Vyrnix is Arch Linux, thoughtfully configured, plus the things that make the difference on the desktop.
+Vyrnix is not a fork and not a reinvention. Underneath runs Arch Linux exactly as Arch ships it; Vyrnix configures it thoughtfully and adds the things that make the difference on the desktop.
 
 ---
 

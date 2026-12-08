@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
 # SPDX-License-Identifier: MIT
-"""Abnahmeprüfungen für theme/ und skel/ (Aufruf im Repo-Root: python3 tools/check.py).
+"""Abnahmeprüfungen für theme/, skel/ und die erzeugten Webseiten (Aufruf im Repo-Root: python3 tools/check.py).
 
 Prüft: alte Adwaita-Hexwerte, nur Palettenfarben, gtk-4.0/gtk.css nur @define-color (Theme: plus eine @import-Zeile),
 keine Adwaita/GNOME-Namen, SPDX-Abdeckung (Kopfzeile oder REUSE.toml), Lizenzzuordnung und ob
@@ -195,5 +195,15 @@ for line in r.stdout.splitlines():
         print("   " + line)
 report("Icon-Theme-Prüfungen", r.returncode == 0)
 
-print("\nErgebnis:", "alle Pflichtprüfungen bestanden" if not failed else f"{len(failed)} fehlgeschlagen")
+print("-- Webseiten (tools/check_web.py):")
+check_web = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_web.py")
+if os.path.isfile(check_web):
+    r = subprocess.run([sys.executable, check_web], capture_output=True, text=True)
+    print(r.stdout.rstrip())
+    report("Webseiten: kein Inline-CSS/JS, eine h1, alt-Texte, Links, kein alter Einzeiler", r.returncode == 0)
+else:
+    # the public repository has no web sites and no check_web.py
+    print("   skipped: tools/check_web.py not present (public repository)")
+
+print("\nErgebnis:","alle Pflichtprüfungen bestanden" if not failed else f"{len(failed)} fehlgeschlagen")
 sys.exit(1 if failed else 0)

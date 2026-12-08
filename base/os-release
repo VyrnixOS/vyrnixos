@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS identity (os-release(5)), installed as /usr/lib/vyrnix/os-release
+# by vyrnix-base. /etc/os-release points here (relative symlink, set by
+# /usr/share/libalpm/hooks/90-vyrnix-os-release.hook);
+# /usr/lib/os-release stays Arch's file. ID_LIKE=arch keeps tools that know
+# Arch working. Decision 2026-12-08 (texts, colour, logo).
+NAME="VyrnixOS"
+PRETTY_NAME="VyrnixOS"
+ID=vyrnixos
+ID_LIKE=arch
+BUILD_ID=rolling
+# #e0524d: the palette's red for text on dark backgrounds (tools/palette.py)
+ANSI_COLOR="38;2;224;82;77"
+HOME_URL="https://vyrnixos.org/"
+PRIVACY_POLICY_URL="https://vyrnixos.org/privacy.html"
+# icon /usr/share/pixmaps/vyrnixos.svg (the logo; same place as Arch's
+# archlinux-logo, found by icon lookups without an icon theme package)
+LOGO=vyrnixos

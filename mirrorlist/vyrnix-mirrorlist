@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS repository [vyrnix], https://vyrnixos.org
+# Installed by the package vyrnix-mirrorlist. Your own changes survive
+# updates (backup file; a new version arrives as .pacnew).
+#
+# This file only lists servers. pacman.conf stays Arch's file and is not
+# changed by any package. To use the repository, put this block at the
+# END of /etc/pacman.conf, below [core], [extra] and [multilib]: then a
+# package from Arch always wins over one with the same name in [vyrnix]
+# (decision 2026-12-08):
+#
+#   [vyrnix]
+#   SigLevel = Required DatabaseRequired
+#   Include = /etc/pacman.d/vyrnix-mirrorlist
+#
+# SigLevel: packages AND the database must carry a valid signature by a
+# trusted key (stricter than Arch's default "Required DatabaseOptional";
+# the [vyrnix] database is signed). The key comes with vyrnix-keyring.
+# Only HTTPS.
+
+Server = https://repo.vyrnixos.org/$repo/os/$arch

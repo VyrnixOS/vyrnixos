@@ -1,0 +1,27 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS: run by 90-vyrnix-os-release.hook (vyrnix-base). Makes
+# /etc/os-release a relative symlink to ../usr/lib/vyrnix/os-release.
+# Why a symlink and not a copy: /usr/lib/os-release (Arch's file) is never
+# touched, a new vyrnix-base version takes effect at once, and relative
+# links also work in containers and chroots (os-release(5)).
+# A regular file at /etc/os-release was put there by the admin: it is left
+# alone (like a changed backup file), only a note is printed.
+# Decision 2026-12-08 (os-release, documented exception to principle 2).
+#
+# For tests the root can be changed: VYRNIX_ROOT=/tmp/x vyrnix-os-release
+R=${VYRNIX_ROOT:-}
+target=../usr/lib/vyrnix/os-release
+f=$R/etc/os-release
+
+if [ -e "$f" ] && [ ! -L "$f" ]; then
+    echo "==> vyrnix-base: /etc/os-release is a regular file, left unchanged."
+    echo "    VyrnixOS identity: /usr/lib/vyrnix/os-release"
+    echo "    To use it: ln -sfn $target /etc/os-release"
+    exit 0
+fi
+if [ "$(readlink "$f" 2>/dev/null)" != "$target" ]; then
+    ln -sfn "$target" "$f"
+fi
