@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS kernel command line (package vyrnix-settings, installed as
+# /etc/cmdline.d/50-vyrnix-settings.conf). mkinitcpio adds all
+# /etc/cmdline.d/*.conf to unified kernel images (UKI); it takes effect
+# after the next "mkinitcpio -P" and reboot. Boot entries of type 1 need
+# the options in their own "options" line.
+#
+# S9 threadirqs: interrupt handlers run as kernel threads that can be
+#   prioritised (rtirq, audio interfaces); lower audio latency.
+# nowatchdog: no hard lockup watchdog (one perf counter less, fewer NMIs).
+# M16 rcutree.enable_rcu_lazy=0: Arch builds RCU_LAZY and turns it on;
+#   lazy RCU saves power but delays freeing memory and some wake-ups.
+# M21 processor.bm_check_disable=1 (AMD only) is measured on its own first
+#   and not set here yet.
+threadirqs nowatchdog rcutree.enable_rcu_lazy=0

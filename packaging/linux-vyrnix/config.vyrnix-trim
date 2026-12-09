@@ -1,0 +1,255 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Approved by Ronny on 2026-12-08 (part 1 and part 2). Merged after
+# config.vyrnix by the PKGBUILD, which checks every line; measured before
+# and after (build time, package size, number of modules, boot time).
+#
+# Second VyrnixOS fragment: switches off hardware and functions that
+# practically do not occur on x86-64 desktops and notebooks since about
+# 2010 (addendum of 2026-12-08 to work order grundsystem-02, part B).
+# Never touched: audio (including FireWire and USB audio), input devices,
+# USB, graphics, common storage and network controllers, WLAN/Bluetooth,
+# the file systems Arch offers for desktops. In doubt: left on.
+# Kept on purpose: everything that virtual machines emulate (BusLogic,
+# LSI 53c8xx/MPT Fusion, AM53C974, pcnet32, virtio, Hyper-V, Xen).
+#
+# Already off in Arch's configuration: ISDN, amateur radio (HAMRADIO),
+# ARCnet, WAN/HDLC, X.25/LAPB, RapidIO, VME, COMEDI, Greybus.
+
+# --- Legacy buses and cards ---
+
+# PC Card/CardBus (PCCARD) stays, although notebooks lost the slot around
+# 2008: switching it off also removes PC Card sound cards (Digigram
+# VXpocket, PDAudioCF), a USB host card and PATA adapters (audio and USB
+# are not touched).
+
+# Devices on the parallel port. The port itself (PARPORT, PPDEV) stays for
+# printers, hobby hardware and parallel-port joysticks (input devices).
+# Iomega ZIP drives on the parallel port (1995-2000):
+# CONFIG_SCSI_PPA is not set
+# CONFIG_SCSI_IMM is not set
+# IP over a parallel cable (PLIP), replaced by Ethernet and USB:
+# CONFIG_PLIP is not set
+
+# --- Obsolete networks ---
+
+# FDDI: 100 Mbit/s fibre ring networks of the 1990s.
+# CONFIG_FDDI is not set
+
+# PCI ATM cards (Fore, ENI, Horizon, Solos ...). The ATM core stays:
+# USB DSL modems (USB_ATM) need it, and USB is not touched.
+# CONFIG_ATM_DRIVERS is not set
+
+# --- Old parallel SCSI and RAID controllers (PCI, before 2010) ---
+# Not emulated by any common virtual machine. Modern SAS/RAID HBAs
+# (megaraid_sas, mpt3sas, mpi3mr, aacraid, hpsa, smartpqi, isci ...) stay:
+# they are used in workstations and home servers.
+
+# Adaptec AIC-7xxx and AIC-79xx parallel SCSI (Ultra2/Ultra320):
+# CONFIG_SCSI_AIC7XXX is not set
+# CONFIG_SCSI_AIC79XX is not set
+# AdvanSys, Tekram DC395x, Domex DMX3191D, Future Domain, Initio,
+# Western Digital WD719x, QLogic ISP1x80: parallel SCSI cards of the 1990s
+# CONFIG_SCSI_ADVANSYS is not set
+# CONFIG_SCSI_DC395x is not set
+# CONFIG_SCSI_DMX3191D is not set
+# CONFIG_SCSI_FDOMAIN_PCI is not set
+# CONFIG_SCSI_INITIO is not set
+# CONFIG_SCSI_WD719X is not set
+# CONFIG_SCSI_QLOGIC_1280 is not set
+# 3ware 5000-8000 ATA RAID (PATA era, up to about 2005):
+# CONFIG_BLK_DEV_3W_XXXX_RAID is not set
+# IBM ServeRAID and Mylex DAC960 eXtremeRAID (old server RAID):
+# CONFIG_SCSI_IPS is not set
+# CONFIG_SCSI_MYRB is not set
+# LSI MegaRAID legacy driver (pre-SAS cards, megaraid_sas stays):
+# CONFIG_MEGARAID_LEGACY is not set
+
+# --- Data centre and server-only hardware ---
+
+# Fibre Channel: storage networks in data centres (QLogic, Emulex, Brocade
+# HBAs, FCoE). Removes the FC transport and all FC/FCoE drivers.
+# CONFIG_SCSI_FC_ATTRS is not set
+# InfiniBand and RDMA: HPC and data-centre fabrics. Mellanox and other
+# network cards keep working as Ethernet; NVMe over RDMA goes as well.
+# CONFIG_INFINIBAND is not set
+# NVMe over Fabrics target: storage server function. The NVMe host side
+# stays. The SCSI target (TARGET_CORE) stays as well: USB gadget functions
+# need it (USB is not touched).
+# CONFIG_NVME_TARGET is not set
+# Non-Transparent Bridge: PCIe links between servers.
+# CONFIG_NTB is not set
+# Compute Express Link: memory expanders and accelerators in servers.
+# CONFIG_CXL_BUS is not set
+# vDPA: virtio offload of data-centre network cards (SmartNICs). Only the
+# host side; guests in virtual machines use virtio-pci, which stays.
+# CONFIG_VDPA is not set
+# Intel Gaudi (Habana Labs): data-centre AI accelerator (lives under
+# drivers/accel next to DRM, but is no graphics hardware; the notebook
+# NPUs amdxdna and ivpu stay).
+# CONFIG_DRM_ACCEL_HABANALABS is not set
+# Network cards sold only for data centres (25-400 Gbit/s, SmartNICs).
+# Intel, Mellanox, Broadcom, Chelsio, Solarflare and QLogic stay (also
+# common as used 10 Gbit/s cards at home).
+# CONFIG_NET_VENDOR_NETRONOME is not set
+# CONFIG_NET_VENDOR_PENSANDO is not set
+# CONFIG_NET_VENDOR_FUNGIBLE is not set
+# CONFIG_NET_VENDOR_HUAWEI is not set
+# CONFIG_NET_VENDOR_EMULEX is not set
+# CONFIG_NET_VENDOR_BROCADE is not set
+# CONFIG_NET_VENDOR_CAVIUM is not set
+
+# --- Embedded and industrial ---
+
+# Distributed Switch Architecture: switch chips in routers and embedded
+# boards, not in PCs.
+# CONFIG_NET_DSA is not set
+# SIOX: Eckelmann industrial field bus.
+# CONFIG_SIOX is not set
+
+# ======================================================================
+# Part 2, approved by Ronny on 2026-12-08: functions a desktop does not
+# need (security modules, debug and test aids, virtualisation host and
+# cloud parts, data-centre and cluster functions). Checked with
+# olddefconfig against Arch's 7.3.7 configuration: every line below is
+# applied, 6395 -> 6346 modules (-49) on top of part 1. Run-time speed
+# hardly changes; the gain is build time, package size and attack
+# surface. The CPU limit at the end is the one item that is measured on
+# its own.
+#
+# Kept on purpose although it sounds like debugging: DEBUG_INFO and BTF
+# (sched_ext, BPF tools), DEBUG_FS (scheduler tunables), ftrace, kprobes,
+# uprobes and the latency tracers (perf, bpftrace, audio latency
+# measurements in vyrnix-bench), KALLSYMS_ALL, TASKSTATS, SCHED_INFO,
+# SCHEDSTATS, DYNAMIC_DEBUG, KFENCE, SLUB_DEBUG, DEBUG_WX, pstore and the
+# lockup detectors (the hard lockup watchdog is switched off at run time
+# with "nowatchdog" by vyrnix-settings instead).
+# Flash file systems (JFFS2, UBIFS) stay: file systems are off limits
+# (Ronny, 2026-12-08).
+# ======================================================================
+
+# --- Security modules ---
+# AppArmor (made active in config.vyrnix), Landlock, Yama, Lockdown,
+# Integrity, the BPF LSM and audit stay.
+# SELinux, Smack, TOMOYO, SafeSetID: other mandatory access control
+# systems, not used on VyrnixOS; whoever needs them uses Arch's linux.
+# CONFIG_SECURITY_SELINUX is not set
+# CONFIG_SECURITY_SMACK is not set
+# CONFIG_SECURITY_TOMOYO is not set
+# CONFIG_SECURITY_SAFESETID is not set
+# IPE and LoadPin: only for sealed systems (dm-verity, ChromeOS).
+# CONFIG_SECURITY_IPE is not set
+# CONFIG_SECURITY_LOADPIN is not set
+
+# --- Debug and test aids ---
+# Device mapper debug checks: extra locking checks on every dm-thin and
+# dm-cache access (LVM thin pools, snapshots). Liquorix: off.
+# CONFIG_DM_DEBUG is not set
+# CONFIG_DM_DEBUG_BLOCK_MANAGER_LOCKING is not set
+# Page poisoning (only active with page_poison=1) and the shared IRQ test
+# that calls a handler twice when a driver is removed. Liquorix: off.
+# CONFIG_PAGE_POISONING is not set
+# CONFIG_DEBUG_SHIRQ is not set
+# MMIO tracing (reverse engineering of drivers) and the in-kernel test
+# modules. Liquorix: off.
+# CONFIG_MMIOTRACE is not set
+# CONFIG_RUNTIME_TESTING_MENU is not set
+# BPF programs that force kernel functions to fail: fault testing only,
+# less attack surface without it. Liquorix: off.
+# CONFIG_BPF_KPROBE_OVERRIDE is not set
+# Hardware error injection for server tests.
+# CONFIG_ACPI_APEI_EINJ is not set
+# CONFIG_ACPI_APEI_ERST_DEBUG is not set
+# CONFIG_HWPOISON_INJECT is not set
+# kdump and the old unsigned kexec call. KEXEC_FILE (signed images, used
+# by "systemctl kexec") stays. Liquorix: no CRASH_DUMP either.
+# CONFIG_CRASH_DUMP is not set
+# CONFIG_KEXEC is not set
+CONFIG_KEXEC_FILE=y
+
+# --- Virtualisation ---
+# Guests stay: KVM, Hyper-V, VMware, VirtualBox, Xen and bhyve (testing
+# the ISO, FreeBSD hosts). Host side stays: KVM, VFIO, vhost-net.
+CONFIG_KVM_GUEST=y
+CONFIG_XEN=y
+CONFIG_BHYVE_GUEST=y
+# Xen as host (dom0) and Xen emulation inside KVM: hosting setups.
+# CONFIG_XEN_DOM0 is not set
+# CONFIG_KVM_XEN is not set
+# Rare hypervisors: ACRN (Intel IoT), Jailhouse (partitioning), AWS Nitro
+# Enclaves.
+# CONFIG_ACRN_GUEST is not set
+# CONFIG_ACRN_HSM is not set
+# CONFIG_JAILHOUSE_GUEST is not set
+# CONFIG_NITRO_ENCLAVES is not set
+# Confidential computing (encrypted VMs in cloud data centres), guest and
+# host side. AMD memory encryption on the host (Ryzen Pro) stays.
+# CONFIG_INTEL_TDX_GUEST is not set
+# CONFIG_SEV_GUEST is not set
+# CONFIG_EFI_SECRET is not set
+# CONFIG_TSM_REPORTS is not set
+# CONFIG_INTEL_TDX_HOST is not set
+# CONFIG_KVM_AMD_SEV is not set
+CONFIG_AMD_MEM_ENCRYPT=y
+# Intel SGX enclaves: removed from desktop CPUs since the 11th generation.
+# CONFIG_X86_SGX is not set
+# SCSI target for virtual machines (vhost-scsi): hosting setups.
+# CONFIG_VHOST_SCSI is not set
+
+# --- CPU limit (measured separately: build, boot, benchmarks before and
+# after) ---
+# Arch allows 8192 CPUs and 1024 NUMA nodes (MAXSMP). Up to 512 CPUs the
+# kernel keeps CPU masks on the stack instead of allocating them
+# (CPUMASK_OFFSTACK). 512 covers every single-socket desktop and
+# workstation (Threadripper Pro: up to 192 threads); a larger machine uses
+# only 512 threads. Liquorix: 128 CPUs, 64 nodes.
+# CONFIG_MAXSMP is not set
+# CONFIG_CPUMASK_OFFSTACK is not set
+CONFIG_NR_CPUS=512
+CONFIG_NODES_SHIFT=6
+
+# --- Data centre and cluster functions ---
+# Cluster file systems and storage: OCFS2, GFS2 with their lock manager,
+# DRBD replication, OrangeFS, Coda, AFS with RxRPC, the iSCSI target and
+# the pNFS block/SCSI layouts. Also drops md cluster RAID (needs DLM).
+# NFS server, Samba server (ksmbd), Ceph and the iSCSI client stay (home
+# network, NAS).
+# CONFIG_OCFS2_FS is not set
+# CONFIG_GFS2_FS is not set
+# CONFIG_DLM is not set
+# CONFIG_BLK_DEV_DRBD is not set
+# CONFIG_ORANGEFS_FS is not set
+# CONFIG_CODA_FS is not set
+# CONFIG_AFS_FS is not set
+# CONFIG_AF_RXRPC is not set
+# CONFIG_ISCSI_TARGET is not set
+# CONFIG_NFSD_BLOCKLAYOUT is not set
+# CONFIG_NFSD_SCSILAYOUT is not set
+CONFIG_NFSD=m
+CONFIG_SMB_SERVER=m
+CONFIG_CEPH_FS=m
+CONFIG_ISCSI_TCP=m
+# Cluster and industrial networks: TIPC, RDS (cluster messaging), HSR
+# (redundant industrial rings), SMC (IBM shared memory), MPLS routing
+# (provider networks; the MPLS core stays because Open vSwitch needs it).
+# The TSN queues CBS and TAPRIO stay: AVB audio networks use them.
+# CONFIG_TIPC is not set
+# CONFIG_RDS is not set
+# CONFIG_HSR is not set
+# CONFIG_SMC is not set
+# CONFIG_MPLS_ROUTING is not set
+# CONFIG_MPLS_IPTUNNEL is not set
+CONFIG_NET_SCH_CBS=m
+CONFIG_NET_SCH_TAPRIO=m
+# Memory error reporting (EDAC) for Intel server and workstation chipsets
+# before 2010. EDAC for AMD (ECC on Ryzen) and current Intel stays.
+# CONFIG_EDAC_E752X is not set
+# CONFIG_EDAC_I82975X is not set
+# CONFIG_EDAC_I3000 is not set
+# CONFIG_EDAC_I3200 is not set
+# CONFIG_EDAC_X38 is not set
+# CONFIG_EDAC_I5400 is not set
+# CONFIG_EDAC_I5100 is not set
+# CONFIG_EDAC_I7300 is not set
+CONFIG_EDAC_AMD64=m

@@ -9,3 +9,9 @@ pkg/
 test-screenshots/
 *.pkg.tar.*
 *.log
+# Upstream-Quellen, die makepkg ohne SRCDEST ins Paketverzeichnis lädt
+*.tar.xz
+*.tar.gz
+*.tar.zst
+*.tar.sign
+*.tar.xz.sig

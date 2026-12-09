@@ -1,0 +1,77 @@
+# VyrnixOS patch P8: -O3 selectable again, with -mno-avx2 -fno-tree-vectorize (measuring variant)
+# Source: https://github.com/zen-kernel/zen-kernel signed tag v7.3.7-zen1, commits f41afe67ac5d0a166f178eaaf8b7dcf75d53f12b and bf1b4f59430b3b19078350357f7cd803275cf790
+# Authors: Jan Alexander Steffens (heftig) <heftig@archlinux.org>, Steven Barrett <steven@liquorix.net>
+# License: GPL-2.0-only, like the Linux kernel (SPDX in REUSE.toml of
+# packaging/linux-vyrnix). Unchanged output of "git format-patch" below
+# this header; patch(1) skips these comment lines.
+#
+From f41afe67ac5d0a166f178eaaf8b7dcf75d53f12b Mon Sep 17 00:00:00 2001
+From: "Jan Alexander Steffens (heftig)" <heftig@archlinux.org>
+Date: Sun, 11 Dec 2022 23:51:16 +0100
+Subject: [PATCH] ZEN: Restore CONFIG_OPTIMIZE_FOR_PERFORMANCE_O3
+
+This reverts a6036a41bffba3d5007e377483b425d470ad8042 (kbuild: drop
+support for CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE_O3), removes the
+dependency on CONFIG_ARC and adds RUSTFLAGS.
+---
+ Makefile     | 3 +++
+ init/Kconfig | 6 ++++++
+ 2 files changed, 9 insertions(+)
+
+diff --git a/Makefile b/Makefile
+index 9dea2bf37a0..3ed2fd188e0 100644
+--- a/Makefile
++++ b/Makefile
+@@ -932,6 +932,9 @@ KBUILD_CFLAGS	+= -fno-delete-null-pointer-checks
+ ifdef CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE
+ KBUILD_CFLAGS += -O2
+ KBUILD_RUSTFLAGS += -Copt-level=2
++else ifdef CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE_O3
++KBUILD_CFLAGS += -O3
++KBUILD_RUSTFLAGS += -Copt-level=3
+ else ifdef CONFIG_CC_OPTIMIZE_FOR_SIZE
+ KBUILD_CFLAGS += -Os
+ KBUILD_RUSTFLAGS += -Copt-level=s
+diff --git a/init/Kconfig b/init/Kconfig
+index ad592fdf29a..8a3aec630ac 100644
+--- a/init/Kconfig
++++ b/init/Kconfig
+@@ -1666,6 +1666,12 @@ config CC_OPTIMIZE_FOR_PERFORMANCE
+ 	  with the "-O2" compiler flag for best performance and most
+ 	  helpful compile-time warnings.
+ 
++config CC_OPTIMIZE_FOR_PERFORMANCE_O3
++	bool "Optimize more for performance (-O3)"
++	help
++	  Choosing this option will pass "-O3" to your compiler to optimize
++	  the kernel yet more for performance.
++
+ config CC_OPTIMIZE_FOR_SIZE
+ 	bool "Optimize for size (-Os)"
+ 	help
+From bf1b4f59430b3b19078350357f7cd803275cf790 Mon Sep 17 00:00:00 2001
+From: Steven Barrett <steven@liquorix.net>
+Date: Sat, 4 Mar 2023 17:47:36 -0600
+Subject: [PATCH] ZEN: arch/x86: Disable AVX2 and tree vectorization
+
+From ClearLinux's own patches, disable both AVX2 and tree vectorization
+when using O3 and higher than generic amd64 architectures.
+
+Source: https://github.com/clearlinux-pkgs/linux/blob/main/0133-novector.patch
+---
+ arch/x86/Makefile | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/x86/Makefile b/arch/x86/Makefile
+index 8af6b80cffd..2335a841586 100644
+--- a/arch/x86/Makefile
++++ b/arch/x86/Makefile
+@@ -73,7 +73,7 @@ export BITS
+ #
+ #    https://gcc.gnu.org/bugzilla/show_bug.cgi?id=53383
+ #
+-KBUILD_CFLAGS += -mno-sse -mno-mmx -mno-sse2 -mno-3dnow -mno-avx -mno-sse4a
++KBUILD_CFLAGS += -mno-sse -mno-mmx -mno-sse2 -mno-3dnow -mno-avx -mno-sse4a -mno-avx2 -fno-tree-vectorize
+ KBUILD_RUSTFLAGS += --target=$(objtree)/scripts/target.json
+ KBUILD_RUSTFLAGS += -Ctarget-feature=-sse,-sse2,-sse3,-ssse3,-sse4.1,-sse4.2,-avx,-avx2
+ 

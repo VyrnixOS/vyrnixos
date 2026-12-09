@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS run-time settings: udev (package vyrnix-settings, work order
+# 2026-12-08-linux-vyrnix-patches, part C). A rule with the same file name
+# in /etc/udev/rules.d/ replaces this one.
+
+# M19: CPU frequency governor "performance" on every CPU, also on battery
+# (decision 2026-12-08). With amd-pstate and intel_pstate in active mode
+# this also sets the energy/performance preference (EPP) to performance.
+# Not beyond vendor limits.
+ACTION=="add|change", SUBSYSTEM=="cpu", TEST=="cpufreq/scaling_governor", ATTR{cpufreq/scaling_governor}="performance"
+# Built-in drivers (amd-pstate, intel_pstate) exist before the CPU "add"
+# events. Drivers built as modules (Arch: acpi-cpufreq, pcc-cpufreq,
+# powernow-k8) load during coldplug after those events, so the rule above
+# found no cpufreq directory yet (measured 2026-12-08: governor stayed
+# schedutil). The kernel sends the module "add" event after the driver's
+# init has finished; then replay the CPU rule as a "change" event.
+ACTION=="add", SUBSYSTEM=="module", KERNEL=="acpi_cpufreq|pcc_cpufreq|powernow_k8", RUN+="/usr/bin/udevadm trigger --action=change --subsystem-match=cpu"
+
+# I1: I/O scheduler BFQ for hard disks and SD/eMMC cards: fair between
+# programs, keeps the desktop responsive while copying. NVMe and SATA SSDs
+# keep the kernel default (NVMe: none; none against kyber is measured).
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="sd[a-z]*", ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="mmcblk[0-9]*", ATTR{queue/scheduler}="bfq"
+
+# M13: read-ahead 256 KiB (default 128) for hard disks and SATA SSDs:
+# fewer, larger requests when reading big files (samples, video).
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="sd[a-z]*", ATTR{queue/read_ahead_kb}="256"

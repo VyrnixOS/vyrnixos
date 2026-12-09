@@ -1,0 +1,64 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS changes to Arch's kernel configuration (config.x86_64, Arch
+# package linux 7.3.7.arch1-1). Merged with scripts/kconfig/merge_config.sh
+# in the PKGBUILD; the PKGBUILD then checks that every option below is
+# really set (olddefconfig can drop options silently).
+#
+# The kernel is kernel.org's with the patches in patches/ (decision
+# 2026-12-08 "linux-vyrnix: Patches aus CachyOS und Liquorix", replaces
+# "no patches"). Options that only exist with a patch are marked
+# [Pn]; the CPU level (P7), -O3 (P8) and BORE (P9) are set by the PKGBUILD
+# per package and checked there, not here. Every option says what, why,
+# and the measurement or source. Measurements: docs/projekt/messwerte-kernel.md.
+# config.vyrnix-trim (second fragment) switches hardware and functions off.
+#
+# Already set by Arch and kept as is (checked 2026-12-08 against the
+# published configurations of CachyOS, linux-cachyos commit af44751 of
+# 2026-12-07, and Liquorix, liquorix-package commit c72ee56 of 2026-12-03):
+#   CONFIG_HZ_1000=y                        timer at 1000 Hz (CachyOS, Liquorix: 1000)
+#   CONFIG_PREEMPT=y, CONFIG_PREEMPT_DYNAMIC=y  full preemption, changeable at boot
+#                                           (CachyOS: full; Liquorix: full, not dynamic)
+#   CONFIG_NO_HZ_FULL=y                     tickless (CachyOS, Liquorix: full)
+#   CONFIG_SCHED_CLASS_EXT=y                sched_ext schedulers (scx-scheds)
+#   CONFIG_TRANSPARENT_HUGEPAGE_ALWAYS=y    THP always (CachyOS: always; Liquorix: madvise)
+#   CONFIG_MODULE_COMPRESS_ZSTD=y, CONFIG_FW_LOADER_COMPRESS_ZSTD=y, CONFIG_KERNEL_ZSTD=y
+#   CONFIG_IRQ_FORCED_THREADING=y           threadirqs possible; there is no option
+#                                           to make it the default, only the kernel
+#                                           command line
+# Not taken: PDS/BMQ (switch sched_ext off), the ACS override and the
+# other items of decision point (7); CONFIG_X86_NATIVE_CPU (builds for the
+# build machine's CPU only, unusable for a distribution); the default
+# governor (Liquorix: performance), set at run time by vyrnix-settings
+# instead, so that the kernel can be measured without it.
+# Clang ThinLTO (CachyOS default) was tried and dropped (decision
+# 2026-12-08): in 7.3.7, CONFIG_RUST requires no LTO when DEBUG_INFO_BTF
+# is on (init/Kconfig), and BTF is needed for sched_ext; a clang build
+# also loses CONFIG_X86_X32_ABI (needs GNU ld) and USE_X86_SEG_SUPPORT
+# (GCC named address spaces). So the kernel is built with GCC, like Arch;
+# ThinLTO comes later as its own measured step.
+
+# Panic screen QR code without URL: the code holds only the kernel log as
+# plain text (Kconfig help of this option), no link to Arch's
+# panic.archlinux.org or any other service (decision 2026-12-08,
+# Grundsatz 6). Arch sets its own URL here.
+CONFIG_DRM_PANIC_SCREEN_QR_CODE_URL=""
+
+# AppArmor active by default (decision 2026-12-08). Arch builds AppArmor
+# but leaves it out of the default LSM list (it needs "lsm=" on the
+# command line). Order as in Arch's list, AppArmor before the BPF LSM.
+# The profiles come from Arch's apparmor package (decided with
+# vyrnix-base).
+CONFIG_LSM="landlock,lockdown,yama,integrity,apparmor,bpf"
+
+# [P2] BBRv3 TCP congestion control as a module. The default stays cubic
+# (Arch's CONFIG_DEFAULT_TCP_CONG="cubic" is unchanged); BBRv3 is chosen
+# per system with net.ipv4.tcp_congestion_control=bbr3. Decision
+# 2026-12-08, point (3).
+CONFIG_TCP_CONG_BBR3=m
+
+# [P5] AMD colour management properties of the display driver (needed by
+# gamescope and KWin for HDR on AMD GPUs). Without the patch this is only
+# a compile-time #define in amdgpu. Decision 2026-12-08, point (3).
+CONFIG_AMD_PRIVATE_COLOR=y

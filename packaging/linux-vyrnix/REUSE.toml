@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+# Kernel patches: GPL-2.0-only like the Linux kernel. The authors are named
+# in the header of each patch. "override", because some patches add kernel
+# files that carry their own SPDX lines (e.g. GPL-2.0 in tcp_bbr3.c).
+version = 1
+
+[[annotations]]
+path = "*.patch"
+precedence = "override"
+SPDX-FileCopyrightText = "The authors named in the header of each patch"
+SPDX-License-Identifier = "GPL-2.0-only"

@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# S3: EEVDF start values as CachyOS uses them (package vyrnix-settings,
+# work order 2026-12-08-linux-vyrnix-patches, part C). They exist only in
+# debugfs, so a oneshot unit writes them at boot:
+#   base_slice_ns 400000      (default 0.7 ms * (1 + log2(CPUs, at most
+#                             8)), 2.8 ms on 8 and more CPUs): shorter
+#                             time slices, faster reaction
+#   migration_cost_ns 400000  (default 500000): tasks move to idle CPUs
+#                             a bit sooner
+#   nr_migrate 8              (default 32): fewer tasks moved in one
+#                             load-balancing step
+# Skipped on BORE kernels (BORE sets its own slice). Fails with a log
+# entry, but harmlessly, if kernel lockdown forbids debugfs writes.
+# Started through the package's link in sysinit.target.wants (no [Install]
+# section, so systemctl shows it as "static").
+[Unit]
+Description=VyrnixOS EEVDF scheduler start values
+Documentation=https://vyrnixos.org
+ConditionPathExists=/sys/kernel/debug/sched/base_slice_ns
+ConditionPathExists=!/proc/sys/kernel/sched_bore
+After=sys-kernel-debug.mount
+Requires=sys-kernel-debug.mount
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'echo 400000 > /sys/kernel/debug/sched/base_slice_ns && echo 400000 > /sys/kernel/debug/sched/migration_cost_ns && echo 8 > /sys/kernel/debug/sched/nr_migrate'
+

@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS run-time settings: sysfs values written at boot by
+# systemd-tmpfiles (package vyrnix-settings, work order
+# 2026-12-08-linux-vyrnix-patches, part C).
+
+# M19: CPU boost on, always, also on battery (decision 2026-12-08
+# "Performance auf Akku"). Arch's default is already 1; written so that it
+# stays on whatever ran before. The governor is set by the udev rule
+# 60-vyrnix-settings.rules (works when the cpufreq driver is a module).
+w /sys/devices/system/cpu/cpufreq/boost - - - - 1
+
+# M2: transparent huge pages: programs that ask for huge pages (madvise)
+# wait for compaction, all others do not wait but wake kswapd/kcompactd to
+# make huge pages in the background (Arch default: madvise, where the
+# others get no compaction at all).
+w /sys/kernel/mm/transparent_hugepage/defrag - - - - defer+madvise
+
+# M8: MGLRU: keep the working set of the last 100 ms in memory, so that
+# under memory pressure the desktop does not thrash (default 0: off).
+w /sys/kernel/mm/lru_gen/min_ttl_ms - - - - 100

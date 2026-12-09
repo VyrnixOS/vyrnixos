@@ -1,0 +1,371 @@
+# Maintainer: The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-FileCopyrightText: Arch Linux contributors
+# SPDX-License-Identifier: MIT AND 0BSD
+#
+# linux-vyrnix: the kernel from kernel.org with a short, documented list of
+# patches (PATCHES.md, decision 2026-12-08 "Patches aus CachyOS und
+# Liquorix"), Arch's configuration and the two commented VyrnixOS
+# fragments config.vyrnix and config.vyrnix-trim (work order
+# 2026-12-08-linux-vyrnix-patches). How the kernel is laid out in the
+# package (vmlinuz and pkgbase in /usr/lib/modules/<release>/, modules
+# compressed, headers in .../build) follows Arch's PKGBUILD for linux
+# 7.3.7.arch1-1 (gitlab.archlinux.org/archlinux/packaging/packages/linux,
+# 0BSD), so that mkinitcpio, kernel-install, systemd-boot and DKMS treat it
+# like Arch's kernels. Built with GCC like Arch; no -docs package.
+#
+# Variants, chosen when calling makepkg (each gets its own package name,
+# so they can be installed side by side for measuring):
+#   _cpulevel=v2|v3     x86-64 level via X86_64_VERSION (P7); default v2
+#   _o3=no|yes          -O3 with -mno-avx2 -fno-tree-vectorize (P8)   -o3
+#   _sched=bore|eevdf   BORE scheduler (P9, P10), default bore; eevdf  -eevdf
+#                       (plain EEVDF) is kept for measuring
+#   _nrcpus=512|8192    CPU limit; 8192 is Arch's value (MAXSMP)       -cpus8192
+# e.g.  _cpulevel=v3 makepkg      builds linux-vyrnix-v3(-headers)
+#
+# Released (decision 2026-12-09): linux-vyrnix (v2) and linux-vyrnix-v3,
+# both with BORE; the other switches only build local measuring variants.
+# Their .SRCINFO files are committed next to this PKGBUILD for the website
+# (tools/build-web.py reads PKGBUILDs without running them); after a change
+# to names, descriptions or dependencies, regenerate them:
+#   makepkg --printsrcinfo > linux-vyrnix.SRCINFO
+#   _cpulevel=v3 makepkg --printsrcinfo > linux-vyrnix-v3.SRCINFO
+
+: "${_cpulevel:=v2}" "${_o3:=no}" "${_sched:=bore}" "${_nrcpus:=512}"
+case $_cpulevel in v2|v3) ;; *) echo "_cpulevel: v2 or v3" >&2; exit 1 ;; esac
+case $_o3 in no|yes) ;; *) echo "_o3: no or yes" >&2; exit 1 ;; esac
+case $_sched in eevdf|bore) ;; *) echo "_sched: eevdf or bore" >&2; exit 1 ;; esac
+case $_nrcpus in 512|8192) ;; *) echo "_nrcpus: 512 or 8192" >&2; exit 1 ;; esac
+_suffix=
+[[ $_cpulevel = v3 ]] && _suffix+=-v3
+[[ $_o3 = yes ]] && _suffix+=-o3
+[[ $_sched = eevdf ]] && _suffix+=-eevdf
+[[ $_nrcpus = 8192 ]] && _suffix+=-cpus8192
+
+pkgbase=linux-vyrnix$_suffix
+pkgver=7.3.7
+pkgrel=2
+_extra=
+[[ $_o3 = yes ]] && _extra+=', -O3'
+[[ $_nrcpus = 8192 ]] && _extra+=', 8192 CPUs'
+pkgdesc="VyrnixOS (x86-64-$_cpulevel, ${_sched^^} scheduler$_extra)"
+url='https://vyrnixos.org'
+arch=(x86_64)
+# COPYING of the kernel: "GPL-2.0 WITH Linux-syscall-note" (GPL-2.0 is
+# GPL version 2 only, LICENSES/preferred/GPL-2.0). The patches are
+# GPL-2.0-only as well.
+license=('GPL-2.0-only WITH Linux-syscall-note')
+makedepends=(
+  bc
+  binutils
+  cpio
+  gettext
+  glibc
+  libelf
+  libgcc
+  openssl
+  pahole
+  perl
+  python
+  rust
+  rust-bindgen
+  rust-src
+  tar
+  xxhash
+  xz
+  zlib
+  zstd
+)
+options=(
+  !debug
+  !strip
+)
+_srcname=linux-$pkgver
+# Patches in the order they are applied; sources and authors in PATCHES.md
+# and in the header of each file.
+_patches=(
+  0001-eevdf-fixes.patch
+  0002-bbr3.patch
+  0003-evdev-call-rcu.patch
+  0004-finish-task-switch-inline.patch
+  0005-amd-private-color.patch
+  0006-hdmi-vrr-allm.patch
+  0007-x86-64-isa-level.patch
+)
+source=(
+  "https://cdn.kernel.org/pub/linux/kernel/v${pkgver%%.*}.x/$_srcname.tar."{xz,sign}
+  config.x86_64
+  config.vyrnix
+  config.vyrnix-trim
+)
+# Fingerprints as on https://www.kernel.org/signature.html (2026-12-08).
+# Stable releases are signed by Greg Kroah-Hartman, x.y.0 by Linus Torvalds.
+validpgpkeys=(
+  ABAF11C65A2970B130ABE3C479BE3E4300411886  # Linus Torvalds
+  647F28654894E3BD457199BE38DBBDC86092693E  # Greg Kroah-Hartman
+)
+# tarball: as in https://cdn.kernel.org/pub/linux/kernel/v7.x/sha256sums.asc
+sha256sums=('c4cbb90c12f90d59e49320b9ab0b5e7b7de0c15dd56ede5bc0c81ba16b30e59d'
+            'SKIP'
+            '53425f7810565a8795f8d0e8b2f37eb8ea0a2c4c63fa25b36c198a365f681a4f'
+            '28922d931b39d97c0201fcfdba78ba616fe8f9b823492ff9539c907f7c84c5c8'
+            '7856436ddf37331ea969562680a0d110adc6382f1cd6aa6c24824827d5e7011d')
+source+=("${_patches[@]}")
+sha256sums+=('c0be7ba74962a23c1cec0e488e021fca471c5e0e96924f469fafa04e19609dac'
+             '3115a7da8f2e15c34e87dd97c1c307ecea5d72668144297a4cc533d654ee4f28'
+             'b426b3c23877711cbeeefe15e29b6121f42b97c0c4b6ad5b3e4ccd3422dd5967'
+             '9aa96d8cbf79f9ab83f005dbb7a70a4c415ec50012fc0d983b2b78b81609c6c8'
+             'ecad642cbdd924f69099cda10678779b7fad8098b3b4392192c6b943f05929dd'
+             'eba5a586ad058112d7c1d5ba20d25cb52032b932e3e3c2936bb52206e76acf3a'
+             '6607869b54a14f4098e94a40a87eddee1557f60735462a8936afb78d46475586')
+if [[ $_o3 = yes ]]; then
+  _patches+=(0008-o3.patch)
+  source+=(0008-o3.patch)
+  sha256sums+=('f4785136cd90e6f2aab96bb12dcff407861b3d8f9ad405ca113a08c066b577bb')
+fi
+if [[ $_sched = bore ]]; then
+  # P10 adapts BORE to the EEVDF fixes of P1 (see PATCHES.md)
+  _patches+=(0009-bore.patch 0010-bore-eevdf-fixes.patch)
+  source+=(0009-bore.patch 0010-bore-eevdf-fixes.patch)
+  sha256sums+=('74275e6baf640728949aafaa02b09a20dda95d1751f2c458608a0e65d61b5377'
+               'd095e34e6ef044b960f7c417ad5dcbd373bcfff4904e5295609e91247df00785')
+fi
+
+export KBUILD_BUILD_HOST=vyrnixos
+export KBUILD_BUILD_USER=$pkgbase
+export KBUILD_BUILD_TIMESTAMP="$(date -Ru${SOURCE_DATE_EPOCH:+d @$SOURCE_DATE_EPOCH})"
+
+# The options of this variant, written to config.variant in prepare() and
+# merged last. CPU limit 8192 restores Arch's values (config.x86_64).
+_variant_config() {
+  echo "# generated by the PKGBUILD for $pkgbase"
+  echo "CONFIG_X86_64_VERSION=${_cpulevel#v}"
+  if [[ $_o3 = yes ]]; then
+    echo "# CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE is not set"
+    echo "CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE_O3=y"
+  fi
+  if [[ $_sched = bore ]]; then
+    echo "CONFIG_SCHED_BORE=y"
+  fi
+  if [[ $_nrcpus = 8192 ]]; then
+    echo "CONFIG_MAXSMP=y"
+    echo "CONFIG_CPUMASK_OFFSTACK=y"
+    echo "CONFIG_NR_CPUS=8192"
+    echo "CONFIG_NODES_SHIFT=10"
+  fi
+}
+
+# Every line of a fragment must be in .config after olddefconfig;
+# "# CONFIG_X is not set" means CONFIG_X must not be set. Lines of a later
+# fragment win over an earlier one (config.variant over config.vyrnix-trim).
+_check_fragment() {
+  local frag=$1 line opt bad=0 later
+  while IFS= read -r line; do
+    case $line in
+      CONFIG_*=*) opt=${line%%=*} ;;
+      "# CONFIG_"*" is not set") opt=${line#\# }; opt=${opt%% *} ;;
+      *) continue ;;
+    esac
+    for later in "${@:2}"; do
+      grep -qE "^(# )?$opt[= ]" "$later" && continue 2
+    done
+    case $line in
+      CONFIG_*=*)
+        grep -qxF -- "$line" .config && continue
+        echo "${frag##*/}: '$line' not set, .config has: $(grep -E "^(# )?$opt[= ]" .config || echo nothing)" ;;
+      *)
+        grep -qE "^$opt=" .config || continue
+        echo "${frag##*/}: $opt should not be set, .config has: $(grep -E "^$opt=" .config)" ;;
+    esac
+    bad=1
+  done < "$frag"
+  return $bad
+}
+
+prepare() {
+  cd $_srcname
+
+  echo "Setting version..."
+  echo "-$pkgrel" > localversion.10-pkgrel
+  echo "${pkgbase#linux}" > localversion.20-pkgname
+
+  local p
+  for p in "${_patches[@]}"; do
+    echo "Applying patch $p..."
+    patch -Np1 -F0 < "../$p"  # no fuzz: a patch that does not fit stops the build
+  done
+
+  echo "Setting config..."
+  _variant_config > ../config.variant
+  cp ../config.x86_64 .config
+  scripts/kconfig/merge_config.sh -m .config ../config.vyrnix \
+    ../config.vyrnix-trim ../config.variant
+  make olddefconfig
+  diff -u ../config.x86_64 .config || :
+  _check_fragment ../config.vyrnix ../config.vyrnix-trim ../config.variant
+  _check_fragment ../config.vyrnix-trim ../config.variant
+  _check_fragment ../config.variant
+
+  make -s kernelrelease > version
+  echo "Prepared $pkgbase version $(<version)"
+}
+
+build() {
+  cd $_srcname
+  make all
+  make -C tools/bpf/bpftool vmlinux.h feature-clang-bpf-co-re=1
+
+  # the CPU level really reached the compiler (P7 sets -march only for
+  # levels 2 and 3)
+  grep -q -- "-march=x86-64-$_cpulevel" kernel/.fork.o.cmd \
+    || { echo "-march=x86-64-$_cpulevel not in kernel/.fork.o.cmd"; return 1; }
+}
+
+_package() {
+  pkgdesc="The $pkgdesc kernel and modules"
+  # vyrnix-settings: the run-time settings every VyrnixOS kernel pulls in
+  # (decision 2026-12-08); measuring without them means removing the
+  # package, which then needs pacman -Rdd.
+  depends=(
+    coreutils
+    initramfs
+    kmod
+    vyrnix-settings
+  )
+  optdepends=(
+    "$pkgbase-headers: headers and scripts for building modules"
+    'linux-firmware: firmware images needed for some devices'
+    'scx-scheds: to use sched-ext schedulers'
+    'wireless-regdb: to set the correct wireless channels of your country'
+  )
+  provides=(
+    KSMBD-MODULE
+    NTSYNC-MODULE
+    VIRTUALBOX-GUEST-MODULES
+    WIREGUARD-MODULE
+  )
+
+  cd $_srcname
+  local modulesdir="$pkgdir/usr/lib/modules/$(<version)"
+
+  echo "Installing boot image..."
+  # systemd expects to find the kernel here to allow hibernation
+  install -Dm644 "$(make -s image_name)" "$modulesdir/vmlinuz"
+
+  # used by mkinitcpio to name the kernel and its initramfs
+  echo "$pkgbase" | install -Dm644 /dev/stdin "$modulesdir/pkgbase"
+
+  echo "Installing modules..."
+  ZSTD_CLEVEL=19 make INSTALL_MOD_PATH="$pkgdir/usr" INSTALL_MOD_STRIP=1 \
+    DEPMOD=/doesnt/exist modules_install  # depmod runs in Arch's pacman hook
+
+  rm "$modulesdir"/build
+}
+
+_package-headers() {
+  pkgdesc="Headers and scripts for building modules for the $pkgdesc kernel"
+  depends=(
+    binutils
+    glibc
+    libelf
+    libgcc
+    openssl
+    pahole
+    xxhash
+    zlib
+    zstd
+  )
+  provides=(LINUX-HEADERS)
+
+  cd $_srcname
+  local builddir="$pkgdir/usr/lib/modules/$(<version)/build"
+  local karch=x86
+
+  echo "Installing build files..."
+  install -Dt "$builddir" -m644 .config Makefile Module.symvers System.map \
+    localversion.* version vmlinux tools/bpf/bpftool/vmlinux.h
+  install -Dt "$builddir/kernel" -m644 kernel/Makefile
+  install -Dt "$builddir/arch/$karch" -m644 arch/$karch/Makefile
+  cp -t "$builddir" -a scripts
+  ln -srt "$builddir" "$builddir/scripts/gdb/vmlinux-gdb.py"
+
+  if [[ $(scripts/config -s CONFIG_HAVE_STACK_VALIDATION) = y ]]; then
+    install -Dt "$builddir/tools/objtool" tools/objtool/objtool
+  fi
+
+  if [[ $(scripts/config -s CONFIG_DEBUG_INFO_BTF_MODULES) = y ]]; then
+    install -Dt "$builddir/tools/bpf/resolve_btfids" tools/bpf/resolve_btfids/resolve_btfids
+  fi
+
+  echo "Installing headers..."
+  cp -t "$builddir" -a include
+  cp -t "$builddir/arch/$karch" -a arch/$karch/include
+  install -Dt "$builddir/arch/$karch/kernel" -m644 arch/$karch/kernel/asm-offsets.s
+
+  install -Dt "$builddir/drivers/md" -m644 drivers/md/*.h
+  install -Dt "$builddir/net/mac80211" -m644 net/mac80211/*.h
+  # headers some out-of-tree modules need (as in Arch's PKGBUILD)
+  install -Dt "$builddir/drivers/media/i2c" -m644 drivers/media/i2c/msp3400-driver.h
+  install -Dt "$builddir/drivers/media/usb/dvb-usb" -m644 drivers/media/usb/dvb-usb/*.h
+  install -Dt "$builddir/drivers/media/dvb-frontends" -m644 drivers/media/dvb-frontends/*.h
+  install -Dt "$builddir/drivers/media/tuners" -m644 drivers/media/tuners/*.h
+  install -Dt "$builddir/drivers/iio/common/hid-sensors" -m644 drivers/iio/common/hid-sensors/*.h
+
+  echo "Installing KConfig files..."
+  find . -name 'Kconfig*' -exec install -Dm644 {} "$builddir/{}" \;
+
+  if [[ $(scripts/config -s CONFIG_RUST) = y ]]; then
+    echo "Installing Rust files..."
+    install -Dt "$builddir/rust" -m644 rust/*.rmeta
+    install -Dt "$builddir/rust" rust/*.so
+  fi
+
+  echo "Installing unstripped VDSO..."
+  make INSTALL_MOD_PATH="$pkgdir/usr" vdso_install \
+    link=  # no build-id symlinks
+
+  echo "Removing unneeded architectures..."
+  local arch
+  for arch in "$builddir"/arch/*/; do
+    [[ $arch = */$karch/ ]] && continue
+    rm -r "$arch"
+  done
+
+  echo "Removing documentation..."
+  rm -r "$builddir/Documentation"
+
+  echo "Removing broken symlinks..."
+  find -L "$builddir" -type l -printf 'Removing %P\n' -delete
+
+  echo "Removing loose objects..."
+  find "$builddir" -type f -name '*.o' -printf 'Removing %P\n' -delete
+
+  echo "Stripping build tools..."
+  local file
+  while read -rd '' file; do
+    case "$(file -Sib "$file")" in
+      application/x-sharedlib\;*)      strip -v $STRIP_SHARED "$file" ;;
+      application/x-archive\;*)        strip -v $STRIP_STATIC "$file" ;;
+      application/x-executable\;*)     strip -v $STRIP_BINARIES "$file" ;;
+      application/x-pie-executable\;*) strip -v $STRIP_SHARED "$file" ;;
+    esac
+  done < <(find "$builddir" -type f -perm -u+x ! -name vmlinux -print0)
+
+  echo "Stripping vmlinux..."
+  strip -v $STRIP_STATIC "$builddir/vmlinux"
+
+  echo "Adding symlink..."
+  mkdir -p "$pkgdir/usr/src"
+  ln -sr "$builddir" "$pkgdir/usr/src/$pkgbase"
+}
+
+pkgname=(
+  "$pkgbase"
+  "$pkgbase-headers"
+)
+for _p in "${pkgname[@]}"; do
+  eval "package_$_p() {
+    $(declare -f "_package${_p#$pkgbase}")
+    _package${_p#$pkgbase}
+  }"
+done
