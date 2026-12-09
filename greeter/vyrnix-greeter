@@ -1,0 +1,49 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS login screen: greetd runs this as user "greeter" on tty1
+# (/etc/greetd/vyrnix.toml). It starts the cage kiosk compositor with the
+# ReGreet greeter. Both exit after login; nothing of them stays in the session.
+#
+# Keyboard layout: the password must be typed in the layout of the machine.
+# cage takes the layout from the XKB_DEFAULT_* variables (libxkbcommon).
+#   1. X11 layout set with "localectl set-x11-keymap", stored by
+#      systemd-localed in /etc/X11/xorg.conf.d/00-keyboard.conf
+#   2. otherwise the console keymap from /etc/vconsole.conf, reduced to its
+#      first part ("de-latin1" -> "de", "de-latin1-nodeadkeys" -> "de"),
+#      which matches the XKB layout name for the common keymaps
+#   3. otherwise libxkbcommon's default ("us")
+# Variables already set in the environment win (e.g. from vyrnix.toml).
+
+xkb_option() {   # xkb_option XkbLayout -> value from 00-keyboard.conf
+    local f=/etc/X11/xorg.conf.d/00-keyboard.conf
+    [ -r "$f" ] || return 0
+    sed -n "s/^[[:space:]]*Option[[:space:]]*\"$1\"[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$f" | head -n 1
+}
+
+if [ -z "${XKB_DEFAULT_LAYOUT:-}" ]; then
+    layout=$(xkb_option XkbLayout)
+    if [ -n "$layout" ]; then
+        export XKB_DEFAULT_LAYOUT=$layout
+        v=$(xkb_option XkbVariant); [ -z "$v" ] || export XKB_DEFAULT_VARIANT=$v
+        m=$(xkb_option XkbModel);   [ -z "$m" ] || export XKB_DEFAULT_MODEL=$m
+        o=$(xkb_option XkbOptions); [ -z "$o" ] || export XKB_DEFAULT_OPTIONS=$o
+    elif [ -r /etc/vconsole.conf ]; then
+        keymap=$(sed -n 's/^KEYMAP=["'\'']\{0,1\}\([^"'\'']*\).*/\1/p' /etc/vconsole.conf | head -n 1)
+        [ -z "$keymap" ] || export XKB_DEFAULT_LAYOUT=${keymap%%-*}
+    fi
+fi
+
+# Same cursor as the Vyrnix desktop (90_vyrnix-skel-sway.gschema.override).
+export XCURSOR_THEME=${XCURSOR_THEME:-Adwaita}
+export XCURSOR_SIZE=${XCURSOR_SIZE:-24}
+
+# cage options:
+#   -s       keep VT switching (Ctrl+Alt+F2 to a console if anything hangs)
+#   -m last  only the last connected output: with an external monitor the
+#            login box is on that screen instead of stretched across both
+#   -d       no client-side window decorations around the greeter
+exec cage -s -d -m last -- \
+    regreet --config /etc/greetd/vyrnix-regreet.toml \
+            --style /etc/greetd/vyrnix-regreet.css

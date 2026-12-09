@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+post_install() {
+  echo ":: vyrnix-greeter: enable the login screen with 'systemctl enable greetd'"
+  echo "   (it takes over tty1 at the next boot). The keyboard layout for the"
+  echo "   password comes from 'localectl set-x11-keymap <layout>', otherwise from"
+  echo "   /etc/vconsole.conf. Back to the console login: 'systemctl disable greetd'."
+}
+pre_remove() {
+  if systemctl is-enabled --quiet greetd.service 2>/dev/null; then
+    echo ":: greetd is still enabled; without vyrnix-greeter it falls back to"
+    echo "   Arch's /etc/greetd/config.toml (text login). 'systemctl disable greetd'"
+    echo "   restores the console login on tty1."
+  fi
+}

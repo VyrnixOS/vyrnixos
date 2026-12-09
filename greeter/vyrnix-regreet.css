@@ -1,0 +1,154 @@
+/*
+ * SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+ * SPDX-License-Identifier: MIT
+ */
+
+/* ReGreet – Vyrnix (package vyrnix-greeter), loaded with --style on top of
+ * vyrnix-gtk-theme. Only palette colours (docs: vyrnix-farben.md); the
+ * translucent surfaces use the same values as waybar and wofi:
+ *   bar / panel   rgba(20, 26, 27, 0.8)     bg0_h at 80 %  (window#waybar)
+ *   pill          rgba(226, 226, 214, 0.14) fg1 at 14 %    (waybar modules)
+ *   pill hover    rgba(226, 226, 214, 0.22)
+ *   input         rgba(226, 226, 214, 0.08)                (wofi #input)
+ *   hairline      rgba(226, 226, 214, 0.10)                (waybar tooltip)
+ * Radii as in waybar: 8 px for pills and inputs, 12 px for panels.
+ * Font family and size come from [GTK] font_name in vyrnix-regreet.toml. */
+
+/* Behind the picture (visible only while the image loads). */
+window.background {
+    background-color: #141a1b;
+    color: #e2e2d6;
+}
+
+/* Login panel and the clock at the top: the same translucent surface as
+ * the Vyrnix bar. */
+frame.background {
+    background-color: rgba(20, 26, 27, 0.8);
+    color: #e2e2d6;
+    border: 1px solid rgba(226, 226, 214, 0.10);
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(20, 26, 27, 0.5);
+}
+
+/* The clock frame hangs from the top edge like a bar: ReGreet removes its
+ * upper corners and border itself. Bold like the waybar clock. */
+frame.background > label {
+    padding: 6px 18px;
+    font-weight: bold;
+    color: #e2e2d6;
+}
+
+/* Greeting and messages ("Welcome to VyrnixOS", login errors). */
+grid > label {
+    color: #f0eee2;
+}
+
+/* Field labels ("User:", "Session:", "Password:"). */
+grid > label:not(:first-child) {
+    color: #bcc2bd;
+}
+
+/* Inputs: translucent like the wofi search field, red focus ring. */
+entry,
+combobox button.combo {
+    min-height: 34px;
+    padding: 0 10px;
+    color: #e2e2d6;
+    background-color: rgba(226, 226, 214, 0.08);
+    border: 1px solid rgba(226, 226, 214, 0.10);
+    border-radius: 8px;
+    box-shadow: none;
+    caret-color: #e0524d;
+}
+
+entry:focus-within,
+combobox button.combo:focus {
+    border-color: #e0524d;
+    outline: none;
+}
+
+entry > text > placeholder {
+    color: #7a8687;
+}
+
+/* Buttons: waybar pills. */
+button {
+    min-height: 32px;
+    padding: 0 14px;
+    color: rgba(226, 226, 214, 0.90);
+    background-image: none;
+    background-color: rgba(226, 226, 214, 0.14);
+    border: none;
+    border-radius: 8px;
+    box-shadow: none;
+    text-shadow: none;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+button:hover {
+    color: #e2e2d6;
+    background-color: rgba(226, 226, 214, 0.22);
+}
+
+button:checked {
+    color: #f0eee2;
+    background-color: #4a5758;
+}
+
+/* "Login": primary surface in BSD red, like the focused workspace. */
+button.suggested-action {
+    color: #f0eee2;
+    background-color: #ab2b28;
+    font-weight: bold;
+}
+
+button.suggested-action:hover {
+    background-color: rgba(224, 82, 77, 0.85);
+}
+
+/* "Reboot" and "Power Off" stand on the picture: bar surface, orange on
+ * hover (destructive actions are orange in the Vyrnix palette). */
+button.destructive-action {
+    min-width: 110px;
+    color: #e2e2d6;
+    background-color: rgba(20, 26, 27, 0.8);
+    border: 1px solid rgba(226, 226, 214, 0.10);
+}
+
+button.destructive-action:hover {
+    color: #f0eee2;
+    background-color: #c4622d;
+}
+
+button:focus-visible {
+    outline: 2px solid #e0524d;
+    outline-offset: 1px;
+}
+
+/* Notification above the power buttons (e.g. wrong password). */
+infobar > revealer > box {
+    color: #e2e2d6;
+    background-color: rgba(20, 26, 27, 0.8);
+    border: 1px solid rgba(226, 226, 214, 0.10);
+    border-radius: 12px;
+}
+
+infobar.error > revealer > box {
+    color: #f0eee2;
+    background-color: #c4622d;
+    border-color: #c4622d;
+}
+
+infobar.warning > revealer > box {
+    color: #141a1b;
+    background-color: #e6b84a;
+}
+
+/* Session list and tooltips. */
+popover > contents,
+tooltip {
+    color: #e2e2d6;
+    background-color: rgba(20, 26, 27, 0.97);
+    border: 1px solid rgba(226, 226, 214, 0.10);
+    border-radius: 12px;
+}

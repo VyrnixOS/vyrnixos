@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
 # SPDX-License-Identifier: MIT
-"""Abnahmeprüfungen für theme/, skel/ und die erzeugten Webseiten (Aufruf im Repo-Root: python3 tools/check.py).
+"""Abnahmeprüfungen für theme/, skel/, greeter/ und die erzeugten Webseiten (Aufruf im Repo-Root: python3 tools/check.py).
 
 Prüft: alte Adwaita-Hexwerte, nur Palettenfarben, gtk-4.0/gtk.css nur @define-color (Theme: plus eine @import-Zeile),
 keine Adwaita/GNOME-Namen, SPDX-Abdeckung (Kopfzeile oder REUSE.toml), Lizenzzuordnung und ob
@@ -29,13 +29,14 @@ ICONS = "theme/vyrnix-icon-theme"
 failed = []
 
 
-def files(roots=("theme", "skel")):
+def files(roots=("theme", "skel", "greeter")):
     for root in roots:
         for d, _, fs in os.walk(root):
             if "LICENSES" in d.split(os.sep) or d == ICONS or d.startswith(ICONS + os.sep):
                 continue
             for f in fs:
-                if f == "LICENSE" or f.endswith(".md") or os.path.islink(os.path.join(d, f)):
+                if (f == "LICENSE" or f.endswith((".md", ".jpg", ".license"))
+                        or os.path.islink(os.path.join(d, f))):
                     continue
                 yield os.path.join(d, f)
 
@@ -175,7 +176,7 @@ except ImportError:
     print("[--] QSettings-Prüfung übersprungen (PyQt5 fehlt)")
 for ver, css in (("3.0", ["theme/vyrnix-gtk-theme/gtk-3.0/gtk.css", "skel/sway/.config/waybar/style.css",
                           "skel/sway/.config/wofi/style.css"]),
-                 ("4.0", ["theme/vyrnix-gtk-theme/gtk-4.0/gtk.css"])):
+                 ("4.0", ["theme/vyrnix-gtk-theme/gtk-4.0/gtk.css", "greeter/vyrnix-regreet.css"])):
     code = ("import gi,sys; gi.require_version('Gtk','%s'); from gi.repository import Gtk\n"
             "n=0\nfor f in sys.argv[1:]:\n e=[]; p=Gtk.CssProvider(); "
             "p.connect('parsing-error', lambda a,b,c: e.append(c.message)); p.load_from_path(f); n+=len(e)\n"

@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# ReGreet settings of VyrnixOS (package vyrnix-greeter), passed with
+# --config by /usr/lib/vyrnix-greeter/vyrnix-greeter. Arch's
+# /etc/greetd/regreet.toml is not used and stays untouched.
+# All keys: /usr/share/doc/greetd-regreet/regreet.sample.toml
+
+[background]
+# "Waveform pillars in a dark room" (own work of the VyrnixOS project,
+# MIT), also the cover of the Sway tour on vyrnixos.org.
+path = "/usr/share/backgrounds/vyrnix/1.jpg"
+# Cover: fills the screen at any aspect ratio, cropping the edges instead
+# of showing bars.
+fit = "Cover"
+
+[GTK]
+# Same theme, icons, cursor and font as the Vyrnix desktop
+# (/usr/share/glib-2.0/schemas/90_vyrnix-skel-sway.gschema.override).
+application_prefer_dark_theme = true
+theme_name = "vyrnix-gtk-theme"
+icon_theme_name = "vyrnix-icon-theme"
+cursor_theme_name = "Adwaita"
+cursor_blink = true
+# The desktop uses Adwaita Sans at 10 pt with a text scaling of 0.96 in
+# waybar, wofi and mako (visible 9.6 pt). The greeter has no scaling
+# setting, so the visible size is given directly.
+font_name = "Adwaita Sans 9.6"
+
+[commands]
+# systemctl asks logind, which allows the greeter user on the active seat.
+reboot = ["systemctl", "reboot"]
+poweroff = ["systemctl", "poweroff"]
+# X11 sessions (i3, openbox, ...) are started through startx on the tty
+# of the login (needs xorg-server and xorg-xinit). Wayland sessions
+# (sway, labwc, ...) start directly.
+x11_prefix = ["startx", "/usr/bin/env"]
+
+[appearance]
+greeting_msg = "Welcome to VyrnixOS"
+
+[widget.clock]
+# Time only: ReGreet 0.5.0 cannot parse the system locale "de-DE" and
+# would print weekday names in English; digits read the same everywhere.
+format = "%H:%M"
+resolution = "1s"
+label_width = 120

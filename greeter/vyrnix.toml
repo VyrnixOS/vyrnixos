@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# greetd configuration of VyrnixOS (package vyrnix-greeter).
+# greetd reads this file instead of Arch's /etc/greetd/config.toml because
+# of the drop-in /usr/lib/systemd/system/greetd.service.d/10-vyrnix-greeter.conf;
+# Arch's file stays untouched. Enable the login screen with
+#   systemctl enable greetd
+
+[terminal]
+# tty1, like a console login: getty@tty1 and greetd conflict, the unit of
+# greetd takes tty1 over while it runs.
+vt = 1
+
+[default_session]
+# cage + ReGreet in the Vyrnix design, see /usr/lib/vyrnix-greeter/vyrnix-greeter.
+command = "/usr/lib/vyrnix-greeter/vyrnix-greeter"
+# Text-mode fallback (install greetd-tuigreet), e.g. when the graphics
+# driver fails; it lists the same Wayland and X11 sessions:
+# command = "tuigreet --time --remember --remember-user-session --asterisks --power-shutdown 'systemctl poweroff' --power-reboot 'systemctl reboot'"
+
+# System user created by greetd's sysusers.d file (member of group video).
+user = "greeter"
