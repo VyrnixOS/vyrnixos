@@ -1,0 +1,80 @@
+/*
+ * SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+ * SPDX-License-Identifier: MIT
+ *
+ * VyrnixOS theme for darktable (package vyrnix-darktable-theme). It loads
+ * darktable's own base theme and its font chunk unchanged (by @import, not
+ * copied; both stay darktable's GPL-3.0-or-later files) and only redefines
+ * colour names with colours of docs/projekt/vyrnix-farben.md. The names are
+ * those darktable.css defines (darktable 5.6).
+ *
+ * Kept on purpose: everything around and under the photos (darkroom,
+ * lighttable, thumbnails, film strip, timeline, print view) stays darktable's
+ * neutral grey, because a tinted surround changes how colours in a photo are
+ * judged (darktable.css: "this need to be middle grey"). The RGB colours of
+ * graphs keep their meaning too.
+ */
+
+@import url("darktable.css");
+@import url("chunk-fonts.css");
+
+/* General */
+@define-color selected_bg_color #3d494a;       /* bg3 */
+@define-color border_color #141a1b;            /* bg0_h */
+@define-color bg_color #1a2122;                /* bg0: side panels */
+@define-color fg_color #d1d4cc;                /* fg2 */
+@define-color text_color #141a1b;              /* bg0_h: text on light fields */
+@define-color placeholder_text_color #7a8687;  /* gray */
+@define-color disabled_fg_color #4a5758;       /* bg4 */
+
+/* Scroll bars */
+@define-color scroll_bar_inactive #4a5758;     /* bg4 */
+@define-color scroll_bar_active #7a8687;       /* gray */
+@define-color scroll_bar_bg #141a1b;           /* bg0_h */
+
+/* Module boxes */
+@define-color plugin_bg_color #1f2728;         /* bg0_s */
+@define-color plugin_label_color #a3aba8;      /* fg4 */
+@define-color collapsible_bg_color #263031;    /* bg1 */
+
+/* Module controls (sliders and combo boxes) */
+@define-color bauhaus_indicator_border #263031; /* bg1 */
+@define-color bauhaus_fill #7a8687;            /* gray */
+@define-color bauhaus_bg_hover #3d494a;        /* bg3 */
+@define-color bauhaus_fg_hover #f0eee2;        /* fg0 */
+@define-color bauhaus_fg_selected #e2e2d6;     /* fg1 */
+
+/* Buttons and tabs */
+@define-color button_bg #263031;               /* bg1 */
+@define-color button_hover_bg #7a8687;         /* gray */
+@define-color button_hover_fg #141a1b;         /* bg0_h */
+
+/* Text fields; selected text in the Vyrnix red */
+@define-color field_bg #141a1b;                /* bg0_h */
+@define-color field_active_bg #263031;         /* bg1 */
+@define-color field_active_fg #e2e2d6;         /* fg1 */
+@define-color field_selected_bg #ab2b28;       /* red */
+@define-color field_selected_fg #f0eee2;       /* fg0 */
+@define-color field_hover_bg #3d494a;          /* bg3 */
+@define-color field_hover_fg #f0eee2;          /* fg0 */
+
+/* Tooltips and messages */
+@define-color tooltip_bg_color #263031;        /* bg1 */
+@define-color tooltip_fg_color #e2e2d6;        /* fg1 */
+@define-color really_dark_bg_color #141a1b;    /* bg0_h */
+@define-color log_fg_color #f0eee2;            /* fg0 */
+
+/* Graph frames (histogram, navigation, curves); not the RGB curves */
+@define-color graph_bg #141a1b;                /* bg0_h */
+@define-color graph_border #141a1b;            /* bg0_h */
+@define-color graph_fg #d1d4cc;                /* fg2 */
+@define-color graph_fg_active #f0eee2;         /* fg0 */
+@define-color graph_grid #263031;              /* bg1 */
+@define-color graph_overlay #7a8687;           /* gray */
+
+/* Colour labels in the light colours of the palette */
+@define-color colorlabel_red #e0524d;          /* red_l */
+@define-color colorlabel_green #b0bf58;        /* green_l */
+@define-color colorlabel_blue #78aeb8;         /* blue_l */
+@define-color colorlabel_yellow #e6b84a;       /* yellow_l */
+@define-color colorlabel_purple #c48aa8;       /* purple_l */

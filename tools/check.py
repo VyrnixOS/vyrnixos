@@ -165,13 +165,17 @@ try:
     from PyQt5.QtCore import QSettings
     bad = []
     for p in ("theme/vyrnix-qt-theme/qt5ct/colors/vyrnix.conf", "theme/vyrnix-qt-theme/qt6ct/colors/vyrnix.conf",
-              "skel/sway/.config/qt5ct/qt5ct.conf", "skel/sway/.config/qt6ct/qt6ct.conf"):
+              "skel/sway/.config/qt5ct/qt5ct.conf", "skel/sway/.config/qt6ct/qt6ct.conf",
+              "skel/sway/.config/falkTX/Carla2.conf"):
         s = QSettings(p, QSettings.IniFormat)
         if any("SPDX" in k for k in s.allKeys()) or s.status() != QSettings.NoError:
             bad.append(p)
     n5 = len(QSettings("theme/vyrnix-qt-theme/qt5ct/colors/vyrnix.conf", QSettings.IniFormat).value("ColorScheme/active_colors"))
     n6 = len(QSettings("theme/vyrnix-qt-theme/qt6ct/colors/vyrnix.conf", QSettings.IniFormat).value("ColorScheme/active_colors"))
-    report("QSettings liest Qt-Paletten und qt5ct/qt6ct.conf", not bad and n5 == 21 and n6 == 22,
+    _carla = QSettings("skel/sway/.config/falkTX/Carla2.conf", QSettings.IniFormat)
+    if _carla.allKeys() != ["Main/UseProTheme"] or _carla.value("Main/UseProTheme") != "false":
+        bad.append("skel/sway/.config/falkTX/Carla2.conf")
+    report("QSettings liest Qt-Paletten und qt5ct/qt6ct.conf, Carla2.conf", not bad and n5 == 21 and n6 == 22,
            f"Rollen qt5={n5}, qt6={n6}" + (f", Probleme: {bad}" if bad else ""))
 except ImportError:
     print("[--] QSettings-Prüfung übersprungen (PyQt5 fehlt)")
@@ -209,6 +213,35 @@ r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath
 for line in r.stdout.splitlines():
     print("   " + line)
 report("GIMP-Theme-Prüfungen", r.returncode == 0)
+print("-- Code-OSS-Theme:")
+r = subprocess.run([sys.executable, "tools/vyrnix_code.py", "check"], capture_output=True, text=True)
+for line in r.stdout.splitlines():
+    print("   " + line)
+report("Code-OSS-Theme aus palette.py erzeugt und aktuell", r.returncode == 0)
+report("Code-OSS-Vorlage wählt Vyrnix",
+       __import__("json").load(open("theme/vyrnix-code-theme/settings.json")) == {"workbench.colorTheme": "Vyrnix"})
+print("-- Vim-Farbschema:")
+_vim = subprocess.run(["vim", "-N", "-u", "NONE", "-i", "NONE", "-es",
+                       "--cmd", "set rtp^=theme/vyrnix-vim-theme",
+                       "-c", "colorscheme vyrnix", "-c", "if g:colors_name !=# 'vyrnix' | cquit | endif",
+                       "-c", "qa!"], capture_output=True, text=True) if __import__("shutil").which("vim") else None
+report("Vim-Farbschema lädt ohne Fehler", _vim is None or (_vim.returncode == 0 and not _vim.stderr.strip()),
+       "vim nicht installiert" if _vim is None else _vim.stderr.strip()[:200])
+print("-- mpv-Farben:")
+# option names from mpv's manual (mpv 0.42): osc, console, context_menu
+MPV_KEYS = {
+    "osc": {"background_color", "timecode_color", "title_color", "time_pos_color",
+            "time_pos_outline_color", "buttons_color", "top_buttons_color",
+            "small_buttonsL_color", "small_buttonsR_color", "held_element_color"},
+    "console": {"menu_outline_color", "focused_color", "focused_back_color", "match_color"},
+    "context_menu": {"menu_outline_color", "focused_color", "focused_back_color", "disabled_color"},
+}
+for _n, _keys in MPV_KEYS.items():
+    _l = [l for l in open(f"theme/vyrnix-mpv-theme/script-opts/{_n}.conf").read().splitlines()
+          if l and not l.startswith("#")]
+    _kv = [re.fullmatch(r"([A-Za-z_]+)=(#[0-9a-f]{6})", l) for l in _l]
+    report(f"mpv {_n}.conf: nur bekannte Farboptionen mit #rrggbb",
+           all(_kv) and {m.group(1) for m in _kv} <= _keys, str(_l))
 print("-- Inkscape-Vorlage:")
 try:
     import xml.etree.ElementTree as ET
@@ -219,6 +252,68 @@ try:
            and _boot.get("showsplash") == "0")
 except Exception as e:
     report("Inkscape-Vorlage", False, str(e))
+print("-- btop-Theme:")
+# colour keys of btop's built-in default theme (src/btop_theme.cpp, Default_theme, btop 1.4.8)
+BTOP_KEYS = set("""main_bg main_fg title hi_fg selected_bg selected_fg inactive_fg graph_text meter_bg
+proc_misc cpu_box mem_box net_box proc_box div_line temp_start temp_mid temp_end cpu_start cpu_mid
+cpu_end free_start free_mid free_end cached_start cached_mid cached_end available_start available_mid
+available_end used_start used_mid used_end download_start download_mid download_end upload_start
+upload_mid upload_end process_start process_mid process_end proc_pause_bg proc_follow_bg
+proc_banner_bg proc_banner_fg followed_bg followed_fg""".split())
+_k = re.findall(r'^theme\[(\w+)\]="(#[0-9a-f]{6}|)"$', open("theme/vyrnix-btop-theme/vyrnix.theme").read(), re.M)
+_bad = [l for l in open("theme/vyrnix-btop-theme/vyrnix.theme").read().splitlines()
+        if l and not l.startswith("#") and not re.match(r'^theme\[\w+\]="(#[0-9a-f]{6}|)"$', l)]
+report("btop-Theme: genau btops Farbschlüssel, Werte #rrggbb oder leer",
+       {k for k, _ in _k} == BTOP_KEYS and len(_k) == len(BTOP_KEYS) and not _bad,
+       f"fehlt {sorted(BTOP_KEYS - {k for k, _ in _k})}, fremd {sorted({k for k, _ in _k} - BTOP_KEYS)}, {_bad[:2]}"
+       if not ({k for k, _ in _k} == BTOP_KEYS and not _bad) else "")
+report("btop-Vorlage wählt vyrnix",
+       re.search(r'^color_theme = "vyrnix"$', open("theme/vyrnix-btop-theme/btop.conf").read(), re.M) is not None)
+print("-- darktable-Theme:")
+_css = strip_css_comments(open("theme/vyrnix-darktable-theme/vyrnix.css").read())
+_lines = [l.strip() for l in _css.splitlines() if l.strip()]
+_ok = (_lines[:2] == ['@import url("darktable.css");', '@import url("chunk-fonts.css");']
+       and all(re.fullmatch(r"@define-color [a-z_]+ #[0-9a-f]{6};", l) for l in _lines[2:]))
+# the surround of photos stays darktable's neutral grey
+_keep = re.search(r"@define-color (darkroom|lighttable|thumbnail|filmstrip|timeline|print|graph_(red|green|blue))", _css)
+report("darktable-Theme: nur @import von darktable.css/chunk-fonts.css und @define-color #rrggbb", _ok)
+report("darktable-Theme: Umgebung der Fotos und RGB-Farben unverändert", _keep is None,
+       _keep.group(0) if _keep else "")
+if os.path.exists("/usr/share/darktable/themes/darktable.css"):
+    _base = open("/usr/share/darktable/themes/darktable.css").read()
+    _unk = [n for n in re.findall(r"@define-color ([a-z_]+) ", _css) if f"@define-color {n} " not in _base]
+    report("darktable-Theme: alle Farbnamen gibt es in darktable.css", not _unk, ", ".join(_unk))
+report("darktable-Vorlage wählt vyrnix",
+       open("theme/vyrnix-darktable-theme/darktablerc-common").read() == "ui_last/theme=vyrnix\n")
+print("-- RawTherapee-Theme:")
+_css = strip_css_comments(open("theme/vyrnix-rawtherapee-theme/Vyrnix.css").read())
+_lines = [l.strip() for l in _css.splitlines() if l.strip()]
+report("RawTherapee-Theme: nur @import von TooWaBlue.css und @define-color #rrggbb",
+       _lines[:1] == ['@import "TooWaBlue.css";']
+       and all(re.fullmatch(r"@define-color [A-Za-z0-9-]+ #[0-9a-f]{6};", l) for l in _lines[1:]))
+report("RawTherapee-Theme: Bildhintergrund (bg-image) unverändert", "bg-image" not in _css)
+if os.path.exists("/usr/share/rawtherapee/themes/TooWaBlue.css"):
+    _base = open("/usr/share/rawtherapee/themes/TooWaBlue.css").read()
+    _unk = [n for n in re.findall(r"@define-color ([A-Za-z0-9-]+) ", _css) if f"@define-color {n} " not in _base]
+    report("RawTherapee-Theme: alle Farbnamen gibt es in TooWaBlue.css", not _unk, ", ".join(_unk))
+_opt = [l for l in open("theme/vyrnix-rawtherapee-theme/options").read().splitlines() if l and not l.startswith("#")]
+report("RawTherapee-Vorlage: Theme=Vyrnix, FrameColor=3 (mittleres Grau)",
+       _opt == ["[General]", "Theme=Vyrnix", "[GUI]", "FrameColor=3"], str(_opt))
+print("-- OBS-Theme:")
+_ovt = strip_css_comments(open("theme/vyrnix-obs-theme/Yami_Vyrnix.ovt").read())
+_vars = re.findall(r"^\s*(--[a-zA-Z0-9_]+):\s*(\S+);", _ovt, re.M)
+_meta_ok = ("extends: 'com.obsproject.Yami';" in _ovt and "id: 'org.vyrnixos.Yami.Vyrnix';" in _ovt)
+report("OBS-Theme: Variante von Yami, nur Variablen mit #rrggbb",
+       _meta_ok and _vars and all(re.fullmatch(r"#[0-9a-f]{6}", v) for _, v in _vars)
+       and not re.search(r"^[^@\s{}][^{}]*\{", _ovt, re.M))
+report("OBS-Theme: Statusfarben (red, yellow, green) unverändert",
+       not any(re.match(r"--(red|yellow|green)\d", k) for k, _ in _vars))
+if os.path.exists("/usr/share/obs/obs-studio/themes/Yami.obt"):
+    _base = open("/usr/share/obs/obs-studio/themes/Yami.obt").read()
+    _unk = [k for k, _ in _vars if f"{k}:" not in _base]
+    report("OBS-Theme: alle Variablen gibt es in Yami.obt", not _unk, ", ".join(_unk))
+report("OBS-Vorlage wählt die Vyrnix-Variante",
+       open("theme/vyrnix-obs-theme/user.ini").read() == "[Appearance]\nTheme=org.vyrnixos.Yami.Vyrnix\n")
 
 print("-- Webseiten (tools/check_web.py):")
 check_web = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_web.py")

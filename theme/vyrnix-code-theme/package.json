@@ -1,0 +1,28 @@
+{
+  "name": "vyrnix-theme",
+  "displayName": "Vyrnix",
+  "description": "VyrnixOS colour theme",
+  "version": "0.1.0",
+  "publisher": "vyrnixos",
+  "license": "MIT",
+  "engines": {
+    "vscode": "*"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "Vyrnix",
+        "label": "Vyrnix",
+        "uiTheme": "vs-dark",
+        "path": "./themes/vyrnix-color-theme.json"
+      }
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://git.vyrnixos.org/vyrnixos/vyrnixos.git"
+  }
+}

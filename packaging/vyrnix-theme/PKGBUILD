@@ -8,7 +8,7 @@
 
 pkgbase=vyrnix-theme
 pkgname=(vyrnix-gtk-theme vyrnix-icon-theme vyrnix-qt-theme vyrnix-kde-theme vyrnix-skel-sway)
-pkgver=0.2.4
+pkgver=0.2.5
 pkgrel=1
 pkgdesc='Vyrnix theme for VyrnixOS'
 arch=('any')
@@ -114,11 +114,13 @@ package_vyrnix-skel-sway() {
               'swaylock: screen locker (swaylock/config)'
               'qt5ct: Qt 5 theming (qt5ct.conf)'
               'qt6ct: Qt 6 theming (qt6ct.conf)'
+              'carla: audio plugin host (falkTX/Carla2.conf: Qt palette instead of its own theme)'
               'adwaita-fonts: Adwaita Sans/Mono fonts used by the configuration'
               'adwaita-cursors: Adwaita cursor theme used by GTK settings'
               'adwaita-icon-theme: fallback icons'
               'gnome-themes-extra: Adwaita-dark for legacy GTK 2 applications')
-  backup=('etc/skel/.config/foot/foot.ini'
+  backup=('etc/skel/.config/falkTX/Carla2.conf'
+          'etc/skel/.config/foot/foot.ini'
           'etc/skel/.config/gtk-3.0/settings.ini'
           'etc/skel/.config/gtk-4.0/gtk.css'
           'etc/skel/.config/gtk-4.0/settings.ini'

@@ -1,0 +1,33 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS colour theme for Code - OSS (inventory 2026-12-10): a built-in
+# extension next to the colour themes of Arch's code, and a template for new
+# users that selects it. No file of Arch's code is changed. Sources are
+# theme/vyrnix-code-theme/ of the public repository at the release tag.
+
+pkgname=vyrnix-code-theme
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='VyrnixOS colour theme for Code - OSS'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+optdepends=('code: the editor this theme is for')
+makedepends=('git')
+# templates in /etc/skel are configuration: local changes survive updates
+backup=('etc/skel/.config/Code - OSS/User/settings.json')
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=code-theme-v${pkgver}")
+sha256sums=('SKIP')
+
+package() {
+  local t="$srcdir/vyrnixos/theme/vyrnix-code-theme"
+  local e="$pkgdir/usr/lib/code/extensions/vyrnix-theme"
+  install -Dm644 "$t/package.json" "$e/package.json"
+  install -Dm644 "$t/themes/vyrnix-color-theme.json" "$e/themes/vyrnix-color-theme.json"
+  install -Dm644 "$t/settings.json" "$pkgdir/etc/skel/.config/Code - OSS/User/settings.json"
+  install -Dm644 "$t/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$t/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

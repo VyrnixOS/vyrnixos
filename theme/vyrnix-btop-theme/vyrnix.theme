@@ -1,0 +1,60 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS theme for btop (package vyrnix-btop-theme), colours from
+# docs/projekt/vyrnix-farben.md. Key names as btop reads them
+# (src/btop_theme.cpp, Default_theme). Gradients: start, mid, end; an empty
+# value leaves that stop out.
+
+# Background empty: the terminal's own background (foot: bg0_h)
+theme[main_bg]=""
+theme[main_fg]="#e2e2d6"
+theme[title]="#f0eee2"
+# Shortcut letters and selection in the Vyrnix red
+theme[hi_fg]="#e0524d"
+theme[selected_bg]="#ab2b28"
+theme[selected_fg]="#f0eee2"
+theme[inactive_fg]="#7a8687"
+theme[graph_text]="#a3aba8"
+theme[meter_bg]="#3d494a"
+theme[proc_misc]="#b0bf58"
+# Box frames: one accent per box, the darker tone
+theme[cpu_box]="#3f7f8c"
+theme[mem_box]="#c9952a"
+theme[net_box]="#9a5b7e"
+theme[proc_box]="#ab2b28"
+theme[div_line]="#3d494a"
+# Load and heat: cool to hot
+theme[temp_start]="#78aeb8"
+theme[temp_mid]="#e6b84a"
+theme[temp_end]="#e0524d"
+theme[cpu_start]="#b0bf58"
+theme[cpu_mid]="#e6b84a"
+theme[cpu_end]="#e0524d"
+theme[free_start]="#8a9a3c"
+theme[free_mid]=""
+theme[free_end]="#b0bf58"
+theme[cached_start]="#3f7f8c"
+theme[cached_mid]=""
+theme[cached_end]="#78aeb8"
+theme[available_start]="#c9952a"
+theme[available_mid]=""
+theme[available_end]="#e6b84a"
+theme[used_start]="#ab2b28"
+theme[used_mid]=""
+theme[used_end]="#e0524d"
+theme[download_start]="#4f8f6f"
+theme[download_mid]=""
+theme[download_end]="#82b896"
+theme[upload_start]="#9a5b7e"
+theme[upload_mid]=""
+theme[upload_end]="#c48aa8"
+theme[process_start]="#b0bf58"
+theme[process_mid]="#e6b84a"
+theme[process_end]="#e0524d"
+theme[proc_pause_bg]="#ab2b28"
+theme[proc_follow_bg]="#3f7f8c"
+theme[proc_banner_bg]="#9a5b7e"
+theme[proc_banner_fg]="#f0eee2"
+theme[followed_bg]="#3f7f8c"
+theme[followed_fg]="#f0eee2"

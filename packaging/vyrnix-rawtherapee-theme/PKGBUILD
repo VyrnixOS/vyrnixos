@@ -1,0 +1,33 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS theme for RawTherapee (inventory 2026-12-10): a theme next to
+# RawTherapee's own themes, which imports TooWaBlue.css unchanged, and a
+# template for new users that selects it with a neutral grey preview
+# background. No file of Arch's rawtherapee is changed. Sources are
+# theme/vyrnix-rawtherapee-theme/ of the public repository at the release tag.
+
+pkgname=vyrnix-rawtherapee-theme
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='VyrnixOS theme for RawTherapee'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+# the theme imports TooWaBlue.css from the same folder
+depends=('rawtherapee')
+makedepends=('git')
+# templates in /etc/skel are configuration: local changes survive updates
+backup=('etc/skel/.config/RawTherapee/options')
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=rawtherapee-theme-v${pkgver}")
+sha256sums=('SKIP')
+
+package() {
+  local t="$srcdir/vyrnixos/theme/vyrnix-rawtherapee-theme"
+  install -Dm644 "$t/Vyrnix.css" "$pkgdir/usr/share/rawtherapee/themes/Vyrnix.css"
+  install -Dm644 "$t/options" "$pkgdir/etc/skel/.config/RawTherapee/options"
+  install -Dm644 "$t/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$t/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

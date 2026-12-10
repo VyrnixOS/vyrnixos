@@ -1,0 +1,48 @@
+/*
+ * SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+ * SPDX-License-Identifier: MIT
+ *
+ * VyrnixOS theme for RawTherapee (package vyrnix-rawtherapee-theme). Built
+ * the way RawTherapee's own TooWaGrey variants are: it loads TooWaBlue.css
+ * unchanged by @import (not copied; it stays RawTherapee's GPL-3.0-or-later
+ * file) and redefines only the colour names TooWaBlue.css offers for this
+ * (RawTherapee 5.13) with colours of docs/projekt/vyrnix-farben.md.
+ *
+ * Kept on purpose: the image area and file browser background (bg-image)
+ * stays TooWaBlue's neutral grey, because a tinted surround changes how
+ * colours in a photo are judged. Transparent shades (hover, borders) stay
+ * TooWaBlue's too.
+ */
+
+@import "TooWaBlue.css";
+
+/* Accent: selection, active items, sliders, tabs, progress in Vyrnix red */
+@define-color accent-color #ab2b28;              /* red: lists, menus, borders */
+@define-color text-hl-color #f0eee2;             /* fg0 */
+@define-color bg-highlighted-text-color #ab2b28; /* red */
+@define-color highlighted-text-color #f0eee2;    /* fg0 */
+@define-color accent-color2 #ab2b28;             /* red: scale, progress bar, scroll bar, tabs */
+@define-color accent-color4 #7a8687;             /* gray: slider knob */
+@define-color accent-color3 #ab2b28;             /* red: selected thumbnail */
+@define-color text-hl-color3 #f0eee2;            /* fg0 */
+
+/* Panels */
+@define-color bg-light-grey #313c3d;             /* bg2 */
+@define-color bg-grey #1a2122;                   /* bg0 */
+@define-color bg-dark-grey #141a1b;              /* bg0_h */
+@define-color winHeaderbar #141a1b;              /* bg0_h */
+@define-color winTitle #d1d4cc;                  /* fg2 */
+@define-color bg-list-hover #313c3d;             /* bg2 */
+
+/* Tooltips */
+@define-color bg-tooltip #263031;                /* bg1 */
+@define-color border-tooltip #141a1b;            /* bg0_h */
+@define-color text-tooltip #e2e2d6;              /* fg1 */
+
+/* Text */
+@define-color text-color #d1d4cc;                /* fg2 */
+@define-color text-tbEntry #e2e2d6;              /* fg1 */
+@define-color headline-big #d1d4cc;              /* fg2 */
+@define-color headline-hl #f0eee2;               /* fg0 */
+@define-color headline-frame #bcc2bd;            /* fg3 */
+@define-color fg-disabled #7a8687;               /* gray */

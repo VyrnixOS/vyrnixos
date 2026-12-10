@@ -1,0 +1,35 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS colours for mpv's on-screen controller, console and context menu
+# (inventory 2026-12-10), as script options in mpv's system-wide
+# configuration folder /etc/mpv, which Arch's mpv does not ship. No file of
+# Arch's mpv is changed. Sources are theme/vyrnix-mpv-theme/ of the public
+# repository at the release tag.
+
+pkgname=vyrnix-mpv-theme
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="VyrnixOS colours for mpv's on-screen controls"
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+optdepends=('mpv: the player these colours are for')
+makedepends=('git')
+backup=('etc/mpv/script-opts/osc.conf'
+        'etc/mpv/script-opts/console.conf'
+        'etc/mpv/script-opts/context_menu.conf')
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=mpv-theme-v${pkgver}")
+sha256sums=('SKIP')
+
+package() {
+  local t="$srcdir/vyrnixos/theme/vyrnix-mpv-theme"
+  local f
+  for f in osc console context_menu; do
+    install -Dm644 "$t/script-opts/$f.conf" "$pkgdir/etc/mpv/script-opts/$f.conf"
+  done
+  install -Dm644 "$t/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$t/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

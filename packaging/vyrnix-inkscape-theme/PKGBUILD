@@ -11,7 +11,7 @@
 
 pkgname=vyrnix-inkscape-theme
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc='VyrnixOS settings for Inkscape: system theme, no splash image, Vyrnix canvas'
 arch=('any')
 url='https://vyrnixos.org'
@@ -19,6 +19,8 @@ license=('MIT')
 optdepends=('inkscape: the program these settings are for'
             'vyrnix-gtk-theme: the GTK theme Inkscape then uses')
 makedepends=('git')
+# templates in /etc/skel are configuration: local changes survive updates
+backup=('etc/skel/.config/inkscape/preferences.xml')
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=inkscape-theme-v${pkgver}")
 sha256sums=('SKIP')

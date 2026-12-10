@@ -1,0 +1,52 @@
+/*
+ * SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+ * SPDX-License-Identifier: MIT
+ *
+ * VyrnixOS variant theme for OBS Studio (package vyrnix-obs-theme). OBS
+ * recommends building a custom theme as a variant (.ovt) of its base theme
+ * Yami; like OBS's own variant Yami_Grey this file only overrides variable
+ * values of Yami.obt (OBS Studio 33) with colours of
+ * docs/projekt/vyrnix-farben.md. Yami.obt itself stays OBS's file.
+ *
+ * Kept on purpose: the status colours (red, yellow, green: recording,
+ * warnings, errors, success) keep OBS's meaning.
+ */
+
+@OBSThemeMeta {
+    name: 'Vyrnix';
+    id: 'org.vyrnixos.Yami.Vyrnix';
+    extends: 'com.obsproject.Yami';
+    author: 'The VyrnixOS Authors';
+    dark: 'true';
+}
+
+@OBSThemeVars {
+    /* Greys, light to dark */
+    --grey1: #4a5758; /* bg4: input borders */
+    --grey2: #3d494a; /* bg3 */
+    --grey3: #313c3d; /* bg2: button hover */
+    --grey4: #263031; /* bg1: inputs, buttons */
+    --grey5: #1f2728; /* bg0_s */
+    --grey6: #1a2122; /* bg0: docks */
+    --grey7: #141a1b; /* bg0_h: window */
+    --grey8: #141a1b; /* bg0_h: preview */
+
+    /* Yami's accent ramp (blue) becomes the Vyrnix red, as in the GTK theme */
+    --blue1: #e0524d; /* red_l */
+    --blue2: #e0524d; /* red_l */
+    --blue3: #ab2b28; /* red */
+    --blue4: #ab2b28; /* red */
+    --blue5: #ab2b28; /* red */
+    --blue6: #ab2b28; /* red */
+
+    /* Text */
+    --white1: #f0eee2; /* fg0 */
+    --white2: #e2e2d6; /* fg1 */
+    --white3: #d1d4cc; /* fg2 */
+    --white4: #bcc2bd; /* fg3 */
+    --white5: #a3aba8; /* fg4: muted text */
+
+    /* Links in Vyrnix blue and purple */
+    --palette_link: #78aeb8;        /* blue_l */
+    --palette_linkVisited: #c48aa8; /* purple_l */
+}

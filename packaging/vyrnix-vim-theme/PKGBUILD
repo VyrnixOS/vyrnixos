@@ -1,0 +1,31 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS colour scheme for Vim (inventory 2026-12-10): the scheme in Vim's
+# system-wide runtime folder and a small plugin that selects it when the
+# user has chosen no colour scheme. No file of Arch's vim is changed.
+# Sources are theme/vyrnix-vim-theme/ of the public repository at the
+# release tag.
+
+pkgname=vyrnix-vim-theme
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='VyrnixOS colour scheme for Vim'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+optdepends=('vim: the editor this colour scheme is for')
+makedepends=('git')
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=vim-theme-v${pkgver}")
+sha256sums=('SKIP')
+
+package() {
+  local t="$srcdir/vyrnixos/theme/vyrnix-vim-theme"
+  local v="$pkgdir/usr/share/vim/vimfiles"
+  install -Dm644 "$t/colors/vyrnix.vim" "$v/colors/vyrnix.vim"
+  install -Dm644 "$t/plugin/vyrnix-colorscheme.vim" "$v/plugin/vyrnix-colorscheme.vim"
+  install -Dm644 "$t/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$t/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}
