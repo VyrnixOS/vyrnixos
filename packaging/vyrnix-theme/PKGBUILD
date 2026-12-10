@@ -9,7 +9,7 @@
 pkgbase=vyrnix-theme
 pkgname=(vyrnix-gtk-theme vyrnix-icon-theme vyrnix-qt-theme vyrnix-kde-theme vyrnix-openbox-theme
          vyrnix-skel-common vyrnix-skel-sway vyrnix-skel-labwc vyrnix-skel-i3 vyrnix-skel-openbox)
-pkgver=0.3.0
+pkgver=0.3.1
 pkgrel=1
 pkgdesc='Vyrnix theme for VyrnixOS'
 arch=('any')

@@ -6,8 +6,8 @@
 // (~/.config/waybar/config.jsonc is the Sway bar). Same modules as the Sway
 // bar; the style is labwc.css (style.css plus the labwc modules). On the left
 // the workspaces (ext-workspace) and a task list (foreign-toplevel), which
-// labwc offers instead of Sway's workspaces. Temperature and backlight use the
-// first sensor and backlight found (no machine-specific paths).
+// labwc offers instead of Sway's workspaces. Temperature and backlight as in the Sway
+// bar (sensor by name, first backlight; no machine-specific paths).
 {
     "layer": "top",
     "position": "top",
@@ -24,7 +24,8 @@
         "wireplumber",
         "wireplumber#source",
         "cpu",
-        "temperature",
+        "temperature#amd",
+        "temperature#intel",
         "backlight",
         "battery",
         "tray"
@@ -74,7 +75,17 @@
         "format": "󰻠  {usage}%",
         "tooltip": true
     },
-    "temperature": {
+    "temperature#amd": {
+        "hwmon-name": "k10temp",
+        "input-filename": "temp1_input",
+        "interval": 2,
+        "critical-threshold": 85,
+        "format": "󰔏  {temperatureC}°C",
+        "tooltip": false
+    },
+    "temperature#intel": {
+        "hwmon-name": "coretemp",
+        "input-filename": "temp1_input",
         "interval": 2,
         "critical-threshold": 85,
         "format": "󰔏  {temperatureC}°C",

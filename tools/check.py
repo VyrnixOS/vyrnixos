@@ -358,8 +358,10 @@ for _m in _sw["modules-right"] + _sw["modules-center"]:
     _a = {k: v for k, v in _sw[_m].items() if k not in _hw.get(_m, ())}
     if _lw.get(_m) != _a:
         _diff.append(_m)
-_diff += [f"{_m}: geräteabhängig" for _m, _ks in _hw.items() for _k in _ks if _k in _lw.get(_m, {})]
-report("labwc-Waybar: Module wie bei Sway, keine geräteabhängigen Pfade",
+# keine Pfade oder Gerätenamen eines einzelnen Rechners, in keiner der beiden Leisten
+_diff += [f"{_n}/{_m}: {_k}" for _n, _c in (("sway", _sw), ("labwc", _lw)) for _m, _v in _c.items()
+          if isinstance(_v, dict) for _k in ("hwmon-path", "hwmon-path-abs", "device") if _k in _v]
+report("Waybar (Sway, labwc): gleiche Module, keine geräteabhängigen Pfade",
        not _diff and _lw["modules-right"] == _sw["modules-right"], str(_diff))
 
 # i3: keine Mod1-Reste, Syntax mit i3 -C, wenn i3 installiert ist

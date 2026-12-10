@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: MIT
 
 // waybar – Vyrnix (passend zu mako & wofi)
+// Temperature: one module for AMD (k10temp) and one for Intel (coretemp)
+// processors; only the one whose sensor exists is shown. Backlight: the
+// first one found. No paths of a single machine.
 {
     "layer": "top",
     "position": "top",
@@ -19,7 +22,8 @@
         "wireplumber",
         "wireplumber#source",
         "cpu",
-        "temperature",
+        "temperature#amd",
+        "temperature#intel",
         "backlight",
         "battery",
         "tray"
@@ -69,8 +73,16 @@
         "format": "󰻠  {usage}%",
         "tooltip": true
     },
-    "temperature": {
-        "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
+    "temperature#amd": {
+        "hwmon-name": "k10temp",
+        "input-filename": "temp1_input",
+        "interval": 2,
+        "critical-threshold": 85,
+        "format": "󰔏  {temperatureC}°C",
+        "tooltip": false
+    },
+    "temperature#intel": {
+        "hwmon-name": "coretemp",
         "input-filename": "temp1_input",
         "interval": 2,
         "critical-threshold": 85,
@@ -78,7 +90,6 @@
         "tooltip": false
     },
     "backlight": {
-        "device": "amdgpu_bl1",
         "format": "{icon}  {percent}%",
         "format-icons": [
             "󰃞",

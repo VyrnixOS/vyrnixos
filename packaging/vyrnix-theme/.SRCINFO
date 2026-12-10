@@ -1,13 +1,13 @@
 pkgbase = vyrnix-theme
 	pkgdesc = Vyrnix theme for VyrnixOS
-	pkgver = 0.3.0
+	pkgver = 0.3.1
 	pkgrel = 1
 	url = https://vyrnixos.org
 	arch = any
 	license = MIT
 	makedepends = git
 	makedepends = util-linux
-	source = vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=theme-v0.3.0
+	source = vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=theme-v0.3.1
 	sha256sums = SKIP
 
 pkgname = vyrnix-gtk-theme
@@ -111,6 +111,7 @@ pkgname = vyrnix-skel-labwc
 	backup = etc/skel/.config/labwc/autostart
 	backup = etc/skel/.config/labwc/menu.xml
 	backup = etc/skel/.config/labwc/rc.xml
+	backup = etc/skel/.config/waybar/labwc.css
 	backup = etc/skel/.config/waybar/labwc.jsonc
 
 pkgname = vyrnix-skel-i3
