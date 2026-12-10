@@ -242,6 +242,19 @@ for _n, _keys in MPV_KEYS.items():
     _kv = [re.fullmatch(r"([A-Za-z_]+)=(#[0-9a-f]{6})", l) for l in _l]
     report(f"mpv {_n}.conf: nur bekannte Farboptionen mit #rrggbb",
            all(_kv) and {m.group(1) for m in _kv} <= _keys, str(_l))
+print("-- fastfetch:")
+r = subprocess.run([sys.executable, "tools/vyrnix_fastfetch.py", "check"], capture_output=True, text=True)
+for line in r.stdout.splitlines():
+    print("   " + line)
+report("fastfetch-Logo aus der Logo-Geometrie erzeugt und aktuell", r.returncode == 0)
+_ff = __import__("json").loads(re.sub(r"^\s*//.*$", "", open("theme/vyrnix-fastfetch/config.jsonc").read(), flags=re.M))
+_cols = list(_ff["logo"]["color"].values()) + list(_ff["display"]["color"].values())
+_rgb = ["%02x%02x%02x" % tuple(map(int, m.groups())) for c in _cols
+        for m in [re.search(r"38;2;(\d+);(\d+);(\d+)$", c)] if m]
+report("fastfetch-Konfiguration: Logo-Datei, Palettenfarben, Modulliste",
+       _ff["logo"]["source"] == "/usr/share/vyrnix-fastfetch/vyrnixos.txt"
+       and len(_rgb) == len(_cols) and all(c in PAL for c in _rgb) and "os" in _ff.get("modules", []),
+       str(_rgb))
 print("-- Inkscape-Vorlage:")
 try:
     import xml.etree.ElementTree as ET

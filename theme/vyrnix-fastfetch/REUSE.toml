@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+version = 1
+
+# fastfetch prints the logo file as it is, so it carries no comment;
+# tools/vyrnix_fastfetch.py writes it from the logo geometry.
+[[annotations]]
+path = "vyrnixos.txt"
+SPDX-FileCopyrightText = "2026 The VyrnixOS Authors <https://vyrnixos.org>"
+SPDX-License-Identifier = "MIT"

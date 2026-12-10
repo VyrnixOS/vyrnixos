@@ -1,0 +1,30 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS logo and colours for fastfetch (Ronny, 2026-12-10): the logo as a
+# text file and a system-wide config in /etc/xdg/fastfetch, which Arch's
+# fastfetch does not ship. No file of Arch's fastfetch is changed. Sources
+# are theme/vyrnix-fastfetch/ of the public repository at the release tag.
+
+pkgname=vyrnix-fastfetch
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='VyrnixOS logo and colours for fastfetch'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+optdepends=('fastfetch: the program this logo and configuration are for')
+makedepends=('git')
+backup=('etc/xdg/fastfetch/config.jsonc')
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=fastfetch-v${pkgver}")
+sha256sums=('SKIP')
+
+package() {
+  local t="$srcdir/vyrnixos/theme/vyrnix-fastfetch"
+  install -Dm644 "$t/vyrnixos.txt" "$pkgdir/usr/share/vyrnix-fastfetch/vyrnixos.txt"
+  install -Dm644 "$t/config.jsonc" "$pkgdir/etc/xdg/fastfetch/config.jsonc"
+  install -Dm644 "$t/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$t/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

@@ -1,0 +1,41 @@
+// SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+// SPDX-License-Identifier: MIT
+//
+// VyrnixOS settings for fastfetch (package vyrnix-fastfetch), installed as
+// /etc/xdg/fastfetch/config.jsonc. fastfetch reads the first config.jsonc it
+// finds; ~/.config/fastfetch/config.jsonc comes first and replaces this file.
+// Only logo and colours change. A config file without a "modules" list shows
+// no modules, so the list below is fastfetch's own default list (fastfetch
+// 2.72, `fastfetch --gen-config`). Colours are ANSI SGR codes with palette colours
+// (tools/palette.py): 224;82;77 red_l, 171;43;40 red, 240;238;226 fg0.
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "logo": {
+        // the VyrnixOS logo; without this fastfetch shows Arch's (ID_LIKE=arch)
+        "type": "file",
+        "source": "/usr/share/vyrnix-fastfetch/vyrnixos.txt",
+        "color": {
+            "1": "38;2;171;43;40",
+            "2": "38;2;240;238;226",
+            "3": "38;2;224;82;77"
+        },
+        "padding": {
+            "top": 1,
+            "left": 1,
+            "right": 3
+        }
+    },
+    "display": {
+        "color": {
+            "keys": "38;2;224;82;77",
+            "title": "1;38;2;240;238;226"
+        }
+    },
+    "modules": [
+        "title", "separator", "os", "host", "kernel", "uptime", "packages",
+        "shell", "display", "de", "wm", "wmtheme", "theme", "icons", "font",
+        "cursor", "terminal", "terminalfont", "cpu", "gpu", "memory",
+        "swap", "disk", "localip", "battery", "poweradapter", "locale",
+        "break", "colors"
+    ]
+}
