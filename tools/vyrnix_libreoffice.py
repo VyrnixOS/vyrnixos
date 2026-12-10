@@ -41,6 +41,7 @@ SRC_FILL = LO / "share/config/images_colibre_dark_svg.zip"
 DST = Path("theme/vyrnix-libreoffice-theme")
 ICONS = DST / "icons"
 XCD = DST / "registry/vyrnix.xcd"
+INI = DST / "program/fundamental.override.ini"
 THEME_ID = "vyrnix_svg"          # file images_vyrnix_svg.zip, shown as "Vyrnix (SVG)"
 SCHEME = "VyrnixOS"              # name of the colour scheme in Tools > Options
 
@@ -368,6 +369,10 @@ def cmd_check():
     miss = (set(fill_f) | set(fill_l)) - have
     if miss:
         errs.append(f"{len(miss)} icons of Colibre Dark missing, e.g. {sorted(miss)[:3]}")
+    # LibreOffice reads every line with "=" as a key, comments included
+    for i, line in enumerate(INI.read_text().splitlines(), 1):
+        if "=" in line and (line.lstrip().startswith(("#", ";")) or line.strip() != "Logo=0"):
+            errs.append(f"{INI}:{i}: only Logo=0 may contain '=': {line!r}")
     if XCD.read_text(encoding="utf-8") != xcd_text():
         errs.append(f"{XCD} differs from the generator (run: xcd)")
     for e in errs[:30]:

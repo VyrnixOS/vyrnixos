@@ -12,11 +12,13 @@
 # libreoffice-fresh/-still is changed. LibreOffice reads every *.xcd in
 # share/registry/ as a default layer and every images_*.zip in share/config/
 # as an icon set. Users' own choices in Tools > Options win.
+# program/fundamental.override.ini (Logo=0, no splash screen, decision
+# 2026-12-10) is read before Arch's sofficerc; Arch ships no such file.
 
 pkgname=vyrnix-libreoffice-theme
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
-pkgdesc='VyrnixOS look for LibreOffice: dark colour scheme and Vyrnix icon set'
+pkgdesc='VyrnixOS look for LibreOffice: dark colour scheme, Vyrnix icon set, no splash screen'
 arch=('any')
 url='https://vyrnixos.org'
 license=('GPL-2.0-or-later' 'CC0-1.0' 'MIT')
@@ -48,6 +50,8 @@ package() {
     "$pkgdir/usr/lib/libreoffice/share/config/images_vyrnix_svg.zip"
   install -Dm644 "$t/registry/vyrnix.xcd" \
     "$pkgdir/usr/lib/libreoffice/share/registry/vyrnix.xcd"
+  install -Dm644 "$t/program/fundamental.override.ini" \
+    "$pkgdir/usr/lib/libreoffice/program/fundamental.override.ini"
   local l="$pkgdir/usr/share/licenses/$pkgname"
   install -Dm644 "$t/LICENSE" "$l/LICENSE"
   install -Dm644 -t "$l/LICENSES" "$t"/LICENSES/*.txt

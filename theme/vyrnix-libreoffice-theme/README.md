@@ -11,9 +11,10 @@ The VyrnixOS look for LibreOffice: a dark colour scheme from the Vyrnix palette 
 |---|---|---|
 | Colour scheme `VyrnixOS` | `/usr/lib/libreoffice/share/registry/vyrnix.xcd` | dark page (`bg0_h`), text `fg1`, links red, grids and marks in palette colours; set as default |
 | Icon set `Vyrnix (SVG)` | `/usr/lib/libreoffice/share/config/images_vyrnix_svg.zip` | LibreOffice's Breeze Dark icons, recoloured to the palette; set as default |
+| No splash screen | `/usr/lib/libreoffice/program/fundamental.override.ini` | `Logo=0`: LibreOffice starts without its loading window. LibreOffice reads this file before Arch's `sofficerc`; Arch ships no such file. A comment line in it must not contain `=` |
 | Widgets | (none) | buttons, menus and dialogs come from the GTK theme `vyrnix-gtk-theme` |
 
-Both files are new files next to Arch's; no file of `libreoffice-fresh` or `libreoffice-still` is changed. `vyrnix.xcd` only sets defaults: anything chosen in Tools > Options (Application Colors, View > Icon theme) is stored in the user profile and wins.
+All three are new files next to Arch's; no file of `libreoffice-fresh` or `libreoffice-still` is changed. `vyrnix.xcd` only sets defaults: anything chosen in Tools > Options (Application Colors, View > Icon theme) is stored in the user profile and wins.
 
 ## Rebuild
 
@@ -35,6 +36,6 @@ Breeze Dark lacks 592 of the icons that Colibre Dark has; LibreOffice would show
 
 - Icons from Breeze Dark and `icons/links.txt`: GPL-2.0-or-later (Breeze icon theme, KDE Visual Design Group, as shipped in LibreOffice).
 - Icons from Colibre Dark: CC0-1.0. Which files these are is listed in `REUSE.toml`.
-- Own files (`vyrnix.xcd`, `README.md`, `THIRD-PARTY-NOTICES.md`, the tool): MIT, see `LICENSE`.
+- Own files (`vyrnix.xcd`, `fundamental.override.ini`, `README.md`, `THIRD-PARTY-NOTICES.md`, the tool): MIT, see `LICENSE`.
 
 Details: `THIRD-PARTY-NOTICES.md`.
