@@ -9,7 +9,7 @@ KDE-Farbschema **Vyrnix** (Dark) für KDE-/Qt-Anwendungen (z. B. Okular, Kdenliv
 
 - `color-schemes/Vyrnix.colors`: Farbschema (`ColorScheme=Vyrnix`, `Name=Vyrnix`)
 
-Installation (später als Paket): nach `/usr/share/color-schemes/`. `skel/sway/.config/kdeglobals` verwendet das Schema bereits.
+Installation (später als Paket): nach `/usr/share/color-schemes/`. `skel/common/.config/kdeglobals` verwendet das Schema bereits.
 
 ## Lizenz
 

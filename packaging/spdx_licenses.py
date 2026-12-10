@@ -22,7 +22,12 @@ PACKAGES = {
     "vyrnix-icon-theme": "theme/vyrnix-icon-theme/",
     "vyrnix-qt-theme": "theme/vyrnix-qt-theme/",
     "vyrnix-kde-theme": "theme/vyrnix-kde-theme/",
+    "vyrnix-openbox-theme": "theme/vyrnix-openbox-theme/",
+    "vyrnix-skel-common": "skel/common/",
     "vyrnix-skel-sway": "skel/sway/",
+    "vyrnix-skel-labwc": "skel/labwc/",
+    "vyrnix-skel-i3": "skel/i3/",
+    "vyrnix-skel-openbox": "skel/openbox/",
 }
 
 

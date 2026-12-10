@@ -1,0 +1,115 @@
+// SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+// SPDX-License-Identifier: MIT
+
+// waybar – Vyrnix for labwc, started by ~/.config/labwc/autostart with
+// "waybar -c ~/.config/waybar/labwc.jsonc -s ~/.config/waybar/labwc.css"
+// (~/.config/waybar/config.jsonc is the Sway bar). Same modules as the Sway
+// bar; the style is labwc.css (style.css plus the labwc modules). On the left
+// the workspaces (ext-workspace) and a task list (foreign-toplevel), which
+// labwc offers instead of Sway's workspaces. Temperature and backlight use the
+// first sensor and backlight found (no machine-specific paths).
+{
+    "layer": "top",
+    "position": "top",
+    "height": 32,
+    "spacing": 6,
+    "modules-left": [
+        "ext/workspaces",
+        "wlr/taskbar"
+    ],
+    "modules-center": [
+        "custom/clock"
+    ],
+    "modules-right": [
+        "wireplumber",
+        "wireplumber#source",
+        "cpu",
+        "temperature",
+        "backlight",
+        "battery",
+        "tray"
+    ],
+    "ext/workspaces": {
+        "format": "{name}",
+        "on-click": "activate",
+        "sort-by-id": true
+    },
+    "wlr/taskbar": {
+        "format": "{icon}",
+        "icon-size": 16,
+        "icon-theme": "vyrnix-icon-theme",
+        "tooltip-format": "{title}",
+        "on-click": "activate",
+        "on-click-middle": "close",
+        "ignore-list": []
+    },
+    "custom/clock": {
+        "exec": "$HOME/.config/waybar/scripts/clock.sh",
+        "return-type": "json",
+        "interval": 1,
+        "tooltip": true
+    },
+    "wireplumber": {
+        "format": "{icon}  {volume}%",
+        "format-muted": "󰝟  stumm",
+        "format-icons": [
+            "󰕿",
+            "󰖀",
+            "󰕾"
+        ],
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "scroll-step": 2,
+        "tooltip-format": "{node_name}"
+    },
+    "wireplumber#source": {
+        "node-type": "Audio/Source",
+        "format": "󰍬  {volume}%",
+        "format-muted": "󰍭  stumm",
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+        "scroll-step": 2,
+        "tooltip-format": "{node_name}"
+    },
+    "cpu": {
+        "interval": 2,
+        "format": "󰻠  {usage}%",
+        "tooltip": true
+    },
+    "temperature": {
+        "interval": 2,
+        "critical-threshold": 85,
+        "format": "󰔏  {temperatureC}°C",
+        "tooltip": false
+    },
+    "backlight": {
+        "format": "{icon}  {percent}%",
+        "format-icons": [
+            "󰃞",
+            "󰃟",
+            "󰃠"
+        ],
+        "on-scroll-up": "brightnessctl -q set 2%+",
+        "on-scroll-down": "brightnessctl -q set 2%-",
+        "tooltip": false
+    },
+    "battery": {
+        "states": {
+            "warning": 20,
+            "critical": 10
+        },
+        "format": "{icon}  {capacity}%",
+        "format-charging": "󰂄  {capacity}%",
+        "format-plugged": "󰚥  {capacity}%",
+        "format-icons": [
+            "󰁺",
+            "󰁼",
+            "󰁾",
+            "󰂀",
+            "󰁹"
+        ],
+        "tooltip-format": "{timeTo}\n{power:.1f} W"
+    },
+    "tray": {
+        "icon-size": 16,
+        "spacing": 8
+    }
+}

@@ -25,7 +25,8 @@ Principles: [docs/projekt/principles.en.md](docs/projekt/principles.en.md)
 |---|---|
 | `packaging/` | PKGBUILDs of the Vyrnix packages |
 | `theme/` | Vyrnix theme: GTK, icons (based on Papirus), Qt, KDE colours |
-| `skel/sway/` | default Sway desktop configuration |
+| `skel/common/` | settings shared by all window manager sessions (GTK, Qt, terminals, notifications) |
+| `skel/sway/`, `skel/labwc/`, `skel/i3/`, `skel/openbox/` | Vyrnix configuration per window manager |
 | `keyring/` | public package signing key for `vyrnix-keyring` |
 | `tools/` | scripts that generate and check the theme |
 | `docs/` | colour palette, logo, package signatures, principles |

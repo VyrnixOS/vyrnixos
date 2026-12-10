@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
 # SPDX-License-Identifier: MIT
-"""Färbt die App-Configs in skel/sway/.config um. Jede Ersetzung muss genau n-mal treffen.
+"""Färbt die App-Configs in skel/common/.config um. Jede Ersetzung muss genau n-mal treffen.
 
 Einmalig verwendet: arbeitet auf dem Stand der Adwaita-Quelle (Commit 63fd826) und
 bricht ab, ohne etwas zu schreiben, wenn eine Ersetzung nicht genau passt.
-Aufruf: recolor_apps.py <pfad/zu/skel/sway/.config>
+Aufruf: recolor_apps.py <pfad/zu/skel/common/.config>
 """
 import os
 import sys

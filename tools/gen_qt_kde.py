@@ -120,7 +120,7 @@ FILES = {
     "theme/vyrnix-qt-theme/qt5ct/colors/vyrnix.conf": lambda: qt_conf(21),
     "theme/vyrnix-qt-theme/qt6ct/colors/vyrnix.conf": lambda: qt_conf(22),
     "theme/vyrnix-kde-theme/color-schemes/Vyrnix.colors": kde_scheme,
-    "skel/sway/.config/kdeglobals": kdeglobals,
+    "skel/common/.config/kdeglobals": kdeglobals,
 }
 
 if __name__ == "__main__":

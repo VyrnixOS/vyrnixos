@@ -1,0 +1,65 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# i3status – Vyrnix (package vyrnix-skel-i3): the status line of the i3 bar
+# in the Vyrnix colours. Own configuration (i3status(1)); unlike i3status'
+# example it shows no IP addresses, like the Vyrnix waybar.
+
+general {
+        colors = true
+        color_good = "#b0bf58"
+        color_degraded = "#e6b84a"
+        color_bad = "#e0524d"
+        color_separator = "#4a5758"
+        interval = 2
+        separator = " · "
+}
+
+order += "volume master"
+order += "cpu_usage"
+order += "memory"
+order += "disk /"
+order += "battery all"
+order += "tztime local"
+
+volume master {
+        format = "♪ %volume"
+        format_muted = "♪ muted"
+        device = "default"
+}
+
+cpu_usage {
+        format = "CPU %usage"
+        degraded_threshold = 75
+        max_threshold = 95
+}
+
+memory {
+        format = "RAM %used"
+        threshold_degraded = "1G"
+        format_degraded = "RAM < %available"
+}
+
+disk "/" {
+        format = "/ %avail"
+        low_threshold = 10
+        threshold_type = percentage_avail
+}
+
+battery all {
+        format = "%status %percentage"
+        format_down = ""
+        status_chr = "⚡"
+        status_bat = "BAT"
+        status_unk = "?"
+        status_full = "FULL"
+        status_idle = "BAT"
+        low_threshold = 15
+        threshold_type = percentage
+        integer_battery_capacity = true
+        last_full_capacity = true
+}
+
+tztime local {
+        format = "%a %d.%m.%y  %H:%M"
+}

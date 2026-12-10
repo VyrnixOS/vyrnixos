@@ -185,7 +185,7 @@ def theme():
         "gitDecoration.untrackedResourceForeground": c("aqua_l"),
         "gitDecoration.ignoredResourceForeground": bg4,
         "gitDecoration.conflictingResourceForeground": c("orange_l"),
-        # integrated terminal: the same colours as foot (vyrnix-skel-sway)
+        # integrated terminal: the same colours as foot (vyrnix-skel-common)
         "terminal.background": bg_h, "terminal.foreground": fg1,
         "terminalCursor.foreground": red_l, "terminal.selectionBackground": bg3,
         "terminal.tab.activeBorder": red,

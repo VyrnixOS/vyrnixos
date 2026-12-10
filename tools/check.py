@@ -75,7 +75,8 @@ for p in files():
              for m in re.finditer(r"rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)", s)]
     toks += ["%02x%02x%02x" % tuple(map(int, m.groups()))
              for m in re.finditer(r"^\w+=(\d{1,3}),(\d{1,3}),(\d{1,3})$", s, flags=re.M)]
-    toks += [m.group(1) for m in re.finditer(r"\b(white|black)\b", s)]
+    # colour words as values; as key names (alacritty.toml: "black = ..." names the ANSI slot) they are no colour
+    toks += [m.group(1) for m in re.finditer(r"\b(white|black)\b(?!\s*=)", s)]
     for t in toks:
         (found if t in PAL else foreign)[(t, p) if t not in PAL else t] += 1
 report("nur Palettenfarben", not foreign,
@@ -85,7 +86,7 @@ print("       " + " ".join(f"#{k}({PAL[k]}):{v}" for k, v in found.most_common()
 # 3. gtk-4.0/gtk.css nur @define-color; im Theme genau eine @import-Zeile des eingebauten
 #    GTK4-Themes als erste Anweisung (damit GTK_THEME=vyrnix-gtk-theme vollständig gestylt ist)
 GTK4_IMPORT = '@import url("resource:///org/gtk/libgtk/theme/Default/Default-dark.css");'
-for p, imp in (("theme/vyrnix-gtk-theme/gtk-4.0/gtk.css", True), ("skel/sway/.config/gtk-4.0/gtk.css", False)):
+for p, imp in (("theme/vyrnix-gtk-theme/gtk-4.0/gtk.css", True), ("skel/common/.config/gtk-4.0/gtk.css", False)):
     stmts = [l.strip() for l in strip_css_comments(open(p).read()).splitlines() if l.strip()]
     head_ok = (stmts[:1] == [GTK4_IMPORT]) if imp else True
     rest = stmts[1:] if imp else stmts
@@ -94,7 +95,7 @@ for p, imp in (("theme/vyrnix-gtk-theme/gtk-4.0/gtk.css", True), ("skel/sway/.co
            head_ok and not bad, str(bad[:3]) if head_ok else "erste Anweisung ist nicht die @import-Zeile")
 report("gtk-4.0/gtk.css in Theme (ohne @import-Zeile) und skel identisch",
        open("theme/vyrnix-gtk-theme/gtk-4.0/gtk.css").read().replace(GTK4_IMPORT + "\n", "", 1)
-       == open("skel/sway/.config/gtk-4.0/gtk.css").read())
+       == open("skel/common/.config/gtk-4.0/gtk.css").read())
 
 # 4. Namen
 names = [p for r in ("theme", "skel", "docs", "tools") for d, ds, fs in os.walk(r)
@@ -152,10 +153,10 @@ for l, n in collections.Counter(v[0] for v in lic.values()).items():
 # 6. Parser (optional, wenn Bibliotheken vorhanden)
 try:
     from gi.repository import GLib
-    for p in ("theme/vyrnix-gtk-theme/index.theme", "skel/sway/.config/gtk-3.0/settings.ini",
-              "skel/sway/.config/gtk-4.0/settings.ini", "theme/vyrnix-kde-theme/color-schemes/Vyrnix.colors",
-              "skel/sway/.config/kdeglobals", "skel/sway/.config/kdenliverc",
-              "skel/sway/schemas/90_vyrnix-skel-sway.gschema.override"):
+    for p in ("theme/vyrnix-gtk-theme/index.theme", "skel/common/.config/gtk-3.0/settings.ini",
+              "skel/common/.config/gtk-4.0/settings.ini", "theme/vyrnix-kde-theme/color-schemes/Vyrnix.colors",
+              "skel/common/.config/kdeglobals", "skel/common/.config/kdenliverc",
+              "skel/common/schemas/90_vyrnix-skel-common.gschema.override"):
         k = GLib.KeyFile()
         k.load_from_file(p, GLib.KeyFileFlags.NONE)
     report("GKeyFile liest index.theme, settings.ini, Vyrnix.colors, kdeglobals, kdenliverc, gschema.override", True)
@@ -165,22 +166,22 @@ try:
     from PyQt5.QtCore import QSettings
     bad = []
     for p in ("theme/vyrnix-qt-theme/qt5ct/colors/vyrnix.conf", "theme/vyrnix-qt-theme/qt6ct/colors/vyrnix.conf",
-              "skel/sway/.config/qt5ct/qt5ct.conf", "skel/sway/.config/qt6ct/qt6ct.conf",
-              "skel/sway/.config/falkTX/Carla2.conf"):
+              "skel/common/.config/qt5ct/qt5ct.conf", "skel/common/.config/qt6ct/qt6ct.conf",
+              "skel/common/.config/falkTX/Carla2.conf"):
         s = QSettings(p, QSettings.IniFormat)
         if any("SPDX" in k for k in s.allKeys()) or s.status() != QSettings.NoError:
             bad.append(p)
     n5 = len(QSettings("theme/vyrnix-qt-theme/qt5ct/colors/vyrnix.conf", QSettings.IniFormat).value("ColorScheme/active_colors"))
     n6 = len(QSettings("theme/vyrnix-qt-theme/qt6ct/colors/vyrnix.conf", QSettings.IniFormat).value("ColorScheme/active_colors"))
-    _carla = QSettings("skel/sway/.config/falkTX/Carla2.conf", QSettings.IniFormat)
+    _carla = QSettings("skel/common/.config/falkTX/Carla2.conf", QSettings.IniFormat)
     if _carla.allKeys() != ["Main/UseProTheme"] or _carla.value("Main/UseProTheme") != "false":
-        bad.append("skel/sway/.config/falkTX/Carla2.conf")
+        bad.append("skel/common/.config/falkTX/Carla2.conf")
     report("QSettings liest Qt-Paletten und qt5ct/qt6ct.conf, Carla2.conf", not bad and n5 == 21 and n6 == 22,
            f"Rollen qt5={n5}, qt6={n6}" + (f", Probleme: {bad}" if bad else ""))
 except ImportError:
     print("[--] QSettings-Prüfung übersprungen (PyQt5 fehlt)")
-for ver, css in (("3.0", ["theme/vyrnix-gtk-theme/gtk-3.0/gtk.css", "skel/sway/.config/waybar/style.css",
-                          "skel/sway/.config/wofi/style.css"]),
+for ver, css in (("3.0", ["theme/vyrnix-gtk-theme/gtk-3.0/gtk.css", "skel/common/.config/waybar/style.css",
+                          "skel/common/.config/wofi/style.css"]),
                  ("4.0", ["theme/vyrnix-gtk-theme/gtk-4.0/gtk.css", "greeter/vyrnix-regreet.css"])):
     code = ("import gi,sys; gi.require_version('Gtk','%s'); from gi.repository import Gtk\n"
             "n=0\nfor f in sys.argv[1:]:\n e=[]; p=Gtk.CssProvider(); "
@@ -328,6 +329,71 @@ if os.path.exists("/usr/share/obs/obs-studio/themes/Yami.obt"):
 report("OBS-Vorlage wählt die Vyrnix-Variante",
        open("theme/vyrnix-obs-theme/user.ini").read() == "[Appearance]\nTheme=org.vyrnixos.Yami.Vyrnix\n")
 
+print("-- Fenstermanager-Vorlagen (labwc, i3, Openbox):")
+import json as _json
+import shutil as _shutil
+import xml.etree.ElementTree as _ET
+_bad = []
+for _f in ("skel/labwc/.config/labwc/rc.xml", "skel/labwc/.config/labwc/menu.xml",
+           "skel/openbox/.config/openbox/rc.xml", "skel/openbox/.config/openbox/menu.xml"):
+    try:
+        _t = _ET.parse(_f)
+    except _ET.ParseError as e:
+        _bad.append(f"{_f}: {e}")
+        continue
+    if _f.endswith("rc.xml"):
+        _n = [e.text for e in _t.iter() if e.tag.split("}")[-1] == "name" and e.text == "vyrnix-openbox-theme"]
+        if not _n:
+            _bad.append(f"{_f}: Theme vyrnix-openbox-theme nicht gesetzt")
+if not os.path.isfile("theme/vyrnix-openbox-theme/openbox-3/themerc"):
+    _bad.append("themerc fehlt")
+report("labwc/Openbox: rc.xml und menu.xml gültig, Theme vyrnix-openbox-theme", not _bad, str(_bad))
+
+# labwc-Leiste: dieselben Moduleinstellungen wie die Sway-Leiste (ohne geräteabhängige Pfade)
+_strip = lambda p: _json.loads(re.sub(r"^\s*//.*$", "", open(p).read(), flags=re.M))
+_sw, _lw = _strip("skel/sway/.config/waybar/config.jsonc"), _strip("skel/labwc/.config/waybar/labwc.jsonc")
+_hw = {"temperature": ("hwmon-path-abs", "input-filename"), "backlight": ("device",)}
+_diff = []
+for _m in _sw["modules-right"] + _sw["modules-center"]:
+    _a = {k: v for k, v in _sw[_m].items() if k not in _hw.get(_m, ())}
+    if _lw.get(_m) != _a:
+        _diff.append(_m)
+_diff += [f"{_m}: geräteabhängig" for _m, _ks in _hw.items() for _k in _ks if _k in _lw.get(_m, {})]
+report("labwc-Waybar: Module wie bei Sway, keine geräteabhängigen Pfade",
+       not _diff and _lw["modules-right"] == _sw["modules-right"], str(_diff))
+
+# i3: keine Mod1-Reste, Syntax mit i3 -C, wenn i3 installiert ist
+_i3 = open("skel/i3/.config/i3/config").read()
+_ok = "Mod1" not in _i3 and "set $mod Mod4" in _i3 and "exec i3-config-wizard" not in _i3
+_det = ""
+if _shutil.which("i3"):
+    _r = subprocess.run(["i3", "-C", "-c", "skel/i3/.config/i3/config"], capture_output=True, text=True)
+    _ok = _ok and _r.returncode == 0
+    _det = (_r.stdout + _r.stderr).strip()[:200]
+else:
+    _det = "i3 nicht installiert: nur Textprüfung"
+report("i3-Konfiguration: Super als Modifier, kein Assistent, i3 -C", _ok, _det)
+
+# Startskripte: shellcheck (sh), wenn vorhanden
+if _shutil.which("shellcheck"):
+    _r = subprocess.run(["shellcheck", "-s", "sh", "skel/labwc/.config/labwc/autostart",
+                         "skel/openbox/.config/openbox/autostart", "skel/common/profile.d/vyrnix-session.sh"],
+                        capture_output=True, text=True)
+    report("Startskripte (labwc, Openbox, profile.d): shellcheck", _r.returncode == 0, _r.stdout[:300])
+
+# backup=() der Skel-Pakete deckt genau die Vorlagen ab
+_pb = open("packaging/vyrnix-theme/PKGBUILD").read()
+_miss = []
+for _d in ("common", "sway", "labwc", "i3", "openbox"):
+    _fn = re.search(rf"^package_vyrnix-skel-{_d}\(\) \{{\n(.*?)^\}}", _pb, re.S | re.M).group(1)
+    _bk = set(re.findall(r"'(etc/[^']+)'", re.search(r"backup=\((.*?)\)", _fn, re.S).group(1)))
+    _fs = {"etc/skel/" + os.path.relpath(os.path.join(r, f), f"skel/{_d}")
+           for r, _, fs in os.walk(f"skel/{_d}/.config") for f in fs}
+    if _d == "common":
+        _fs.add("etc/profile.d/vyrnix-session.sh")
+    if _bk != _fs:
+        _miss.append(f"{_d}: fehlt {sorted(_fs - _bk)}, zu viel {sorted(_bk - _fs)}")
+report("Skel-Pakete: backup=() = alle Vorlagen", not _miss, str(_miss))
 print("-- Meta-Pakete (vyrnix-meta, vyrnix-desktop):")
 _sl = subprocess.run(["pacman", "-Sl"], capture_output=True, text=True, env={"LC_ALL": "C", "PATH": "/usr/bin"}).stdout
 _known = {l.split()[1] for l in _sl.splitlines() if len(l.split()) > 1}

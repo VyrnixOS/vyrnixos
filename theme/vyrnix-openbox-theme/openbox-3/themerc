@@ -1,0 +1,133 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Vyrnix window theme for Openbox and labwc (package vyrnix-openbox-theme),
+# /usr/share/themes/vyrnix-openbox-theme/openbox-3/themerc. Both read this
+# format; each ignores the keys of the other. Colours from tools/palette.py,
+# the same as the Sway window colours (client.* in vyrnix-skel-sway):
+# active window red with light text, inactive windows dark grey.
+# Fonts are set in rc.xml, not here.
+
+# --- sizes ----------------------------------------------------------------
+border.width: 1
+padding.width: 8
+padding.height: 4
+window.handle.width: 0
+window.client.padding.width: 0
+window.client.padding.height: 0
+window.label.text.justify: center
+menu.title.text.justify: center
+menu.overlap.x: 0
+menu.overlap.y: 0
+menu.separator.width: 1
+menu.separator.padding.width: 6
+menu.separator.padding.height: 3
+
+# --- active window --------------------------------------------------------
+window.active.border.color: #ab2b28
+window.active.client.color: #ab2b28
+window.active.title.bg: flat solid
+window.active.title.bg.color: #ab2b28
+window.active.title.separator.color: #ab2b28
+window.active.label.bg: parentrelative
+window.active.label.text.color: #f0eee2
+window.active.handle.bg: flat solid
+window.active.handle.bg.color: #ab2b28
+window.active.grip.bg: flat solid
+window.active.grip.bg.color: #ab2b28
+window.active.button.unpressed.bg: parentrelative
+window.active.button.unpressed.image.color: #f0eee2
+window.active.button.hover.bg: flat solid
+window.active.button.hover.bg.color: #e0524d
+window.active.button.hover.image.color: #f0eee2
+window.active.button.pressed.bg: flat solid
+window.active.button.pressed.bg.color: #141a1b
+window.active.button.pressed.image.color: #f0eee2
+window.active.button.disabled.bg: parentrelative
+window.active.button.disabled.image.color: #e2e2d6
+window.active.button.toggled.unpressed.bg: parentrelative
+window.active.button.toggled.unpressed.image.color: #f0eee2
+window.active.button.toggled.hover.bg: flat solid
+window.active.button.toggled.hover.bg.color: #e0524d
+window.active.button.toggled.hover.image.color: #f0eee2
+window.active.button.toggled.pressed.bg: flat solid
+window.active.button.toggled.pressed.bg.color: #141a1b
+window.active.button.toggled.pressed.image.color: #f0eee2
+
+# --- inactive windows -----------------------------------------------------
+window.inactive.border.color: #263031
+window.inactive.client.color: #263031
+window.inactive.title.bg: flat solid
+window.inactive.title.bg.color: #263031
+window.inactive.title.separator.color: #263031
+window.inactive.label.bg: parentrelative
+window.inactive.label.text.color: #a3aba8
+window.inactive.handle.bg: flat solid
+window.inactive.handle.bg.color: #263031
+window.inactive.grip.bg: flat solid
+window.inactive.grip.bg.color: #263031
+window.inactive.button.unpressed.bg: parentrelative
+window.inactive.button.unpressed.image.color: #a3aba8
+window.inactive.button.hover.bg: flat solid
+window.inactive.button.hover.bg.color: #3d494a
+window.inactive.button.hover.image.color: #e2e2d6
+window.inactive.button.pressed.bg: flat solid
+window.inactive.button.pressed.bg.color: #141a1b
+window.inactive.button.pressed.image.color: #e2e2d6
+window.inactive.button.disabled.bg: parentrelative
+window.inactive.button.disabled.image.color: #4a5758
+window.inactive.button.toggled.unpressed.bg: parentrelative
+window.inactive.button.toggled.unpressed.image.color: #a3aba8
+window.inactive.button.toggled.hover.bg: flat solid
+window.inactive.button.toggled.hover.bg.color: #3d494a
+window.inactive.button.toggled.hover.image.color: #e2e2d6
+window.inactive.button.toggled.pressed.bg: flat solid
+window.inactive.button.toggled.pressed.bg.color: #141a1b
+window.inactive.button.toggled.pressed.image.color: #e2e2d6
+
+# --- menus ----------------------------------------------------------------
+menu.border.width: 1
+menu.border.color: #313c3d
+menu.title.bg: flat solid
+menu.title.bg.color: #141a1b
+menu.title.text.color: #e0524d
+menu.items.bg: flat solid
+menu.items.bg.color: #1f2728
+menu.items.text.color: #e2e2d6
+menu.items.disabled.text.color: #7a8687
+menu.items.active.bg: flat solid
+menu.items.active.bg.color: #ab2b28
+menu.items.active.text.color: #f0eee2
+menu.items.active.disabled.text.color: #a3aba8
+menu.separator.color: #313c3d
+
+# --- on-screen displays (window switcher, workspace name) -----------------
+osd.border.width: 1
+osd.border.color: #313c3d
+osd.bg: flat solid
+osd.bg.color: #1f2728
+osd.label.text.color: #e2e2d6
+osd.hilight.bg: flat solid
+osd.hilight.bg.color: #ab2b28
+osd.unhilight.bg: flat solid
+osd.unhilight.bg.color: #313c3d
+osd.button.unpressed.bg: flat solid
+osd.button.unpressed.bg.color: #263031
+osd.button.unpressed.text.color: #e2e2d6
+osd.button.focused.bg: flat solid
+osd.button.focused.bg.color: #ab2b28
+osd.button.focused.text.color: #f0eee2
+
+# --- labwc only -----------------------------------------------------------
+window.button.width: 26
+window.button.height: 26
+window.button.hover.bg.corner-radius: 4
+menu.items.padding.x: 10
+menu.items.padding.y: 5
+osd.window-switcher.style-classic.item.active.border.color: #e0524d
+osd.window-switcher.style-classic.item.active.bg.color: #ab2b28
+osd.window-switcher.preview.border.color: #e0524d
+snapping.overlay.region.bg.color: #ab2b28
+snapping.overlay.edge.bg.color: #ab2b28
+snapping.overlay.region.border.color: #e0524d
+snapping.overlay.edge.border.color: #e0524d

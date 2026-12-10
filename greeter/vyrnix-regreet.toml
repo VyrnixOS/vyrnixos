@@ -16,7 +16,7 @@ fit = "Cover"
 
 [GTK]
 # Same theme, icons, cursor and font as the Vyrnix desktop
-# (/usr/share/glib-2.0/schemas/90_vyrnix-skel-sway.gschema.override).
+# (/usr/share/glib-2.0/schemas/90_vyrnix-skel-common.gschema.override).
 application_prefer_dark_theme = true
 theme_name = "vyrnix-gtk-theme"
 icon_theme_name = "vyrnix-icon-theme"

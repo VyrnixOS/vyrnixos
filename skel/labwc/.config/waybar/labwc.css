@@ -1,0 +1,40 @@
+/*
+ * SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+ * SPDX-License-Identifier: MIT
+ */
+
+/* waybar – Vyrnix for labwc: the Vyrnix panel style (style.css from
+ * vyrnix-skel-common) plus the two modules only the labwc panel has.
+ * Started by ~/.config/labwc/autostart with "-s ~/.config/waybar/labwc.css". */
+
+@import url("style.css");
+
+/* ── Workspaces (ext/workspaces): .active instead of Sway's .focused ── */
+#workspaces button.active {
+    color: #f0eee2;
+    background: #ab2b28;
+}
+
+#workspaces button.active:hover {
+    background: rgba(224, 82, 77, 0.85);
+}
+
+/* ── Window list (wlr/taskbar) ─────────────── */
+#taskbar button {
+    padding: 0 8px;
+    margin: 5px 2px;
+    color: rgba(226, 226, 214, 0.85);
+    background: rgba(226, 226, 214, 0.08);
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+#taskbar button:hover {
+    color: #e2e2d6;
+    background: rgba(226, 226, 214, 0.22);
+}
+
+#taskbar button.active {
+    color: #f0eee2;
+    background: rgba(171, 43, 40, 0.85);
+}

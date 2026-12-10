@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# alacritty – Vyrnix. The terminal of the X11 window managers (i3, Openbox);
+# same font, padding and colours as foot (~/.config/foot/foot.ini).
+
+[window]
+padding = { x = 15, y = 15 }
+opacity = 0.8
+
+[font]
+normal = { family = "Adwaita Mono" }
+size = 9.6
+
+[colors.primary]
+background = "#141a1b"
+foreground = "#e2e2d6"
+
+[colors.cursor]
+text = "#141a1b"
+cursor = "#e0524d"
+
+[colors.selection]
+text = "#f0eee2"
+background = "#3d494a"
+
+[colors.normal]
+black = "#263031"
+red = "#ab2b28"
+green = "#8a9a3c"
+yellow = "#c9952a"
+blue = "#3f7f8c"
+magenta = "#9a5b7e"
+cyan = "#4f8f6f"
+white = "#a3aba8"
+
+[colors.bright]
+black = "#7a8687"
+red = "#e0524d"
+green = "#b0bf58"
+yellow = "#e6b84a"
+blue = "#78aeb8"
+magenta = "#c48aa8"
+cyan = "#82b896"
+white = "#e2e2d6"

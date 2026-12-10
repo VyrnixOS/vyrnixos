@@ -4,20 +4,22 @@
 #
 # Window manager meta packages (Ronny, 2026-12-10): one per window manager,
 # explicitly none for desktop environments (GNOME, Plasma, Xfce ...). To start
-# with: sway, i3, labwc, openbox. They install no files and no Vyrnix
-# configuration yet (each window manager starts with its upstream default
-# configuration; vyrnix-skel-sway stays separate). All dependencies are hard.
+# with: sway, i3, labwc, openbox. They install no files but their license.
+# labwc, i3 and openbox pull their Vyrnix configuration (vyrnix-skel-labwc,
+# -i3, -openbox, 0.2.0); sway starts with its upstream default configuration
+# (Ronny, 2026-12-10: "noch ohne VyrnixConfig"), vyrnix-skel-sway stays
+# separate. All dependencies are hard.
 # vyrnix-desktop-common is what every window manager session needs: audio,
-# portals, file manager, applets, keyring, fonts. Tools are chosen so the
-# upstream default configuration works: sway's config calls foot and wmenu,
-# labwc's rc.xml foot and bemenu, i3's i3-sensible-terminal finds alacritty,
-# openbox's menu xterm. obconf-qt is the Qt port of
-# ObConf (Arch has no GTK ObConf).
+# portals, file manager, applets, keyring, fonts. For sway the tools are
+# chosen so its upstream default configuration works (foot, wmenu); for
+# labwc, i3 and openbox they are what the Vyrnix configuration calls: foot
+# and wofi (labwc), alacritty and dmenu (i3, openbox), i3lock with xss-lock
+# and feh (X11). obconf-qt is the Qt port of ObConf (Arch has no GTK ObConf).
 
 pkgbase=vyrnix-desktop
 pkgname=(vyrnix-desktop-common vyrnix-desktop-sway vyrnix-desktop-labwc
          vyrnix-desktop-i3 vyrnix-desktop-openbox)
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc='VyrnixOS window manager meta packages'
 arch=('any')
@@ -60,7 +62,8 @@ package_vyrnix-desktop-sway() {
 
 package_vyrnix-desktop-labwc() {
   pkgdesc='VyrnixOS meta package: the stacking Wayland compositor labwc with bar, launcher, lock and notifications'
-  depends=('vyrnix-desktop-common' 'labwc' 'swaybg' 'swayidle' 'swaylock' 'waybar' 'bemenu' 'bemenu-wayland'
+  depends=('vyrnix-desktop-common' 'vyrnix-skel-labwc' 'labwc' 'swaybg' 'swayidle' 'swaylock' 'waybar'
+           'wofi' 'bemenu' 'bemenu-wayland'
            'foot' 'mako' 'wl-clipboard' 'xdg-desktop-portal-wlr' 'xorg-xwayland'
            'qt5-wayland' 'qt6-wayland')
   _license
@@ -68,14 +71,14 @@ package_vyrnix-desktop-labwc() {
 
 package_vyrnix-desktop-i3() {
   pkgdesc='VyrnixOS meta package: the tiling X11 window manager i3 with status bar, launcher, lock and notifications'
-  depends=('vyrnix-desktop-common' 'i3-wm' 'i3status' 'i3lock' 'xss-lock' 'dmenu' 'alacritty' 'dunst'
-           'xorg-server' 'xorg-xinit')
+  depends=('vyrnix-desktop-common' 'vyrnix-skel-i3' 'i3-wm' 'i3status' 'i3lock' 'xss-lock' 'dmenu'
+           'alacritty' 'dunst' 'feh' 'xorg-xsetroot' 'xorg-server' 'xorg-xinit')
   _license
 }
 
 package_vyrnix-desktop-openbox() {
-  pkgdesc='VyrnixOS meta package: the stacking X11 window manager Openbox with panel and notifications'
-  depends=('vyrnix-desktop-common' 'openbox' 'obconf-qt' 'python-pyxdg' 'tint2' 'xterm' 'dunst'
-           'xorg-server' 'xorg-xinit')
+  pkgdesc='VyrnixOS meta package: the stacking X11 window manager Openbox with panel, launcher, lock and notifications'
+  depends=('vyrnix-desktop-common' 'vyrnix-skel-openbox' 'openbox' 'obconf-qt' 'python-pyxdg' 'tint2'
+           'dmenu' 'alacritty' 'i3lock' 'xss-lock' 'dunst' 'feh' 'xorg-xsetroot' 'xorg-server' 'xorg-xinit')
   _license
 }

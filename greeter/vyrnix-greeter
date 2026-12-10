@@ -35,7 +35,7 @@ if [ -z "${XKB_DEFAULT_LAYOUT:-}" ]; then
     fi
 fi
 
-# Same cursor as the Vyrnix desktop (90_vyrnix-skel-sway.gschema.override).
+# Same cursor as the Vyrnix desktop (90_vyrnix-skel-common.gschema.override).
 export XCURSOR_THEME=${XCURSOR_THEME:-Adwaita}
 export XCURSOR_SIZE=${XCURSOR_SIZE:-24}
 

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+SPDX-License-Identifier: MIT
+
+labwc – Vyrnix (package vyrnix-skel-labwc). Only what differs from labwc's
+defaults (labwc-config(5)); everything else, including all default key and
+mouse bindings, stays as labwc ships it (<default />).
+-->
+<labwc_config>
+
+  <core>
+    <!-- space between windows and to the panel, like "gaps inner 6" in Sway -->
+    <gap>6</gap>
+  </core>
+
+  <theme>
+    <!-- /usr/share/themes/vyrnix-openbox-theme (vyrnix-openbox-theme) -->
+    <name>vyrnix-openbox-theme</name>
+    <icon>vyrnix-icon-theme</icon>
+    <cornerRadius>8</cornerRadius>
+    <font place="ActiveWindow"><name>Adwaita Sans</name><size>10</size><weight>Bold</weight></font>
+    <font place="InactiveWindow"><name>Adwaita Sans</name><size>10</size></font>
+    <font place="MenuHeader"><name>Adwaita Sans</name><size>10</size><weight>Bold</weight></font>
+    <font place="MenuItem"><name>Adwaita Sans</name><size>10</size></font>
+    <font place="OnScreenDisplay"><name>Adwaita Sans</name><size>10</size></font>
+  </theme>
+
+  <keyboard>
+    <!-- labwc's default bindings: Alt+Tab, Super+Return terminal, Alt+F4,
+         Super+A maximise, Super+D desktop, Super+arrows, Alt+Space menu,
+         volume and brightness keys -->
+    <default />
+    <!-- additions on free keys: Super+Space programs (Super+D is labwc's
+         show-desktop); Super+Escape lock and Super+N files, the same keys
+         as with i3 and Openbox -->
+    <keybind key="W-space">
+      <action name="Execute" command="wofi --show drun" />
+    </keybind>
+    <keybind key="W-Escape">
+      <action name="Execute" command="swaylock -f" />
+    </keybind>
+    <keybind key="W-n">
+      <action name="Execute" command="nautilus --new-window" />
+    </keybind>
+  </keyboard>
+
+  <mouse>
+    <default />
+  </mouse>
+
+</labwc_config>

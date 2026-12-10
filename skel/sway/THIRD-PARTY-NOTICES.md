@@ -17,4 +17,4 @@ SPDX-License-Identifier: MIT
 
 ## Hinweis zu den übrigen Dateien
 
-foot, mako, waybar, wofi, swaylock, qt5ct/qt6ct, GTK-`settings.ini` und `kdeglobals` (erzeugt von `tools/gen_qt_kde.py`) sind eigene Konfigurationen (MIT). Programme, Schriften (Adwaita Sans/Mono) und das Cursor-Theme werden nur über ihre Namen referenziert, nicht mitgeliefert. Als Qt-Stil dient das in Qt enthaltene `Fusion`.
+`waybar/config.jsonc` ist eine eigene Konfiguration (MIT). Die gemeinsamen Einstellungen (GTK, Qt, foot, mako, wofi, swaylock, Waybar-Stil) liegen seit Theme 0.3.0 in `skel/common/` (Paket `vyrnix-skel-common`), ebenfalls eigene Arbeit (MIT).
