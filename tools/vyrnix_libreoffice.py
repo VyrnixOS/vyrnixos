@@ -132,8 +132,8 @@ version = 1
 [[annotations]]
 path = ["icons/**/*.svg", "icons/links.txt"]
 SPDX-FileCopyrightText = [
-  "2014 Uri Herrera",
-  "2015 Andreas Kainz and other contributors (Breeze, LibreOffice)",
+  "2014 Uri Herrera <kaisergreymon99@gmail.com>",
+  "2015 Andreas Kainz <kainz.a@gmail.com> and other contributors (Breeze, LibreOffice)",
   "2026 The VyrnixOS Authors <https://vyrnixos.org>",
 ]
 SPDX-License-Identifier = "GPL-2.0-or-later"
@@ -143,8 +143,8 @@ path = [
 {paths}
 ]
 SPDX-FileCopyrightText = [
-  "2018 Andreas Kainz",
-  "2020-2022 Rizal Muttaqin",
+  "2018 Andreas Kainz <kainz.a@gmail.com>",
+  "2020-2022 Rizal Muttaqin <riz_17_oke@yahoo.co.id>",
   "2026 The VyrnixOS Authors <https://vyrnixos.org>",
 ]
 SPDX-License-Identifier = "CC0-1.0"

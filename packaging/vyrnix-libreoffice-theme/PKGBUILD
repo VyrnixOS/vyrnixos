@@ -16,7 +16,7 @@
 # 2026-12-10) is read before Arch's sofficerc; Arch ships no such file.
 
 pkgname=vyrnix-libreoffice-theme
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=1
 pkgdesc='VyrnixOS look for LibreOffice: dark colour scheme, Vyrnix icon set, no splash screen'
 arch=('any')

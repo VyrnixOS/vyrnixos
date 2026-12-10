@@ -8,6 +8,12 @@ SPDX-License-Identifier: MIT
 ## Papirus Icon Theme
 
 - **Projekt:** Papirus icon theme (Papirus Development Team)
+- **Projektbetreuer** laut Papirus-`AUTHORS` (Tag 20260801, „Project maintainers“, wie dort angegeben):
+  - Alexey Varfolomeev (https://github.com/varlesh)
+  - Andrew Chadwick (https://github.com/achadwick)
+  - maxtron95 (https://github.com/maxtron95)
+  - Igor Dyatlov (https://github.com/igor-dyatlov)
+  - Sergei Eremenko (https://github.com/SmartFinn)
 - **Upstream:** <https://github.com/PapirusDevelopmentTeam/papirus-icon-theme>
 - **Version:** 20260801 (Arch-Paket `papirus-icon-theme 20260801-1`)
 - **Lizenz:** GPL-3.0-only. Upstream-README: „distributed under the terms of the GNU General Public License, version 3“, ohne „or later“. Volltext: `LICENSES/GPL-3.0-only.txt`.
