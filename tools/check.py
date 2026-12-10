@@ -209,6 +209,16 @@ r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath
 for line in r.stdout.splitlines():
     print("   " + line)
 report("GIMP-Theme-Prüfungen", r.returncode == 0)
+print("-- Inkscape-Vorlage:")
+try:
+    import xml.etree.ElementTree as ET
+    _r = ET.parse("theme/vyrnix-inkscape-theme/preferences.xml").getroot()
+    _boot = _r.find("./group[@id='options']/group[@id='boot']")
+    report("Inkscape-Vorlage: XML lesbar, Wurzel <inkscape>, theme=system, showsplash=0",
+           _r.tag == "inkscape" and _boot is not None and _boot.get("theme") == "system"
+           and _boot.get("showsplash") == "0")
+except Exception as e:
+    report("Inkscape-Vorlage", False, str(e))
 
 print("-- Webseiten (tools/check_web.py):")
 check_web = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_web.py")
