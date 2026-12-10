@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+post_install() {
+  echo ":: vyrnix-bash: /etc/skel/.bashrc belongs to Arch's bash package, so"
+  echo "   every user runs 'vyrnix-bash-setup' once (backs up ~/.bashrc)."
+  echo "   For command-not-found: 'pkgfile --update' once as root."
+}

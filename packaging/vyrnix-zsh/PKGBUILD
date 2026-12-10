@@ -1,0 +1,59 @@
+# Maintainer: The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Zsh setup of VyrnixOS (decision 2026-12-10): no framework, no Oh My Zsh.
+# The plugins are Arch packages, the configuration and the agnoster-style
+# prompt are own files in zsh/ of the public repository, taken from the
+# release tag. ~/.zshrc only sources /usr/share/vyrnix-zsh/vyrnix.zsh, so
+# changes reach every user with the next pacman update.
+
+pkgname=vyrnix-zsh
+pkgver=0.2.1
+pkgrel=2
+pkgdesc='VyrnixOS zsh setup: fast defaults, Arch plugins and an agnoster-style prompt, no framework'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+depends=('zsh' 'bash'
+         'zsh-completions'               # more completions (site-functions)
+         'zsh-autosuggestions'
+         'zsh-syntax-highlighting'
+         'zsh-history-substring-search'  # Up/Down search for the typed prefix
+         'git'                           # Git segment of the prompt
+         'ttf-nerd-fonts-symbols'        # Powerline symbols (fontconfig fallback)
+         'fzf' 'fd' 'bat'                # Ctrl+R/Ctrl+T/Alt+C with previews
+         'eza'                           # ls
+         'zoxide'                        # z
+         'direnv'
+         'pkgfile'                       # command-not-found
+         'ripgrep'
+         'libarchive'                    # bsdtar for x/extract
+         'less' 'man-db')
+optdepends=('wl-clipboard: copypath, copyfile and Ctrl+O under Wayland'
+            'vim: default editor (EDITOR, VISUAL)'
+            'sway: started by ~/.zprofile after a text login on tty1')
+conflicts=('oh-my-zsh-git')
+backup=('etc/skel/.zshrc' 'etc/skel/.zprofile')
+install=vyrnix-zsh.install
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=zsh-v${pkgver}")
+sha256sums=('SKIP')
+
+package() {
+  local s="$srcdir/vyrnixos/zsh"
+  install -Dm644 "$s/vyrnix.zsh"          "$pkgdir/usr/share/vyrnix-zsh/vyrnix.zsh"
+  install -Dm644 "$s/prompt-agnoster.zsh" "$pkgdir/usr/share/vyrnix-zsh/prompt-agnoster.zsh"
+  install -Dm644 "$s/zshrc"               "$pkgdir/usr/share/vyrnix-zsh/zshrc"
+  install -Dm644 "$s/zprofile"            "$pkgdir/usr/share/vyrnix-zsh/zprofile"
+  install -Dm644 "$s/zshrc"               "$pkgdir/etc/skel/.zshrc"
+  install -Dm644 "$s/zprofile"            "$pkgdir/etc/skel/.zprofile"
+  install -Dm755 "$s/vyrnix-zsh-setup"    "$pkgdir/usr/bin/vyrnix-zsh-setup"
+
+  # Keep the pkgfile database current (command-not-found).
+  install -dm755 "$pkgdir/usr/lib/systemd/system/timers.target.wants"
+  ln -s ../pkgfile-update.timer "$pkgdir/usr/lib/systemd/system/timers.target.wants/pkgfile-update.timer"
+
+  install -Dm644 "$s/LICENSE"   "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$s/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Set up the VyrnixOS bash configuration for the current user:
+# ~/.bashrc from the template (an existing one is backed up first),
+# ~/.bash_profile only if there is none or it is Arch's unchanged default,
+# and with --chsh bash as login shell.
+# /etc/skel/.bashrc belongs to Arch's bash package and stays unchanged, so
+# new users run this once, too.
+
+set -euo pipefail
+
+share=/usr/share/vyrnix-bash
+chsh_wanted=no
+
+usage() {
+  cat <<USAGE
+usage: vyrnix-bash-setup [--chsh]
+  --chsh   also make bash the login shell
+USAGE
+}
+
+for arg; do
+  case $arg in
+    --chsh) chsh_wanted=yes ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+done
+
+backup() {   # <file>
+  local bak
+  bak="$1.bak-$(date +%Y%m%d-%H%M%S)"
+  cp -a "$1" "$bak"
+  echo "• old $1 saved as $bak"
+}
+
+if [[ -e $HOME/.bashrc ]] && cmp -s "$share/bashrc" "$HOME/.bashrc"; then
+  echo "✓ ~/.bashrc is up to date"
+else
+  [[ -e $HOME/.bashrc ]] && backup "$HOME/.bashrc"
+  install -m644 "$share/bashrc" "$HOME/.bashrc"
+  echo "✓ ~/.bashrc installed"
+fi
+
+if [[ ! -e $HOME/.bash_profile ]]; then
+  install -m644 "$share/bash_profile" "$HOME/.bash_profile"
+  echo "✓ ~/.bash_profile installed (starts Sway on tty1)"
+elif cmp -s /etc/skel/.bash_profile "$HOME/.bash_profile"; then
+  backup "$HOME/.bash_profile"
+  install -m644 "$share/bash_profile" "$HOME/.bash_profile"
+  echo "✓ ~/.bash_profile (Arch default) replaced (starts Sway on tty1)"
+else
+  echo "✓ ~/.bash_profile has own content, left unchanged"
+fi
+
+if [[ $chsh_wanted == yes ]]; then
+  if [[ $(getent passwd "$USER" | cut -d: -f7) == */bash ]]; then
+    echo "✓ login shell is already bash"
+  else
+    chsh -s /usr/bin/bash
+    echo "✓ login shell is now /usr/bin/bash (from the next login)"
+  fi
+fi
+
+echo "Done. Start a new shell with: exec bash"

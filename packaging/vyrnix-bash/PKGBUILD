@@ -1,0 +1,52 @@
+# Maintainer: The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Bash setup of VyrnixOS (decision 2026-12-10): the same behaviour and look
+# as vyrnix-zsh, no framework. The configuration and the agnoster-style
+# prompt are own files in bash/ of the public repository, taken from the
+# release tag. ~/.bashrc only sources /usr/share/vyrnix-bash/vyrnix.bash, so
+# changes reach every user with the next pacman update. /etc/skel/.bashrc
+# belongs to Arch's bash package and is not touched: users run
+# vyrnix-bash-setup once.
+
+pkgname=vyrnix-bash
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='VyrnixOS bash setup: the behaviour and agnoster-style prompt of vyrnix-zsh, no framework'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+depends=('bash>=5.3'                     # ${ cmd; } without a subshell
+         'bash-completion'
+         'git'                           # Git segment of the prompt
+         'ttf-nerd-fonts-symbols'        # Powerline symbols (fontconfig fallback)
+         'fzf' 'fd' 'bat'                # Ctrl+R/Ctrl+T/Alt+C with previews
+         'eza'                           # ls
+         'zoxide'                        # z
+         'direnv'
+         'pkgfile'                       # command-not-found
+         'ripgrep'
+         'libarchive'                    # bsdtar for x/extract
+         'less' 'man-db')
+optdepends=('wl-clipboard: copypath, copyfile and Ctrl+O under Wayland'
+            'vim: default editor (EDITOR, VISUAL)'
+            'sway: started by ~/.bash_profile after a text login on tty1')
+install=vyrnix-bash.install
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=bash-v${pkgver}")
+sha256sums=('SKIP')
+
+package() {
+  local s="$srcdir/vyrnixos/bash"
+  install -Dm644 "$s/vyrnix.bash"          "$pkgdir/usr/share/vyrnix-bash/vyrnix.bash"
+  install -Dm644 "$s/prompt-agnoster.bash" "$pkgdir/usr/share/vyrnix-bash/prompt-agnoster.bash"
+  install -Dm644 "$s/bashrc"               "$pkgdir/usr/share/vyrnix-bash/bashrc"
+  install -Dm644 "$s/bash_profile"         "$pkgdir/usr/share/vyrnix-bash/bash_profile"
+  install -Dm755 "$s/vyrnix-bash-setup"    "$pkgdir/usr/bin/vyrnix-bash-setup"
+  install -Dm644 "$s/vyrnix-bash-pkgfile.conf" \
+    "$pkgdir/usr/lib/systemd/system/timers.target.d/vyrnix-bash-pkgfile.conf"
+
+  install -Dm644 "$s/LICENSE"   "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$s/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

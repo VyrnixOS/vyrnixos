@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# ~/.bashrc (template from vyrnix-bash)
+# The VyrnixOS defaults live in /usr/share/vyrnix-bash/vyrnix.bash and are
+# updated by pacman. Put your own settings below the source line or into
+# ~/.bashrc.local; both are read after the defaults and win.
+
+# If not running interactively, don't do anything
+[[ $- != *i* ]] && return
+
+# Settings that must be known before loading, for example:
+# VYRNIX_PROMPT=none              # keep your own prompt
+# VYRNIX_PROMPT_CONTEXT=remote    # user@host only over SSH, as root or with sudo
+# VYRNIX_AUTOPAIR=0               # no automatic closing brackets and quotes
+
+[[ -r /usr/share/vyrnix-bash/vyrnix.bash ]] && source /usr/share/vyrnix-bash/vyrnix.bash
+
+[[ -r $HOME/.bashrc.local ]] && source "$HOME/.bashrc.local"

@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# ~/.zshrc (template from vyrnix-zsh)
+# The VyrnixOS defaults live in /usr/share/vyrnix-zsh/vyrnix.zsh and are
+# updated by pacman. Put your own settings below the source line or into
+# ~/.zshrc.local; both are read after the defaults and win.
+
+# Settings that must be known before loading, for example:
+# VYRNIX_PROMPT=none              # keep your own prompt
+# VYRNIX_PROMPT_CONTEXT=remote    # user@host only over SSH, as root or with sudo
+
+[[ -r /usr/share/vyrnix-zsh/vyrnix.zsh ]] && source /usr/share/vyrnix-zsh/vyrnix.zsh
+
+[[ -r $HOME/.zshrc.local ]] && source "$HOME/.zshrc.local"

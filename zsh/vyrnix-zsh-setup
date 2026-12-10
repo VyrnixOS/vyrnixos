@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Set up the VyrnixOS zsh configuration for the current user:
+# ~/.zshrc from the template (an existing one is backed up first),
+# ~/.zprofile only if there is none, and on request zsh as login shell.
+
+set -euo pipefail
+
+share=/usr/share/vyrnix-zsh
+chsh_wanted=ask
+
+usage() {
+  cat <<USAGE
+usage: vyrnix-zsh-setup [-y|--yes] [--no-chsh]
+  -y, --yes   no questions, make zsh the login shell
+  --no-chsh   leave the login shell as it is
+USAGE
+}
+
+for arg; do
+  case $arg in
+    -y|--yes) [[ $chsh_wanted == ask ]] && chsh_wanted=yes ;;
+    --no-chsh) chsh_wanted=no ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+done
+
+install_file() {   # <source> <target>
+  local src=$1 dst=$2
+  if [[ -e $dst ]]; then
+    if cmp -s "$src" "$dst"; then
+      echo "✓ $dst is up to date"
+      return
+    fi
+    local bak
+    bak="$dst.bak-$(date +%Y%m%d-%H%M%S)"
+    cp -a "$dst" "$bak"
+    echo "• old $dst saved as $bak"
+  fi
+  install -m644 "$src" "$dst"
+  echo "✓ $dst installed"
+}
+
+install_file "$share/zshrc" "$HOME/.zshrc"
+
+if [[ -e $HOME/.zprofile ]]; then
+  echo "✓ ~/.zprofile exists, left unchanged"
+else
+  install -m644 "$share/zprofile" "$HOME/.zprofile"
+  echo "✓ ~/.zprofile installed (starts Sway on tty1)"
+fi
+
+current_shell=$(getent passwd "$USER" | cut -d: -f7)
+if [[ $current_shell != */zsh ]]; then
+  if [[ $chsh_wanted == ask ]]; then
+    read -rp "Change login shell from $current_shell to /usr/bin/zsh? [Y/n] " a
+    if [[ ${a,,} == n* ]]; then chsh_wanted=no; else chsh_wanted=yes; fi
+  fi
+  if [[ $chsh_wanted == yes ]]; then
+    chsh -s /usr/bin/zsh
+    echo "✓ login shell is now /usr/bin/zsh (from the next login)"
+  fi
+else
+  echo "✓ login shell is already zsh"
+fi
+
+echo "Done. Start a new shell with: exec zsh"
