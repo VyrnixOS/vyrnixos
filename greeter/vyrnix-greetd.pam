@@ -1,0 +1,27 @@
+#%PAM-1.0
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# PAM service of the VyrnixOS login screen (package vyrnix-greeter).
+# greetd uses it for user sessions because /etc/greetd/vyrnix.toml sets
+#   [general] service = "vyrnix-greetd"
+# Arch's /etc/pam.d/greetd (package greetd) stays unchanged and unused.
+#
+# The first lines are the same as Arch's /etc/pam.d/greetd. Added: GNOME
+# Keyring, as Arch's wiki describes it for /etc/pam.d/login. The "auth" line
+# keeps the password typed into the greeter, the "session" line unlocks the
+# "login" keyring with it. Without this, programs that store secrets through
+# the Secret Service (libsecret), such as browsers, mail clients or CLI tools
+# with a login, ask for the password a second time after logging in.
+# This works only if the keyring password equals the login password.
+#
+# The leading "-" makes PAM skip the line silently when gnome-keyring is not
+# installed (pam_gnome_keyring.so missing), so login works without it.
+
+auth       required     pam_securetty.so
+auth       requisite    pam_nologin.so
+auth       include      system-local-login
+-auth      optional     pam_gnome_keyring.so
+account    include      system-local-login
+session    include      system-local-login
+-session   optional     pam_gnome_keyring.so auto_start

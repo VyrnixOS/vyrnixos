@@ -8,9 +8,11 @@
 # to /etc/greetd/vyrnix.toml, Arch's config files stay untouched. The files
 # live in greeter/ of the public repository and are taken from the release
 # tag. The service is not enabled by the package (systemctl enable greetd).
+# Own PAM service /etc/pam.d/vyrnix-greetd (Arch's greetd file plus GNOME
+# Keyring), so the login password also unlocks the keyring.
 
 pkgname=vyrnix-greeter
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='VyrnixOS login screen: greetd and ReGreet in the Vyrnix design, for Wayland and X11 sessions'
 arch=('any')
@@ -20,9 +22,11 @@ depends=('greetd' 'greetd-regreet' 'cage' 'bash' 'vyrnix-gtk-theme' 'vyrnix-icon
          'adwaita-fonts' 'adwaita-cursors')
 optdepends=('xorg-server: X11 sessions such as i3 or openbox'
             'xorg-xinit: X11 sessions such as i3 or openbox (startx)'
-            'greetd-tuigreet: text-mode fallback greeter')
+            'greetd-tuigreet: text-mode fallback greeter'
+            'gnome-keyring: keyring unlocked with the login password')
 makedepends=('git')
 backup=('etc/greetd/vyrnix.toml'
+        'etc/pam.d/vyrnix-greetd'
         'etc/greetd/vyrnix-regreet.toml'
         'etc/greetd/vyrnix-regreet.css')
 install=vyrnix-greeter.install
@@ -34,6 +38,7 @@ package() {
   local s="$srcdir/vyrnixos/greeter"
   install -Dm644 "$s/10-vyrnix-greeter.conf" "$pkgdir/usr/lib/systemd/system/greetd.service.d/10-vyrnix-greeter.conf"
   install -Dm644 "$s/vyrnix.toml" "$pkgdir/etc/greetd/vyrnix.toml"
+  install -Dm644 "$s/vyrnix-greetd.pam" "$pkgdir/etc/pam.d/vyrnix-greetd"
   install -Dm644 "$s/vyrnix-regreet.toml" "$pkgdir/etc/greetd/vyrnix-regreet.toml"
   install -Dm644 "$s/vyrnix-regreet.css" "$pkgdir/etc/greetd/vyrnix-regreet.css"
   install -Dm755 "$s/vyrnix-greeter" "$pkgdir/usr/lib/vyrnix-greeter/vyrnix-greeter"

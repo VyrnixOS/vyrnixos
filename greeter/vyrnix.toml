@@ -7,6 +7,12 @@
 # Arch's file stays untouched. Enable the login screen with
 #   systemctl enable greetd
 
+[general]
+# PAM service for the user session: /etc/pam.d/vyrnix-greetd instead of
+# Arch's /etc/pam.d/greetd. It is the same plus GNOME Keyring, so the login
+# password also unlocks the keyring (no second password prompt in the session).
+service = "vyrnix-greetd"
+
 [terminal]
 # tty1, like a console login: getty@tty1 and greetd conflict, the unit of
 # greetd takes tty1 over while it runs.
