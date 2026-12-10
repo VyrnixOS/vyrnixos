@@ -18,7 +18,7 @@ No file of Arch's `gimp` is changed.
 ## Choosing the theme
 
 GIMP has no system-wide drop-in for settings, and `/etc/gimp/3.0/gimprc`
-belongs to Arch. A preset `~/.config/GIMP/3.0/gimprc` from `/etc/skel` was
+belongs to Arch. A preset `~/.config/GIMP/3.2/gimprc` from `/etc/skel` was
 tried and dropped: when the folder exists, GIMP skips its first-run setup
 (about 20 user folders and the migration of older settings). So the theme
 is chosen once: Edit > Preferences > Interface > Theme > Vyrnix. The splash

@@ -111,7 +111,7 @@ reuse = []                                      # (Ordner, Muster, Lizenz, Copyr
 for p in tracked:
     if os.path.basename(p) == "REUSE.toml":
         for a in tomllib.load(open(p, "rb")).get("annotations", []):
-            for pat in a["path"]:
+            for pat in ([a["path"]] if isinstance(a["path"], str) else a["path"]):  # REUSE: string or list
                 reuse.append((os.path.dirname(p), pat, a.get("SPDX-License-Identifier"),
                               bool(a.get("SPDX-FileCopyrightText"))))
 

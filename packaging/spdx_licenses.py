@@ -37,7 +37,7 @@ for p in files:
     if p.endswith("REUSE.toml"):
         base = p[: -len("REUSE.toml")]
         for a in tomllib.loads(git("show", f"{TAG}:{p}"))["annotations"]:
-            for pat in a["path"]:
+            for pat in ([a["path"]] if isinstance(a["path"], str) else a["path"]):  # REUSE: string or list
                 reuse.append((base, pat, a["SPDX-License-Identifier"]))
 
 
