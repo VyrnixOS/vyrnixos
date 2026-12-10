@@ -48,7 +48,7 @@ def license_of(p):
     # REUSE-IgnoreEnd
     if m:
         return m.group(1)
-    for base, pat, lic in reuse:
+    for base, pat, lic in reversed(reuse):          # REUSE 3.3: the last match wins
         if p.startswith(base):
             rel = p[len(base):]
             if fnmatch.fnmatch(rel, pat) or (pat.startswith("**/") and fnmatch.fnmatch(rel, pat[3:])):

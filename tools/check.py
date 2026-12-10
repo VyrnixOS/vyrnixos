@@ -117,7 +117,8 @@ for p in tracked:
 
 
 def from_reuse(p):
-    for d, pat, l, c in reuse:
+    # REUSE 3.3: when several annotations match, the last one wins
+    for d, pat, l, c in reversed(reuse):
         rel = os.path.relpath(p, d)
         if not rel.startswith("..") and (fnmatch.fnmatch(rel, pat) or
                                          (pat.startswith("**/") and fnmatch.fnmatch(rel, pat[3:]))):
@@ -195,6 +196,13 @@ for line in r.stdout.splitlines():
     if line.startswith("["):
         print("   " + line)
 report("Icon-Theme-Prüfungen", r.returncode == 0)
+
+print("-- LibreOffice-Theme (tools/vyrnix_libreoffice.py check):")
+r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "vyrnix_libreoffice.py"), "check"],
+                   capture_output=True, text=True)
+for line in r.stdout.splitlines():
+    print("   " + line)
+report("LibreOffice-Theme-Prüfungen", r.returncode == 0)
 
 print("-- Webseiten (tools/check_web.py):")
 check_web = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_web.py")
