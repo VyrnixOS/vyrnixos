@@ -1,0 +1,45 @@
+# Maintainer: The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# RyzenAdj, unchanged from upstream (decision 2026-12-10). Only the
+# command-line tool, as upstream's CMake installs it: no service, no
+# settings. Built for x86-64 with Arch's flags (tools/makepkg-repo.conf).
+#
+# Access to the SMU: RyzenAdj tries the ryzen_smu kernel module first (not
+# in the Arch repositories, not part of this package) and falls back to
+# /dev/mem through libpci, which needs root.
+#
+# Licences as stated in the source files: the library part (lib/) says
+# "LGPL", the file LICENSE holds the LGPL 3.0 text; main.c is GPL-2.0;
+# argparse.c (Yecheng Fu) is MIT with the notice in its header, which is
+# shipped as argparse.NOTICE.
+
+pkgname=ryzenadj
+pkgver=0.19.0
+pkgrel=1
+pkgdesc='Adjust power limits and power management settings of AMD Ryzen mobile processors'
+arch=('x86_64')
+url='https://github.com/FlyGoat/RyzenAdj'
+license=('LGPL-3.0-only' 'GPL-2.0-only' 'MIT')
+depends=('glibc' 'pciutils')
+makedepends=('git' 'cmake')
+source=("$pkgname::git+$url.git#tag=v$pkgver")
+sha256sums=('b1d7f9a6d6e5d621ecc62062acdad5d3bb0ac319fda6358b1cbb26c8df210892')
+
+build() {
+  cmake -B build -S "$pkgname" \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd "$pkgname"
+  local l="$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm644 LICENSE "$l/LICENSE"
+  sed -n '1,/\*\//p' argparse.c | install -Dm644 /dev/stdin "$l/argparse.NOTICE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

@@ -1,0 +1,82 @@
+# Maintainer: The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# raw-thumbnailer (GNOME World), unchanged from upstream (decision
+# 2026-12-10). Rust program built through meson; the crates come from
+# crates.io exactly as pinned in upstream's Cargo.lock (cargo vendor
+# --locked in prepare(), the build itself runs offline). Built for x86-64
+# with Arch's flags (tools/makepkg-repo.conf); some crates (memchr,
+# crc32fast, ...) pick AVX2 code at run time only if the CPU has it.
+#
+# License: the source (src/main.rs) and Cargo.toml say GPL-3.0-or-later;
+# the file COPYING in the tag still holds the GPL 2 text. We follow the
+# statement in the code and ship both files. The 102 crates compiled into
+# the binary (cargo tree for x86_64-linux) add LGPL-3.0-or-later
+# (libopenraw), MIT, Apache-2.0 (four crates only under Apache) and
+# Unicode-3.0; where a crate offers a choice ("MIT OR Apache-2.0") we take
+# MIT. Their licence texts are shipped in
+# /usr/share/licenses/raw-thumbnailer/crates/.
+
+pkgname=raw-thumbnailer
+pkgver=51.0.0
+pkgrel=1
+pkgdesc='Fast thumbnails of camera RAW images for file managers'
+arch=('x86_64')
+url='https://gitlab.gnome.org/World/gnome-raw-thumbnailer'
+license=('GPL-3.0-or-later'
+         # crates compiled into the binary, see the comment above
+         'LGPL-3.0-or-later' 'MIT' 'Apache-2.0' 'Unicode-3.0')
+depends=('glibc' 'libgcc')
+makedepends=('git' 'meson' 'cargo')
+source=("$pkgname::git+$url.git#tag=$pkgver")
+sha256sums=('095518c06f14b1d46b5b05d955c994f4a986f4b9091dcbeae49d361a1be1210f')
+
+prepare() {
+  cd "$pkgname"
+  # crates exactly as in upstream's Cargo.lock, into $srcdir/vendor; cargo
+  # finds $srcdir/.cargo/config.toml from meson's build directory upwards,
+  # so upstream's files stay unchanged
+  cargo vendor --locked "$srcdir/vendor" > "$srcdir/cargo-vendor.toml"
+  mkdir -p "$srcdir/.cargo"
+  mv "$srcdir/cargo-vendor.toml" "$srcdir/.cargo/config.toml"
+}
+
+build() {
+  export CARGO_NET_OFFLINE=true
+  arch-meson "$pkgname" build -Dprofile=release
+  meson compile -C build
+  # the crates that end up in the binary ("name version"), for their licences
+  ( cd "$pkgname" && cargo tree --offline -e normal --prefix none \
+      --target "$(rustc -vV | sed -n 's/^host: //p')" --format '{p}' ) \
+    | awk '{ sub(/^v/, "", $2); print $1, $2 }' | sort -u > "$srcdir/crates.txt"
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd "$pkgname"
+  local l="$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm644 COPYING "$l/COPYING"
+  install -Dm644 README  "$pkgdir/usr/share/doc/$pkgname/README"
+  # licence texts of the crates compiled into the binary (vendor/<name> or,
+  # when two versions exist, vendor/<name>-<version>)
+  local name ver d f
+  while read -r name ver; do
+    [[ $name == "$pkgname" ]] && continue
+    d="$srcdir/vendor/$name-$ver"
+    [[ -d $d ]] || d="$srcdir/vendor/$name"
+    local found=0
+    for f in "$d"/LICENSE* "$d"/LICENCE* "$d"/COPYING* "$d"/UNLICENSE*; do
+      [[ -f $f ]] || continue
+      install -Dm644 "$f" "$l/crates/$name/${f##*/}"
+      found=1
+    done
+    # some crates (zune-core, zune-jpeg) publish no licence file: keep the
+    # licence and authors their Cargo.toml states
+    if (( ! found )); then
+      awk '/^\[/ { p = ($0 == "[package]") }
+           p && /^(name|version|authors|license|repository) *=/' "$d/Cargo.toml" \
+        | install -Dm644 /dev/stdin "$l/crates/$name/LICENSE-FROM-CARGO-TOML"
+    fi
+  done < "$srcdir/crates.txt"
+}
