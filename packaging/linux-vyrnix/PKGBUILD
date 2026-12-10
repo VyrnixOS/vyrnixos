@@ -23,13 +23,13 @@
 #   _nrcpus=512|8192    CPU limit; 8192 is Arch's value (MAXSMP)       -cpus8192
 # e.g.  _cpulevel=v3 makepkg      builds linux-vyrnix-v3(-headers)
 #
-# Released (decision 2026-12-09): linux-vyrnix (v2) and linux-vyrnix-v3,
-# both with BORE; the other switches only build local measuring variants.
-# Their .SRCINFO files are committed next to this PKGBUILD for the website
+# Released: only linux-vyrnix (generic x86-64-v2, BORE). linux-vyrnix-v3
+# was withdrawn on 2026-12-10 (no measured gain, see decisions); v3 and the
+# other switches only build local measuring variants. The .SRCINFO of the
+# released package is committed next to this PKGBUILD for the website
 # (tools/build-web.py reads PKGBUILDs without running them); after a change
-# to names, descriptions or dependencies, regenerate them:
+# to names, descriptions or dependencies, regenerate it:
 #   makepkg --printsrcinfo > linux-vyrnix.SRCINFO
-#   _cpulevel=v3 makepkg --printsrcinfo > linux-vyrnix-v3.SRCINFO
 
 : "${_cpulevel:=v2}" "${_o3:=no}" "${_sched:=bore}" "${_nrcpus:=512}"
 case $_cpulevel in v2|v3) ;; *) echo "_cpulevel: v2 or v3" >&2; exit 1 ;; esac

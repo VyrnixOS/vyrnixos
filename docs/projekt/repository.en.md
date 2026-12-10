@@ -55,7 +55,7 @@ The place matters: if a package name exists in Arch and in `[vyrnix]`, pacman ta
 
 ## Good to know
 
-- **Kernels:** `linux-vyrnix` and `linux-vyrnix-v3` install next to Arch's kernel. Your boot loader needs an entry for them, set up just like for Arch's `linux`.
+- **Kernel:** `linux-vyrnix` installs next to Arch's kernel. Your boot loader needs an entry for it, set up just like for Arch's `linux`.
 - **System name:** `vyrnix-base` makes the system call itself VyrnixOS in `/etc/os-release`. Arch's own files stay unchanged, and removing the package switches back.
 - **Settings:** `vyrnix-settings` sets the system to performance, for example the CPU governor, also on battery. Every value is documented and can be overridden with a drop-in file.
 - **No telemetry:** no package sends anything anywhere. The repository server keeps access logs with shortened IP addresses for 7 days, see the [privacy policy](/privacy.html).

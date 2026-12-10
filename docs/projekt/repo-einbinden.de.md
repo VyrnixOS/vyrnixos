@@ -55,7 +55,7 @@ Die Stelle ist wichtig: Gibt es einen Paketnamen bei Arch und in `[vyrnix]`, nim
 
 ## Gut zu wissen
 
-- **Kernel:** `linux-vyrnix` und `linux-vyrnix-v3` werden neben dem Kernel von Arch installiert. Dein Bootloader braucht einen Eintrag dafür, genauso wie für Archs `linux`.
+- **Kernel:** `linux-vyrnix` wird neben dem Kernel von Arch installiert. Dein Bootloader braucht einen Eintrag dafür, genauso wie für Archs `linux`.
 - **Systemname:** Mit `vyrnix-base` nennt sich das System in `/etc/os-release` VyrnixOS. Die Dateien von Arch bleiben unverändert, und wer das Paket entfernt, hat den alten Zustand zurück.
 - **Einstellungen:** `vyrnix-settings` stellt das System auf Leistung, zum Beispiel den CPU-Governor, auch im Akkubetrieb. Jeder Wert ist dokumentiert und lässt sich mit einer Drop-in-Datei überschreiben.
 - **Keine Telemetrie:** Kein Paket schickt irgendetwas irgendwohin. Der Repository-Server speichert Zugriffe mit gekürzter IP-Adresse 7 Tage lang, siehe [Datenschutzerklärung](/datenschutz.html).
