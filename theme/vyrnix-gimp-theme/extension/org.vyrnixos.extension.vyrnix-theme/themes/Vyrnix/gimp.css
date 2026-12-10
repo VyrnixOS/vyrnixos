@@ -1,0 +1,66 @@
+/*
+ * SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+ * SPDX-License-Identifier: MIT
+ *
+ * VyrnixOS theme for GIMP 3 (package vyrnix-gimp-theme).
+ *
+ * Only colours: GIMP's own Default theme draws all widgets; this file sets
+ * the colour names it uses (the same names as in Default/gimp-dark.css) to
+ * the VyrnixOS palette (docs/projekt/vyrnix-farben.md) and then loads
+ * Default's dark styles unchanged. GIMP takes gimp.css for every colour
+ * scheme, VyrnixOS has only a dark one. Symbolic icons follow fg-color.
+ */
+
+/* Text, window background, borders */
+@define-color fg-color               #e2e2d6; /* fg1 */
+@define-color bg-color               #263031; /* bg1: panels and docks */
+@define-color border-color           #141a1b; /* bg0_h */
+
+/* Weaker text */
+@define-color dimmed-fg-color        #a3aba8; /* fg4 */
+@define-color disabled-fg-color      #7a8687; /* gray */
+@define-color disabled-button-color  #4a5758; /* bg4 */
+
+/* Hover; checked buttons and tabs (Default: darker than the panel) */
+@define-color hover-color            #3d494a; /* bg3 */
+@define-color selected-color         #141a1b; /* bg0_h */
+
+/* Fields, lists and the canvas surround: darker than the panels */
+@define-color widget-bg-color        #1a2122; /* bg0 */
+@define-color extreme-bg-color       #1f2728; /* bg0_s */
+@define-color extreme-selected-color #313c3d; /* bg2: top edge of buttons */
+
+@define-color strong-border-color    #1a2122; /* bg0 */
+@define-color stronger-border-color  #3d494a; /* bg3 */
+@define-color edge-border-color      #141a1b; /* bg0_h */
+
+@define-color scrollbar-slider-color #7a8687; /* gray */
+@define-color scrollbar-trough-color #263031; /* bg1 */
+@define-color ruler-color            alpha(#141a1b, 0.3); /* bg0_h */
+
+/* Default's dark styles, from GIMP's data folder (Arch package gimp) */
+@import url("file:///usr/share/gimp/3.0/themes/Default/common-dark.css");
+
+/*
+ * VyrnixOS accent: red marks what is selected or active, like in the
+ * GTK theme. Selection fill red (surface), text on it fg0.
+ */
+*:selected,
+treeview.view:selected,
+row:selected,
+.view:selected {
+  background-color: #ab2b28; /* red */
+  color: #f0eee2;            /* fg0 */
+}
+
+/* Checked tool and tab: a red line marks the active one */
+toolbutton button.flat:checked,
+notebook header tabs tab:checked {
+  box-shadow: inset 0 -2px #e0524d; /* red_l */
+}
+
+/* Progress bars in the accent; the value sliders in tool options keep
+ * Default's grey fill, red there would be on every row */
+progressbar progress {
+  background-color: #ab2b28; /* red */
+}

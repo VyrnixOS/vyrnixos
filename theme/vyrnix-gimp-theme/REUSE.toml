@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+version = 1
+
+# The splash PNG is rendered from splash/vyrnix-splash.svg (own work).
+# A .license file next to it would land in GIMP's splash folder.
+[[annotations]]
+path = "extension/org.vyrnixos.extension.vyrnix-theme/splashes/vyrnix.png"
+SPDX-FileCopyrightText = "2026 The VyrnixOS Authors <https://vyrnixos.org>"
+SPDX-License-Identifier = "MIT"

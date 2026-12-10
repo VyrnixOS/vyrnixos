@@ -1,0 +1,37 @@
+# Maintainer: The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS look for GIMP 3 (decision 2026-12-10): theme "Vyrnix" (palette
+# colours on top of GIMP's Default theme) and the VyrnixOS splash image,
+# as a GIMP system extension. GIMP runs extensions in
+# /usr/lib/gimp/3.0/extensions/ by default; no file of Arch's gimp is
+# changed. Sources are theme/vyrnix-gimp-theme/ of the public repository
+# at the release tag.
+
+pkgname=vyrnix-gimp-theme
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='VyrnixOS look for GIMP: theme Vyrnix and splash image'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+# the theme loads GIMP's Default dark styles from the gimp package
+depends=('gimp')
+makedepends=('git')
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=gimp-theme-v${pkgver}")
+sha256sums=('SKIP')
+
+package() {
+  local t="$srcdir/vyrnixos/theme/vyrnix-gimp-theme"
+  local id=org.vyrnixos.extension.vyrnix-theme
+  local e="$pkgdir/usr/lib/gimp/3.0/extensions/$id"
+  install -Dm644 "$t/extension/$id/$id.metainfo.xml" "$e/$id.metainfo.xml"
+  install -Dm644 "$t/extension/$id/themes/Vyrnix/gimp.css" \
+    "$e/themes/Vyrnix/gimp.css"
+  install -Dm644 "$t/extension/$id/splashes/vyrnix.png" \
+    "$e/splashes/vyrnix.png"
+  install -Dm644 "$t/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$t/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<!-- SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org> -->
+<!-- SPDX-License-Identifier: MIT -->
+<!-- VyrnixOS splash image for GIMP: logo C "Puls-Ring" (docs/projekt/logo.md)
+     and the word mark on bg0_h. The lower part stays empty: GIMP writes its
+     loading text there. Rendered to ../extension/.../splashes/vyrnix.png by
+     tools/vyrnix_gimp.py splash. -->
+<rect width="1600" height="1000" fill="#141a1b"/>
+<g transform="translate(656 170) scale(3)">
+  <circle cx="48" cy="48" r="40" fill="none" stroke="#ab2b28" stroke-width="7"/>
+  <polyline points="30,32 48,64 66,32" fill="none" stroke="#f0eee2" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="48" cy="76" r="4" fill="#e0524d"/>
+</g>
+<text x="800" y="610" text-anchor="middle" font-family="Noto Sans" font-weight="700" font-size="104" fill="#f0eee2">Vyrnix<tspan fill="#e0524d">OS</tspan></text>
+</svg>

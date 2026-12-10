@@ -35,7 +35,7 @@ def files(roots=("theme", "skel", "greeter")):
             if "LICENSES" in d.split(os.sep) or d == ICONS or d.startswith(ICONS + os.sep):
                 continue
             for f in fs:
-                if (f == "LICENSE" or f.endswith((".md", ".jpg", ".license"))
+                if (f == "LICENSE" or f.endswith((".md", ".jpg", ".png", ".license"))
                         or os.path.islink(os.path.join(d, f))):
                     continue
                 yield os.path.join(d, f)
@@ -203,6 +203,12 @@ r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath
 for line in r.stdout.splitlines():
     print("   " + line)
 report("LibreOffice-Theme-Prüfungen", r.returncode == 0)
+print("-- GIMP-Theme (tools/vyrnix_gimp.py check):")
+r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "vyrnix_gimp.py"), "check"],
+                   capture_output=True, text=True)
+for line in r.stdout.splitlines():
+    print("   " + line)
+report("GIMP-Theme-Prüfungen", r.returncode == 0)
 
 print("-- Webseiten (tools/check_web.py):")
 check_web = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_web.py")

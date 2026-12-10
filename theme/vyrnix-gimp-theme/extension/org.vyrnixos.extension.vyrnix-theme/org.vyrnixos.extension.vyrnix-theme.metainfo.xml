@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+SPDX-License-Identifier: MIT
+
+GIMP system extension of the package vyrnix-gimp-theme. GIMP runs system
+extensions from /usr/lib/gimp/3.0/extensions/ by default; this one adds the
+theme "Vyrnix" and the VyrnixOS splash image.
+-->
+<component type="addon">
+  <id>org.vyrnixos.extension.vyrnix-theme</id>
+  <extends>org.gimp.GIMP</extends>
+  <name>VyrnixOS theme</name>
+  <summary>VyrnixOS colours and splash image for GIMP</summary>
+  <description>
+    <p>Adds the theme "Vyrnix" (VyrnixOS colours on top of GIMP's Default theme) and the VyrnixOS splash image.</p>
+  </description>
+  <url type="homepage">https://vyrnixos.org/packages/vyrnix-gimp-theme.html</url>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <releases>
+    <release version="0.1.0" date="2026-12-10"/>
+  </releases>
+  <requires>
+    <id version="3.0" compare="ge">org.gimp.GIMP</id>
+  </requires>
+  <custom>
+    <value key="GIMP::theme-path">themes</value>
+    <value key="GIMP::splash-path">splashes</value>
+  </custom>
+</component>
