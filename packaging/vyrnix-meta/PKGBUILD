@@ -1,0 +1,138 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Purpose meta packages (Ronny, 2026-12-10): one package per group of the
+# maintainer's package inventory. They install no files but their license,
+# they only pull packages from the Arch repositories and [vyrnix]. All
+# dependencies are hard (depends), non-free programs included, as Ronny
+# decided. Left out on purpose, see docs/pakete/vyrnix-meta.en.md: kernel,
+# firmware and CPU microcode (vyrnix-kernel / vyrnix-hwdetect), hardware of a
+# single machine (ryzenadj, alsa-scarlett-gui), language packs (-de),
+# unreleased packages (bitwig-studio), plain libraries the programs pull
+# themselves, and personal one-offs.
+# The window managers are in packaging/vyrnix-desktop.
+
+pkgbase=vyrnix-meta
+pkgname=(vyrnix-system vyrnix-cli vyrnix-fonts vyrnix-gpu-amd vyrnix-graphics
+         vyrnix-multimedia vyrnix-proaudio vyrnix-proaudio-plugins vyrnix-gaming
+         vyrnix-office vyrnix-internet vyrnix-dev)
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='VyrnixOS meta packages by purpose'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+# The MIT license text of the meta packages themselves (namcap: MIT needs it).
+source=('LICENSE')
+sha256sums=('64f6248201b29ba17e985eaa9ba1c59f6162bd45c58990cee4052928139bb786')
+
+_license() {
+  install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+
+package_vyrnix-system() {
+  pkgdesc='VyrnixOS meta package: system tools, file systems, hardware and package management'
+  depends=('networkmanager' 'nss-mdns' 'polkit' 'rtkit'
+           'man-db' 'man-pages' 'bash-completion' 'nano' 'vim' 'usbutils' 'wireless-regdb'
+           'btrfs-progs' 'dosfstools' 'xfsprogs' 'f2fs-tools' 'exfatprogs' 'ntfs-3g' 'udftools'
+           'fwupd' 'smartmontools' 'nvme-cli' 'dmidecode' 'cpupower' 'libfido2'
+           'pacman-contrib' 'pkgfile' 'reflector')
+  _license
+}
+
+package_vyrnix-cli() {
+  pkgdesc='VyrnixOS meta package: command line tools'
+  depends=('bat' 'eza' 'fd' 'fzf' 'ripgrep' 'tree' 'jq' 'htop' 'btop' 'fastfetch'
+           '7zip' 'zip' 'unzip' 'unrar' 'rsync' 'wget' 'bc' 'yt-dlp' 'hyperfine' 'stress-ng')
+  _license
+}
+
+package_vyrnix-fonts() {
+  pkgdesc='VyrnixOS meta package: fonts for all scripts, emoji, symbols and document compatibility'
+  depends=('inter-font' 'noto-fonts' 'noto-fonts-cjk' 'noto-fonts-emoji' 'noto-fonts-extra'
+           'otf-font-awesome' 'ttf-dejavu' 'ttf-jetbrains-mono-nerd' 'ttf-nerd-fonts-symbols'
+           'ttf-nerd-fonts-symbols-mono' 'ttf-roboto'
+           # metric-compatible with Arial/Times/Courier, Calibri and Cambria
+           'ttf-liberation' 'ttf-carlito' 'ttf-caladea')
+  _license
+}
+
+package_vyrnix-gpu-amd() {
+  pkgdesc='VyrnixOS meta package: AMD graphics (Mesa, Vulkan, OpenCL, video acceleration) and diagnostics'
+  # 32-bit drivers for games are in vyrnix-gaming (multilib)
+  depends=('mesa' 'vulkan-radeon' 'vulkan-mesa-layers' 'opencl-mesa'
+           'mesa-utils' 'vulkan-tools' 'clinfo' 'libva-utils' 'vdpauinfo')
+  _license
+}
+
+package_vyrnix-graphics() {
+  pkgdesc='VyrnixOS meta package: image editing, photo development, colour management'
+  depends=('gimp' 'gimp-plugin-gmic' 'inkscape' 'darktable' 'rawtherapee' 'hugin'
+           'geeqie' 'loupe' 'raw-thumbnailer' 'argyllcms' 'colord' 'gphoto2' 'perl-image-exiftool')
+  _license
+}
+
+package_vyrnix-multimedia() {
+  pkgdesc='VyrnixOS meta package: video player, video editing, screen recording and codecs'
+  depends=('mpv' 'obs-studio' 'kdenlive' 'frei0r-plugins' 'onnxruntime-cpu' 'mediainfo'
+           'gst-libav' 'gst-plugins-base' 'gst-plugins-good' 'gst-plugins-bad' 'gst-plugins-ugly'
+           'gst-plugin-va' 'gst-plugin-pipewire' 'pipewire-v4l2' 'v4l2loopback-utils')
+  _license
+}
+
+package_vyrnix-proaudio() {
+  pkgdesc='VyrnixOS meta package: pro audio programs, JACK via PipeWire, real-time tools'
+  # realtime-privileges: add users to the group realtime (gpasswd -a USER realtime)
+  depends=('pipewire-jack' 'reaper' 'carla' 'qpwgraph' 'jack-example-tools'
+           'realtime-privileges' 'rtirq' 'rt-tests' 'ladspa' 'yabridge' 'yabridgectl')
+  _license
+}
+
+package_vyrnix-proaudio-plugins() {
+  pkgdesc='VyrnixOS meta package: audio plugins (LV2, VST3, CLAP)'
+  depends=('aida-x-clap' 'aida-x-lv2' 'aida-x-vst3' 'aida-x-standalone'
+           'dexed-clap' 'dexed-vst3'
+           'dragonfly-reverb-clap' 'dragonfly-reverb-lv2' 'dragonfly-reverb-vst3'
+           'guitarix' 'gxplugins.lv2'
+           'lsp-plugins-clap' 'lsp-plugins-lv2' 'lsp-plugins-vst3'
+           'master_me-clap' 'master_me-lv2' 'master_me-vst3'
+           'neural-amp-modeler-lv2'
+           'odin2-synthesizer-clap' 'odin2-synthesizer-lv2' 'odin2-synthesizer-vst3'
+           'sfizz-lv2' 'sfizz-vst3' 'surge-xt-clap' 'surge-xt-vst3' 'x42-plugins-lv2'
+           'zam-plugins-clap' 'zam-plugins-lv2' 'zam-plugins-vst3')
+  _license
+}
+
+package_vyrnix-gaming() {
+  pkgdesc='VyrnixOS meta package: Steam, Wine, GameMode, Gamescope, MangoHud (needs [multilib])'
+  depends=('steam' 'wine-staging' 'gamemode' 'lib32-gamemode' 'gamescope' 'mangohud' 'lib32-mangohud'
+           'lib32-mesa' 'lib32-vulkan-icd-loader' 'lib32-vulkan-mesa-layers' 'lib32-libva'
+           'lib32-pipewire' 'lib32-libpulse' 'lib32-alsa-plugins')
+  _license
+}
+
+package_vyrnix-office() {
+  pkgdesc='VyrnixOS meta package: office, PDF, driverless printing and scanning, text recognition'
+  # printing: driverless IPP Everywhere via cups and avahi (decision 2026-12-10)
+  depends=('libreoffice-fresh' 'okular' 'xournalpp' 'pdfarranger' 'qpdf'
+           'cups' 'cups-filters' 'cups-pdf' 'avahi' 'nss-mdns' 'system-config-printer'
+           'sane' 'sane-airscan' 'tesseract' 'tesseract-data-eng')
+  _license
+}
+
+package_vyrnix-internet() {
+  pkgdesc='VyrnixOS meta package: web browser and e-mail'
+  depends=('firefox' 'thunderbird')
+  _license
+}
+
+package_vyrnix-dev() {
+  pkgdesc='VyrnixOS meta package: programming (Go, Python, C/C++ build tools, Git, packaging)'
+  depends=('base-devel' 'code' 'git' 'git-delta' 'github-cli' 'lazygit'
+           'go' 'gopls' 'delve' 'golangci-lint' 'staticcheck'
+           'cmake' 'meson' 'ninja' 'valgrind' 'strace' 'shellcheck'
+           'ruff' 'pyright' 'ipython' 'python-debugpy' 'python-pipx' 'uv'
+           'direnv' 'tokei' 'namcap' 'reuse')
+  _license
+}

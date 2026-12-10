@@ -328,6 +328,26 @@ if os.path.exists("/usr/share/obs/obs-studio/themes/Yami.obt"):
 report("OBS-Vorlage wählt die Vyrnix-Variante",
        open("theme/vyrnix-obs-theme/user.ini").read() == "[Appearance]\nTheme=org.vyrnixos.Yami.Vyrnix\n")
 
+print("-- Meta-Pakete (vyrnix-meta, vyrnix-desktop):")
+_sl = subprocess.run(["pacman", "-Sl"], capture_output=True, text=True, env={"LC_ALL": "C", "PATH": "/usr/bin"}).stdout
+_known = {l.split()[1] for l in _sl.splitlines() if len(l.split()) > 1}
+for _pb in sorted(__import__("pathlib").Path("packaging").glob("*/PKGBUILD")):
+    _m = re.search(r"^pkgname=\(([^)]*)\)", _pb.read_text(), re.M) or re.search(r"^pkgname=(\S+)", _pb.read_text(), re.M)
+    if _m:
+        _known |= set(_m.group(1).split())
+for _base in ("vyrnix-meta", "vyrnix-desktop"):
+    _txt = open(f"packaging/{_base}/PKGBUILD").read()
+    _funcs = re.findall(r"^package_([\w-]+)\(\) \{\n(.*?)^\}", _txt, re.S | re.M)
+    _names = re.search(r"^pkgname=\(([^)]*)\)", _txt, re.M).group(1).split()
+    _bad = []
+    for _n, _body in _funcs:
+        _d = re.search(r"depends=\((.*?)\)\n", _body, re.S)
+        _deps = re.findall(r"'([^']+)'", re.sub(r"#.*", "", _d.group(1))) if _d else []
+        _bad += [f"{_n}: {x}" for x in _deps if x not in _known]
+        _bad += [f"{_n}: keine depends"] if not _deps else []
+        _bad += [f"{_n}: ohne _license"] if "_license" not in _body else []
+    _bad += [f"package_{x}() fehlt" for x in _names if x not in dict(_funcs)]
+    report(f"{_base}: {len(_funcs)} Meta-Pakete, jede Abhängigkeit in den Repos oder bei uns, Lizenzdatei", not _bad, str(_bad))
 print("-- Webseiten (tools/check_web.py):")
 check_web = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_web.py")
 if os.path.isfile(check_web):
