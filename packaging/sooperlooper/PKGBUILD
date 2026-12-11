@@ -1,0 +1,61 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# SooperLooper, live looping sampler (JACK engine, OSC/MIDI control, GUI),
+# unchanged from upstream. AUR exception (decision 2026-12-11): not in the
+# Arch repositories; this PKGBUILD is written from upstream's README.md
+# (autogen.sh, configure, make), not from an AUR template; built from
+# source, signed with the VyrnixOS key. Withdrawn if Arch takes it in.
+#
+# Upstream: Jesse Chappell, github.com/essej/sooperlooper, git tag.
+#
+# Licenses in the programs: GPL-2.0-or-later (SooperLooper, libs/pbd and
+# libs/midi++ from Ardour), LGPL-2.1-or-later (libs/pbd/xml++.cc from
+# libxml++; the file names the LGPL without a version, libxml++ is
+# LGPL-2.1-or-later), BSD-3-Clause (libs/pbd/ftw.cc, Joel Baker). Their
+# notices are installed from the file headers. libs/pbd/dmalloc.cc carries
+# a non-commercial licence, but all of its code sits inside
+# "#ifdef DEBUG_MALLOC", which nothing defines: no code of it is built.
+
+pkgname=sooperlooper
+pkgver=1.7.9
+pkgrel=1
+pkgdesc='Live looping sampler: record, overdub, multiply and reverse loops in real time (JACK)'
+arch=('x86_64')
+url='https://sonosaurus.com/sooperlooper/'
+license=('GPL-2.0-or-later' 'LGPL-2.1-or-later' 'BSD-3-Clause')
+depends=('glibc' 'libgcc' 'libstdc++' 'alsa-lib' 'jack' 'liblo' 'libsigc++' 'libsndfile' 'libsamplerate'
+         'libxml2' 'ncurses' 'rubberband' 'wxwidgets-common' 'wxwidgets-gtk3')
+makedepends=('git' 'autoconf' 'automake' 'libtool')
+source=("$pkgname::git+https://github.com/essej/sooperlooper.git#tag=v$pkgver")
+sha256sums=('72c88d9b2e9b70632e7727d1aa9865fd10bd3efa3700fc9b7828b73582b3bfab')
+
+prepare() {
+  cd "$pkgname"
+  ./autogen.sh
+}
+
+build() {
+  cd "$pkgname"
+  # liblo 0.32 and later pass the message as lo_message instead of void *;
+  # 1.7.9 still declares its OSC handlers with void *. lo_message is a
+  # pointer, so both are the same on x86-64; -fpermissive turns the
+  # conversion error into a warning without touching the source.
+  # Open upstream pull requests 50, 55 and 59 (not merged, 2026-12-11).
+  CXXFLAGS+=' -fpermissive'
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "$pkgname"
+  make DESTDIR="$pkgdir" install
+  local l="$pkgdir/usr/share/licenses/$pkgname"
+  sed -n '1,/\*\//p' libs/pbd/xml++.cc > xml++.notice
+  sed -n '1,/\*\//p' libs/pbd/ftw.cc   > ftw.notice
+  install -Dm644 xml++.notice "$l/libs-pbd-xml++.LGPL-notice"
+  install -Dm644 ftw.notice   "$l/libs-pbd-ftw.BSD-3-Clause"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 CHANGES   "$pkgdir/usr/share/doc/$pkgname/CHANGES"
+}

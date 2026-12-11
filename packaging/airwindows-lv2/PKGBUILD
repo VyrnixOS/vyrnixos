@@ -1,0 +1,41 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Airwindows plugins by Chris Johnson as LV2 port by Hannes Braun,
+# unchanged from upstream. AUR exception (decision 2026-12-11): not in the
+# Arch repositories; this PKGBUILD is written from upstream's README
+# (meson), not from an AUR template; built from source, signed with the
+# VyrnixOS key. Withdrawn if Arch takes it in.
+#
+# Upstream: git.sr.ht/~hannes/airwindows-lv2, git tag; the GitHub copy is
+# archived and points there. Built with upstream's meson defaults
+# (release, -O3) on top of Arch's flags for x86-64.
+#
+# License: MIT (LICENSE: Chris Johnson, Hannes Braun).
+
+pkgname=airwindows-lv2
+pkgver=40.0
+pkgrel=1
+pkgdesc='Airwindows audio plugins (saturation, compression, EQ, reverb, dither and more) as LV2'
+arch=('x86_64')
+url='https://git.sr.ht/~hannes/airwindows-lv2'
+license=('MIT')
+depends=('glibc')
+makedepends=('git' 'meson' 'lv2')
+optdepends=('ardour: DAW that loads LV2 plugins'
+            'carla: LV2 plugin host')
+source=("$pkgname::git+$url#tag=v$pkgver")
+sha256sums=('a97dd0b18c4e36f068100d4c984b17760d3df76f8d5bf1f0ceeaf818b0fed803')
+
+build() {
+  # arch-meson sets buildtype plain; upstream builds with -O3
+  arch-meson "$pkgname" build -Doptimization=3
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -Dm644 "$pkgname/LICENSE"   "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$pkgname/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

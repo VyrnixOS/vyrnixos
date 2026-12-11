@@ -1,0 +1,110 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# DOSBox Staging, DOS emulator. AUR exception (decision 2026-12-11): not in
+# the Arch repositories; this PKGBUILD is written from upstream's
+# docs/build-linux.md and scripts/packaging/create-package.sh, not from an
+# AUR template; built from source, signed with the VyrnixOS key. Withdrawn
+# if Arch takes it in.
+#
+# Upstream: github.com/dosbox-staging/dosbox-staging, git tag.
+# Two libraries Arch does not have are built into this package (decision
+# 2026-12-11 "mitbauen"), static and only for DOSBox Staging, at the
+# versions upstream's vcpkg baseline pins (vcpkg.json, builtin-baseline
+# 6283825; the SHA-512 sums of the vcpkg ports match these files):
+#   iir1 1.10.0 (Vinnie Falco, Bernd Porr; MIT): iir1 always builds a
+#     shared library, which DOSBox prefers; prepare() makes it static
+#   libmt32emu 2.7.3 from munt (LGPL-2.1-or-later), libmt32emu_SHARED=OFF
+# USE_SYSTEM_LIBS as upstream's preset release-linux: Arch's libraries
+# through pkg-config instead of vcpkg.
+# The HTTP REST API (webserver_enabled) is off by default and binds only
+# to 127.0.0.1:8086 when switched on (src/webserver/webserver.cpp).
+# Layout as upstream's Linux package: /usr/bin/dosbox, the resources in
+# /usr/share/dosbox-staging (CUSTOM_DATADIR, src/misc/support.cpp).
+
+pkgname=dosbox-staging
+pkgver=0.83.1
+pkgrel=1
+_iir1=1.10.0
+_mt32emu=2.7.3
+pkgdesc='DOS emulator for games and old software, modern continuation of DOSBox'
+arch=('x86_64')
+url='https://www.dosbox-staging.org'
+# licence list as upstream ships it with binaries (CMakeLists.txt LICENSE_FILES;
+# DEBUG.COM.txt is an MIT-style permission notice, UNICODE.txt is
+# Unicode-DFS-2016), plus iir1 (MIT) and libmt32emu (LGPL-2.1-or-later)
+license=('GPL-2.0-or-later' 'BSD-2-Clause' 'BSD-3-Clause' 'MIT' 'LGPL-2.1-or-later'
+         'Unicode-DFS-2016' 'Zlib')
+depends=('glibc' 'libgcc' 'libstdc++' 'sdl2-compat' 'sdl2_image' 'fluidsynth' 'opusfile'
+         'speexdsp' 'zlib-ng' 'libpng' 'alsa-lib' 'hicolor-icon-theme')
+makedepends=('git' 'cmake' 'ninja' 'asio' 'gtest' 'pkgconf')
+# Arch's dosbox (0.74) installs the same /usr/bin/dosbox and dosbox.1
+conflicts=('dosbox')
+source=("$pkgname::git+https://github.com/dosbox-staging/dosbox-staging.git#tag=v$pkgver"
+        "iir1-$_iir1.tar.gz::https://github.com/berndporr/iir1/archive/refs/tags/$_iir1.tar.gz"
+        "libmt32emu_${_mt32emu//./_}.tar.gz::https://github.com/munt/munt/archive/libmt32emu_${_mt32emu//./_}.tar.gz")
+sha256sums=('SKIP'
+            '13b53f14d276adf6cafd3564fcda1d4b3e72342108d1c40ec4b4f0c7fc3ac95a'
+            'e51f3475771c9d07116e6cb5ae2e095ef3b11b3107d92c01d3a1dc03be13ff98')
+
+prepare() {
+  # iir1: build the "iir" library static as well (nothing of it in /usr)
+  sed -i 's/^add_library(iir SHARED /add_library(iir STATIC /' "iir1-$_iir1/CMakeLists.txt"
+  grep -q '^add_library(iir STATIC ' "iir1-$_iir1/CMakeLists.txt"
+}
+
+_dep() { # _dep <source dir> <cmake options...>: static library into $srcdir/deps
+  local s=$1; shift
+  cmake -B "build-${s//\//-}" -S "$s" -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX="$srcdir/deps" \
+    -DCMAKE_POSITION_INDEPENDENT_CODE=ON "$@"
+  cmake --build "build-${s//\//-}"
+  cmake --install "build-${s//\//-}"
+}
+
+build() {
+  _dep "iir1-$_iir1" -DIIR1_BUILD_TESTING=OFF -DIIR1_BUILD_DEMO=OFF
+  _dep "munt-libmt32emu_${_mt32emu//./_}/mt32emu" -Dlibmt32emu_SHARED=OFF
+
+  # the tests include mixer.h -> Iir.h, but iir is linked PRIVATE to
+  # libdosboxcommon; upstream's builds find Iir.h in a system include path
+  CXXFLAGS+=" -I$srcdir/deps/include"
+  # source file names in log messages without the build directory
+  CFLAGS+=" -ffile-prefix-map=$srcdir=."
+  CXXFLAGS+=" -ffile-prefix-map=$srcdir=."
+  cmake -B build -S "$pkgname" -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_PREFIX_PATH="$srcdir/deps" \
+    -DUSE_SYSTEM_LIBS=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  install -Dm755 build/dosbox "$pkgdir/usr/bin/dosbox"
+  install -d "$pkgdir/usr/share/$pkgname"
+  cp -r build/resources/. "$pkgdir/usr/share/$pkgname/"
+  cd "$pkgname"
+  install -Dm644 docs/dosbox.1 "$pkgdir/usr/share/man/man1/dosbox.1"
+  install -Dm644 extras/linux/org.dosbox_staging.dosbox_staging.desktop \
+    "$pkgdir/usr/share/applications/org.dosbox_staging.dosbox_staging.desktop"
+  install -Dm644 extras/linux/org.dosbox_staging.dosbox_staging.metainfo.xml \
+    "$pkgdir/usr/share/metainfo/org.dosbox_staging.dosbox_staging.metainfo.xml"
+  install -Dm644 extras/icons/svg/dosbox-staging.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/org.dosbox_staging.dosbox_staging.svg"
+  local l="$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm644 LICENSE "$l/LICENSE"
+  local f
+  for f in BSD-2-Clause BSD-3-Clause DEBUG.COM GPL-2.0 LGPL-2.1 MIT UNICODE Zlib; do
+    install -Dm644 "licenses/$f.txt" "$l/$f.txt"
+  done
+  install -Dm644 "$srcdir/iir1-$_iir1/COPYING" "$l/iir1.COPYING"
+  install -Dm644 "$srcdir/munt-libmt32emu_${_mt32emu//./_}/mt32emu/COPYING.LESSER.txt" "$l/libmt32emu.COPYING.LESSER.txt"
+}

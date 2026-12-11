@@ -1,0 +1,79 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# obs-vkcapture: OBS game capture of Vulkan and OpenGL programs, unchanged
+# from upstream. AUR exception (decision 2026-12-11): not in the Arch
+# repositories; this PKGBUILD is written from upstream's README and
+# CMakeLists.txt, not from an AUR template; built from source, signed with
+# the VyrnixOS key. Withdrawn if Arch takes it in.
+#
+# Upstream: David Rosca, github.com/nowrep/obs-vkcapture, git tag.
+# Two packages from one source:
+#   obs-vkcapture        OBS plugin, 64-bit Vulkan layer and GL library
+#   lib32-obs-vkcapture  32-bit Vulkan layer and GL library for 32-bit
+#                        games (Steam), built with -m32 and BUILD_PLUGIN=OFF
+#                        (CMakeLists.txt sets the layer suffix _32 itself)
+#
+# Licenses: GPL-2.0-or-later (obs-vkcapture), Zlib (src/elfhacks.*, Pyry
+# Haulos), MIT (src/ext-screencopy-v1.xml, Andri Yngvason; the Wayland code
+# generated from it is in the plugin). The Zlib and MIT notices are
+# installed from the file headers.
+
+pkgbase=obs-vkcapture
+pkgname=('obs-vkcapture' 'lib32-obs-vkcapture')
+pkgver=1.5.6
+pkgrel=1
+pkgdesc='OBS game capture for Vulkan and OpenGL programs'
+arch=('x86_64')
+url='https://github.com/nowrep/obs-vkcapture'
+license=('GPL-2.0-or-later' 'Zlib' 'MIT')
+# simde: libobs' CMake files require it (FindSIMDe) when the plugin is configured
+makedepends=('git' 'cmake' 'obs-studio' 'simde' 'vulkan-headers' 'vulkan-icd-loader' 'libglvnd'
+             'libx11' 'libxcb' 'wayland'
+             'lib32-vulkan-icd-loader' 'lib32-libglvnd' 'lib32-libx11' 'lib32-libxcb'
+             'lib32-wayland')
+source=("$pkgbase::git+$url.git#tag=v$pkgver")
+sha256sums=('557fecce76c350652611245b726697944add56b1141713157709dc03bb22bd54')
+
+build() {
+  cmake -B build -S "$pkgbase" \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib
+  cmake --build build
+
+  CFLAGS+=' -m32' CXXFLAGS+=' -m32' LDFLAGS+=' -m32' \
+  PKG_CONFIG_PATH=/usr/lib32/pkgconfig \
+  cmake -B build32 -S "$pkgbase" \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib32 \
+    -DBUILD_PLUGIN=OFF
+  cmake --build build32
+}
+
+_notices() {
+  local l="$pkgdir/usr/share/licenses/$pkgname"
+  sed -n '/Copyright (C) 2007-2008 Pyry Haulos/,/^\*\//p' "$srcdir/$pkgbase/src/elfhacks.h" > "$srcdir/elfhacks.Zlib"
+  install -Dm644 "$srcdir/elfhacks.Zlib" "$l/elfhacks.Zlib"
+  sed -n '/<copyright>/,/<\/copyright>/p' "$srcdir/$pkgbase/src/ext-screencopy-v1.xml" > "$srcdir/ext-screencopy-v1.MIT"
+  install -Dm644 "$srcdir/ext-screencopy-v1.MIT" "$l/ext-screencopy-v1.MIT"
+}
+
+package_obs-vkcapture() {
+  depends=('glibc' 'obs-studio' 'vulkan-icd-loader' 'libglvnd' 'libxcb' 'wayland')
+  optdepends=('lib32-obs-vkcapture: capture of 32-bit games')
+  DESTDIR="$pkgdir" cmake --install build
+  _notices
+  install -Dm644 "$pkgbase/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}
+
+package_lib32-obs-vkcapture() {
+  pkgdesc='OBS game capture for Vulkan and OpenGL programs (32-bit layer)'
+  depends=('lib32-glibc' 'lib32-vulkan-icd-loader' 'lib32-libglvnd' 'obs-vkcapture')
+  DESTDIR="$pkgdir" cmake --install build32
+  # the plugin, scripts and locale files belong to obs-vkcapture
+  rm -rf "$pkgdir/usr/bin" "$pkgdir/usr/lib" "$pkgdir/usr/share/obs"
+  _notices
+}

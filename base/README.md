@@ -13,6 +13,7 @@ Files of the package `vyrnix-base`, the base of every VyrnixOS system. The packa
 - **command line:** `git`, `rsync`, `wget`, `curl`, `man-db`, `less`, `bat`, `fd`, `ripgrep`, `tree`, `ncdu`;
 - **shells:** `vyrnix-zsh`, `vyrnix-bash` and the Powerline fonts (`powerline-fonts`) for the prompt;
 - **hardware detection:** `vyrnix-hwdetect`.
+- **security:** `vyrnix-security`: AppArmor with Arch's profiles and the ufw firewall, on from the start.
 
 It adds only the VyrnixOS identity as files:
 

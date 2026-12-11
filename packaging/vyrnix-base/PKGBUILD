@@ -7,7 +7,8 @@
 # (os-release via a pacman hook, logo icon), all hard dependencies
 # (decision 2026-12-08). Since 0.2.0 (decision 2026-12-11 "vyrnix-base")
 # also maths libraries, archivers, measuring and command line tools, the
-# VyrnixOS shells and the hardware detection.
+# VyrnixOS shells and the hardware detection; since 0.2.1 AppArmor and
+# the firewall (vyrnix-security).
 #
 # Not included: rar (only in the AUR and non-free, no source; AUR
 # exception criteria, decision 2026-12-11); p7zip (replaced by 7zip in
@@ -17,7 +18,7 @@
 # belongs to Arch's shadow. The installer sets it (see base/README.md).
 
 pkgname=vyrnix-base
-pkgver=0.2.0
+pkgver=0.2.1
 pkgrel=1
 pkgdesc='VyrnixOS base system: Arch base, VyrnixOS repository and identity, shells and core tools'
 arch=('any')
@@ -38,7 +39,9 @@ depends=('base' 'sudo' 'vyrnix-keyring' 'vyrnix-mirrorlist'
          # fonts for the prompt, not the powerline program
          'vyrnix-zsh' 'vyrnix-bash' 'powerline-fonts'
          # hardware detection, also on systems without linux-vyrnix
-         'vyrnix-hwdetect')
+         'vyrnix-hwdetect'
+         # AppArmor and the ufw firewall on from the start (decision 2026-12-11)
+         'vyrnix-security')
 makedepends=('git')
 install=vyrnix-base.install
 # Public repository at the release tag; git checks out exactly that tag.

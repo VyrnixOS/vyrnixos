@@ -1,0 +1,51 @@
+No update check outside an AppImage
+
+Cemu's updater only works for the AppImage: it downloads a new
+Cemu.AppImage and replaces the file named by $APPIMAGE. Upstream already
+greys out "Check for updates" when $APPIMAGE is not set (MainWindow.cpp,
+CreateMenu), but the automatic check at start and after the settings
+still runs: it asks https://cemu.info with TLS certificate checks
+switched off (CemuUpdateWindow.cpp) and, if it says yes, offers an update
+that cannot work in a package. This applies upstream's own condition to
+both automatic checks. VyrnixOS, for Cemu v2.6.
+
+diff --git a/src/gui/MainWindow.cpp b/src/gui/MainWindow.cpp
+index 4801706..97d5eff 100644
+--- a/src/gui/MainWindow.cpp
++++ b/src/gui/MainWindow.cpp
+@@ -826,6 +826,17 @@ WXLRESULT MainWindow::MSWWindowProc(WXUINT nMsg, WXWPARAM wParam, WXLPARAM lPara
+ }
+ #endif
+ 
++// The updater only replaces an AppImage (it needs $APPIMAGE); the menu item
++// is greyed out the same way below
++static bool UpdaterUsable()
++{
++#if BOOST_OS_LINUX
++	return std::getenv("APPIMAGE") != nullptr;
++#else
++	return true;
++#endif
++}
++
+ void MainWindow::OpenSettings()
+ {
+ 	auto& config = GetConfig();
+@@ -855,7 +866,7 @@ void MainWindow::OpenSettings()
+ 		m_discord.reset();
+ 	#endif
+ 
+-	if(config.check_update && !m_game_launched)
++	if(config.check_update && !m_game_launched && UpdaterUsable())
+ 		m_update_available = CemuUpdateWindow::IsUpdateAvailableAsync();
+ 
+ 	if (mlc_modified)
+@@ -1267,7 +1278,7 @@ void MainWindow::LoadSettings()
+ 	g_config.Load();
+ 	const auto& config = GetConfig();
+ 
+-	if(config.check_update)
++	if(config.check_update && UpdaterUsable())
+ 		m_update_available = CemuUpdateWindow::IsUpdateAvailableAsync();
+ 
+ 	if (config.window_position != Vector2i{ -1,-1 })

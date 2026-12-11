@@ -1,0 +1,53 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# TAP-plugins (Tom's Audio Processing), LADSPA plugins, unchanged from
+# upstream. AUR exception (decision 2026-12-11): not in the Arch
+# repositories; this PKGBUILD is written from upstream's README and
+# Makefile, not from an AUR template; built from source, signed with the
+# VyrnixOS key. Withdrawn if Arch takes it in.
+#
+# Upstream: Tom Szilagyi, https://tomscii.sig7.se/tap-plugins; the source
+# repository is git.hq.sig7.se/tap-plugins.git (the old GitHub repository
+# is gone). The last release is 0.7.3 (2014-05-26, commit 1bb3630); git
+# has no tags, so the source is a fixed commit with a checksum (pkgver:
+# last release, commits after it and the commit).
+#
+# Build: upstream's Makefile with upstream's compiler options (-O3
+# -ffast-math ...), after Arch's CFLAGS and LDFLAGS (hardening), so
+# upstream's values win where both set the same thing. ladspa.h comes from
+# Arch's ladspa (upstream removed its own copy in 8564022).
+#
+# License: GPL-2.0-or-later (COPYING, header of every source file).
+
+pkgname=tap-plugins
+pkgver=0.7.3.r11.g8564022
+pkgrel=1
+_commit=85640223047d49a305e90ba1b92303eb066ba474
+pkgdesc="Tom's Audio Processing plugins: LADSPA reverb, EQ, dynamics, echo, chorus and more"
+arch=('x86_64')
+url='https://tomscii.sig7.se/tap-plugins'
+license=('GPL-2.0-or-later')
+depends=('glibc')
+makedepends=('git' 'ladspa')
+optdepends=('ardour: DAW that loads LADSPA plugins'
+            'carla: plugin host for LADSPA plugins')
+source=("$pkgname::git+https://git.hq.sig7.se/tap-plugins.git#commit=$_commit")
+sha256sums=('d8e8829df5a6a07403112d7ab54b26069a452b10292912007c31c8339d471b28')
+
+build() {
+  cd "$pkgname"
+  make \
+    CFLAGS="$CFLAGS -I. -O3 -Wall -fomit-frame-pointer -funroll-loops -ffast-math -c -fPIC -DPIC" \
+    LDFLAGS="$LDFLAGS -nostartfiles -shared -Wl,-Bsymbolic -lc -lm -lrt"
+}
+
+package() {
+  cd "$pkgname"
+  make install \
+    INSTALL_PLUGINS_DIR="$pkgdir/usr/lib/ladspa/" \
+    INSTALL_LRDF_DIR="$pkgdir/usr/share/ladspa/rdf/"
+  install -Dm644 README  "$pkgdir/usr/share/doc/$pkgname/README"
+  install -Dm644 CREDITS "$pkgdir/usr/share/doc/$pkgname/CREDITS"
+}

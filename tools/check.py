@@ -413,7 +413,7 @@ _known = {l.split()[1] for l in _sl.splitlines() if len(l.split()) > 1}
 for _pb in sorted(__import__("pathlib").Path("packaging").glob("*/PKGBUILD")):
     _m = re.search(r"^pkgname=\(([^)]*)\)", _pb.read_text(), re.M) or re.search(r"^pkgname=(\S+)", _pb.read_text(), re.M)
     if _m:
-        _known |= set(_m.group(1).split())
+        _known |= {_n.strip("'\"") for _n in _m.group(1).split()}
 for _base in ("vyrnix-meta",):
     _txt = open(f"packaging/{_base}/PKGBUILD").read()
     _funcs = re.findall(r"^package_([\w-]+)\(\) \{\n(.*?)^\}", _txt, re.S | re.M)

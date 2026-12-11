@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Switch on ufw at the first boot after vyrnix-security was installed in a
+# chroot (installer): ufw cannot load rules from a chroot, and doing so
+# would change the firewall of the installing system. The package leaves
+# the marker file; the unit removes it, so it runs only once.
+[Unit]
+Description=VyrnixOS: switch on ufw once after installation
+After=ufw.service
+ConditionPathExists=/var/lib/vyrnix-security/enable-ufw
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/vyrnix-security/vyrnix-ufw-enable
+ExecStartPost=/usr/bin/rm -f /var/lib/vyrnix-security/enable-ufw
+
+[Install]
+WantedBy=multi-user.target

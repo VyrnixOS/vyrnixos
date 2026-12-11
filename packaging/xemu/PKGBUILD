@@ -1,0 +1,74 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# xemu, original Xbox emulator (based on QEMU). AUR exception (decision
+# 2026-12-11): not in the Arch repositories; this PKGBUILD is written from
+# upstream's build.sh, not from an AUR template; built from source, signed
+# with the VyrnixOS key. Withdrawn if Arch takes it in.
+#
+# Source: upstream's release tarball xemu-<version>.tar.zst, which already
+# holds the meson subprojects (SDL3, imgui, glslang, volk ...) at the
+# versions the release pins; the checksum is the SHA-256 GitHub publishes
+# for this release asset. Built like upstream's build.sh on Linux
+# (target i386-softmmu, -DXBOX=1, --disable-werror), with --disable-download
+# so meson never fetches anything. The update checker is Windows only
+# (ui/xui/meson.build). Compatibility reports go to reports.xemu.app only
+# when the user presses "Send" with a personal token (ui/xui/compat.cc);
+# nothing is sent on its own. SDL3, libslirp, glslang, xxHash, libepoxy,
+# libsamplerate and the other system libraries come from Arch.
+#
+# Licences: QEMU (GPL-2.0-only overall, files under GPL-2.0-or-later,
+# LGPL-2.1-or-later, BSD and MIT), and the parts built in, from upstream's
+# scripts/gen-license.py (ships_static on Linux): imgui, implot,
+# stb_image, toml++, volk, Vulkan Memory Allocator and dsp56300 (MIT),
+# fpng and nv2a_vsh_cpu (Unlicense), SPIRV-Reflect and the Roboto font
+# (Apache-2.0), Font Awesome 6 Free (fonts OFL-1.1, icons CC-BY-4.0).
+# gen-license.py writes all texts into one LICENSE.txt.
+
+pkgname=xemu
+pkgver=0.8.140
+pkgrel=1
+pkgdesc='Original Xbox emulator'
+arch=('x86_64')
+url='https://xemu.app'
+license=('GPL-2.0-only' 'GPL-2.0-or-later' 'LGPL-2.1-or-later' 'BSD-2-Clause' 'BSD-3-Clause'
+         'MIT' 'Unlicense' 'Apache-2.0' 'OFL-1.1' 'CC-BY-4.0')
+depends=('glibc' 'libgcc' 'libstdc++' 'libatomic' 'glib2' 'sdl3' 'libepoxy' 'libslirp'
+         'libsamplerate' 'libusb' 'libpcap' 'curl' 'glslang' 'xxhash' 'zlib' 'hicolor-icon-theme')
+makedepends=('git' 'meson' 'ninja' 'python' 'python-tomli' 'python-yaml' 'python-distlib'
+             'python-pip' 'vulkan-headers')
+source=("https://github.com/xemu-project/xemu/releases/download/v$pkgver/$pkgname-$pkgver.tar.zst")
+sha256sums=('270fe278181e73cbc52293e47b67cfeb25a909a03522aab1553ba53d2f327386')
+
+build() {
+  mkdir -p build
+  cd build
+  "../$pkgname-$pkgver/configure" \
+    --prefix=/usr \
+    --target-list=i386-softmmu \
+    --extra-cflags="-DXBOX=1 -Wno-error=redundant-decls $CFLAGS -ffile-prefix-map=$srcdir=." \
+    --extra-ldflags="$LDFLAGS" \
+    --disable-werror \
+    --disable-download
+  make qemu-system-i386
+}
+
+package() {
+  install -Dm755 build/qemu-system-i386 "$pkgdir/usr/bin/xemu"
+  cd "$pkgname-$pkgver"
+  install -Dm644 ui/xemu.desktop "$pkgdir/usr/share/applications/xemu.desktop"
+  local s
+  for s in 16 24 32 48 64 128 256 512; do
+    install -Dm644 "ui/icons/xemu_${s}x${s}.png" "$pkgdir/usr/share/icons/hicolor/${s}x${s}/apps/xemu.png"
+  done
+  install -Dm644 ui/icons/xemu.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/xemu.svg"
+  install -Dm644 xemu.metainfo.xml "$pkgdir/usr/share/metainfo/xemu.metainfo.xml"
+  python3 scripts/gen-license.py --platform linux > LICENSE.txt
+  local l="$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm644 LICENSE.txt "$l/LICENSE.txt"
+  # the same text once more, one file per component ("---- name ----"
+  # sections of gen-license.py), so each licence can be found on its own
+  awk -v d="$l" '/^-+ [^ ]+ -+$/ { f = d "/LICENSE-" $2 ".txt" } f { print > f }' LICENSE.txt
+  chmod 644 "$l"/LICENSE-*.txt
+}

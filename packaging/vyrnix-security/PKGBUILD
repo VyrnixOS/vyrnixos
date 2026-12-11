@@ -1,0 +1,48 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# AppArmor and ufw on by default (work order
+# 2026-12-11-aur-ausnahmen-und-aufraeumen, part 3; decision 2026-12-11
+# "AppArmor und Firewall ab Werk"). Pulled in by vyrnix-base. Arch's
+# packages and their files stay unchanged: Arch's profiles in Arch's modes,
+# ufw's default rules (incoming denied, outgoing allowed, multicast mDNS
+# allowed). The package adds the boot links, the lsm= option for Arch's
+# fallback kernel and switches ufw on once at installation. Every file is
+# described in security/README.md.
+
+pkgname=vyrnix-security
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='VyrnixOS security defaults: AppArmor with Arch profiles and the ufw firewall, on from the start'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+depends=('apparmor' 'ufw' 'systemd' 'bash')
+# firewalld manages the same netfilter tables as ufw and both would fight
+# over them. No Arch package needs firewalld hard except its own front
+# ends (pactree -r, 2026-12-11: firewall-applet, firewall-config,
+# firewalld-test); it is optional for networkmanager, plasma-firewall,
+# fail2ban and sshguard.
+conflicts=('firewalld')
+makedepends=('git')
+backup=('etc/cmdline.d/40-vyrnix-security.conf')
+install=vyrnix-security.install
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=security-v${pkgver}")
+sha256sums=('SKIP')
+
+package() {
+  local s="$srcdir/vyrnixos/security"
+  local u="$pkgdir/usr/lib/systemd/system"
+  install -dm755 "$u/sysinit.target.wants" "$u/multi-user.target.wants"
+  # Arch's units stay unchanged; their [Install] sections name these targets
+  ln -s ../apparmor.service "$u/sysinit.target.wants/apparmor.service"
+  ln -s ../ufw.service "$u/multi-user.target.wants/ufw.service"
+  install -Dm644 "$s/vyrnix-ufw-firstboot.service" "$u/vyrnix-ufw-firstboot.service"
+  ln -s ../vyrnix-ufw-firstboot.service "$u/multi-user.target.wants/vyrnix-ufw-firstboot.service"
+  install -Dm755 "$s/vyrnix-ufw-enable" "$pkgdir/usr/lib/vyrnix-security/vyrnix-ufw-enable"
+  install -Dm644 "$s/40-vyrnix-security.cmdline" "$pkgdir/etc/cmdline.d/40-vyrnix-security.conf"
+  install -Dm644 "$s/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$s/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

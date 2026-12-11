@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-security: switch ufw on once at installation, never on updates
+# (a firewall the admin switched off stays off). In a chroot (installer)
+# ufw cannot load its rules; a marker file lets
+# vyrnix-ufw-firstboot.service do it at the first boot.
+# AppArmor loads its profiles at the next boot (apparmor.service).
+
+post_install() {
+  echo "==> vyrnix-security: AppArmor and the ufw firewall"
+  if systemd-detect-virt -q --chroot; then
+    mkdir -p var/lib/vyrnix-security
+    : > var/lib/vyrnix-security/enable-ufw
+    echo "    ufw will be switched on at the first boot."
+  else
+    usr/lib/vyrnix-security/vyrnix-ufw-enable
+  fi
+  cat <<'MSG'
+    AppArmor loads Arch's profiles from the next boot on (sudo aa-status).
+    Arch's fallback kernel "linux" needs the option
+      lsm=landlock,lockdown,yama,integrity,apparmor,bpf
+    on its command line: unified kernel images get it from
+    /etc/cmdline.d/40-vyrnix-security.conf after "mkinitcpio -P", other
+    boot entries need it in their options line. linux-vyrnix needs nothing.
+    Way back: /usr/share/doc/vyrnix-security/README.md
+MSG
+}
+
+post_remove() {
+  rm -rf var/lib/vyrnix-security
+}

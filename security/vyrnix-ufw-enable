@@ -1,0 +1,72 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Switch on Arch's ufw once (package vyrnix-security). Called by the
+# package's post_install, or at first boot by vyrnix-ufw-firstboot.service
+# when the package was installed in a chroot (installer). Never on updates:
+# a firewall the admin switched off stays off.
+#
+# The rules are ufw's own defaults from Arch's package, unchanged:
+# incoming denied, outgoing allowed, answers to own connections allowed,
+# DHCP, IPv6 neighbour discovery, and multicast mDNS (UDP 5353 to
+# 224.0.0.251 and ff02::fb) and UPnP discovery (UDP 1900 to 239.255.255.250
+# and ff02::f) for printers, scanners and other devices
+# (/etc/ufw/before.rules, /etc/ufw/before6.rules). Printing with CUPS over
+# IPP/IPPS needs nothing more: CUPS connects to the printer itself.
+#
+# VyrnixOS adds one exception (decision 2026-12-11, Ronny: CUPS IPP and
+# sane-airscan must work): WS-Discovery for sane-airscan, which finds
+# scanners that do not announce themselves over mDNS. sane-airscan
+# (airscan-wsdd.c) sends its probe from a random UDP port to
+# 239.255.255.250:3702 / ff02::c; scanners answer by unicast to that port,
+# which connection tracking does not link to a multicast probe, and
+# announce themselves to UDP 3702 by multicast. Allowed are only:
+#  - multicast to UDP 3702 (like ufw's own mDNS and UPnP rules),
+#  - answers from UDP source port 3702 out of private and link-local
+#    networks to the kernel's ephemeral ports (32768-60999,
+#    net.ipv4.ip_local_port_range), not to any listening service.
+# The rules are added even when ufw stays off below, so scanning works
+# once the admin switches ufw on. Adding an existing rule is skipped by ufw.
+#
+# Not switched on (with a message) when:
+#  - another firewall service is enabled (firewalld cannot be installed
+#    together; nftables.service and iptables.service load their own rules);
+#  - sshd is enabled: ufw would block new SSH logins. The admin decides:
+#    "ufw allow ssh" (or "ufw limit ssh") and then "ufw enable".
+
+set -u
+
+msg() { echo "    $*"; }
+
+wsd='vyrnix: WS-Discovery for sane-airscan'
+for dst in 239.255.255.250 ff02::c; do
+  ufw allow in proto udp to "$dst" port 3702 comment "$wsd" >/dev/null ||
+    msg "could not add the rule for WS-Discovery to $dst"
+done
+for net in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16 fd00::/8 fe80::/10; do
+  ufw allow in proto udp from "$net" port 3702 to any port 32768:60999 comment "$wsd" >/dev/null ||
+    msg "could not add the rule for WS-Discovery answers from $net"
+done
+
+for unit in nftables.service iptables.service ip6tables.service; do
+  if systemctl -q is-enabled "$unit" 2>/dev/null; then
+    msg "ufw not switched on: $unit is enabled and loads its own rules."
+    msg "Use one of them; for ufw: systemctl disable --now $unit && ufw enable"
+    exit 0
+  fi
+done
+
+if systemctl -q is-enabled sshd.service 2>/dev/null; then
+  msg "ufw not switched on: sshd is enabled and new SSH logins would be blocked."
+  msg "To keep SSH reachable: ufw allow ssh && ufw enable"
+  exit 0
+fi
+
+if ufw --force enable >/dev/null; then
+  msg "ufw is on: incoming connections are denied, outgoing allowed."
+  msg "Show the rules: ufw status verbose; switch off: ufw disable"
+else
+  msg "ufw enable failed; switch it on by hand: ufw enable"
+fi
+exit 0

@@ -20,7 +20,7 @@ pkgbase=vyrnix-meta
 pkgname=(vyrnix-system vyrnix-cli vyrnix-fonts vyrnix-graphics vyrnix-design
          vyrnix-multimedia vyrnix-proaudio vyrnix-proaudio-plugins vyrnix-gaming
          vyrnix-emulation vyrnix-office vyrnix-internet vyrnix-dev)
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=1
 pkgdesc='VyrnixOS meta packages by purpose'
 arch=('any')
@@ -102,7 +102,9 @@ package_vyrnix-multimedia() {
            'gst-libav' 'gst-plugins-base' 'gst-plugins-good' 'gst-plugins-bad' 'gst-plugins-ugly'
            'gst-plugin-va' 'gst-plugin-pipewire' 'pipewire-v4l2'
            'v4l2loopback-dkms' 'v4l2loopback-utils' 'linux-vyrnix-headers'
-           'libdvdcss' 'libbluray')
+           'libdvdcss' 'libbluray'
+           # [vyrnix], AUR exception 2026-12-11: game capture for OBS
+           'obs-vkcapture')
   _license
 }
 
@@ -115,7 +117,9 @@ package_vyrnix-proaudio() {
            'carla' 'qpwgraph' 'jack-example-tools' 'a2jmidid' 'fluidsynth' 'soundfont-fluid'
            'libffado'
            'realtime-privileges' 'rtirq' 'rt-tests' 'ladspa'
-           'yabridge' 'yabridgectl' 'wine-staging')
+           'yabridge' 'yabridgectl' 'wine-staging'
+           # [vyrnix], AUR exception 2026-12-11: live looper
+           'sooperlooper')
   _license
 }
 
@@ -134,7 +138,9 @@ package_vyrnix-proaudio-plugins() {
            # cardinal pulls its LV2, VST2, VST3, CLAP and standalone builds
            'cardinal' 'calf' 'zynaddsubfx' 'distrho-ports'
            'samplv1' 'synthv1' 'drumkv1' 'padthv1' 'geonkick' 'drumgizmo'
-           'noise-repellent' 'eq10q' 'swh-plugins' 'caps')
+           'noise-repellent' 'eq10q' 'swh-plugins' 'caps'
+           # [vyrnix], AUR exceptions 2026-12-11
+           'airwindows-lv2' 'tap-plugins')
   _license
 }
 
@@ -147,7 +153,10 @@ package_vyrnix-gaming() {
            'gamemode' 'lib32-gamemode' 'gamescope' 'mangohud' 'lib32-mangohud' 'goverlay'
            'lib32-mesa' 'lib32-vulkan-icd-loader' 'lib32-vulkan-mesa-layers'
            'lib32-vulkan-radeon' 'lib32-vulkan-intel' 'lib32-libva'
-           'lib32-pipewire' 'lib32-libpulse' 'lib32-alsa-plugins' 'lib32-gnutls')
+           'lib32-pipewire' 'lib32-libpulse' 'lib32-alsa-plugins' 'lib32-gnutls'
+           # [vyrnix]: OBS game capture for 32-bit games (vyrnix-multimedia
+           # has the 64-bit part; this one needs [multilib] like the rest here)
+           'lib32-obs-vkcapture')
   _license
 }
 
@@ -160,7 +169,10 @@ package_vyrnix-emulation() {
            'libretro-mupen64plus-next' 'libretro-nestopia' 'libretro-picodrive'
            'libretro-ppsspp' 'libretro-scummvm' 'libretro-snes9x'
            'dolphin-emu' 'ppsspp' 'mgba-qt' 'desmume' 'mupen64plus' 'snes9x-gtk' 'fceux'
-           'mednafen' 'mame' 'scummvm' 'dosbox' 'hatari' 'fs-uae' 'vice' 'stella')
+           'mednafen' 'mame' 'scummvm' 'hatari' 'fs-uae' 'vice' 'stella'
+           # [vyrnix], AUR exceptions 2026-12-11. dosbox-staging replaces
+           # Arch's dosbox 0.74 here: both install /usr/bin/dosbox
+           'dosbox-staging' 'pcsx2' 'cemu' 'xemu')
   _license
 }
 
