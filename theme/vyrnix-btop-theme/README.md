@@ -12,9 +12,7 @@ VyrnixOS colour theme for btop (Arch package `btop`).
   (`src/btop_theme.cpp`, `Default_theme`, btop 1.4.8) to a colour of the
   VyrnixOS palette. The background is left empty, so btop shows the
   terminal's own background (foot: bg0_h).
-- `btop.conf` goes to `/etc/skel/.config/btop/` and only selects the theme
-  (`color_theme = "vyrnix"`; btop matches a theme by file name without
-  `.theme`). btop fills in its defaults and writes the full file on exit.
+- The template for new users that selects the theme, `/etc/skel/.config/btop/btop.conf`, is part of the package `vyrnix-skel` since version 0.1.1 of this package (source `skel/common/.config/btop/btop.conf`).
 
 Existing users choose the theme in btop's options menu (`o`, "Color theme")
 or copy the template: `cp -n /etc/skel/.config/btop/btop.conf ~/.config/btop/`.

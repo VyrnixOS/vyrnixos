@@ -1,0 +1,47 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-sessions: rebuild the login screen entries of the VyrnixOS window
+# managers in /var/lib/vyrnix/sessions/{wayland-sessions,xsessions}/
+# (package vyrnix-desktop-common; run by the pacman hook
+# 90-vyrnix-sessions.hook when sway, labwc, i3-wm or openbox is installed,
+# updated or removed).
+#
+# Why: every window manager should appear exactly once on the login
+# screen and start through vyrnix-session. ReGreet takes the first file of
+# a name along XDG_DATA_DIRS, hides entries with Hidden or NoDisplay, but
+# does not check TryExec. So the templates in /usr/share/vyrnix/sessions/
+# carry the file names of Arch's entries (sway.desktop ...), and only those
+# whose TryExec program is installed are copied here; vyrnix-greeter puts
+# this folder first. Desktop environments keep their own entries.
+#
+#   --root DIR   work on a system mounted at DIR
+set -euo pipefail
+ROOT=""
+[ "${1:-}" = --root ] && ROOT=${2:?--root needs a folder}
+SRC=$ROOT/usr/share/vyrnix/sessions
+DST=$ROOT/var/lib/vyrnix/sessions
+[ -d "$SRC" ] || { echo "vyrnix-sessions: $SRC missing" >&2; exit 1; }
+
+tmp=$(mktemp -d "$ROOT/var/lib/vyrnix/.sessions.XXXXXX" 2>/dev/null) || {
+    mkdir -p "$ROOT/var/lib/vyrnix"; tmp=$(mktemp -d "$ROOT/var/lib/vyrnix/.sessions.XXXXXX"); }
+trap 'rm -rf "$tmp"' EXIT
+for kind in wayland-sessions xsessions; do
+    mkdir -p "$tmp/$kind"
+    for f in "$SRC/$kind"/*.desktop; do
+        [ -f "$f" ] || continue
+        prog=$(sed -n 's/^TryExec=//p' "$f" | head -n 1)
+        if [ -z "$prog" ] || [ -x "$ROOT/usr/bin/$prog" ]; then
+            install -m644 "$f" "$tmp/$kind/"
+        fi
+    done
+done
+chmod 755 "$tmp"
+rm -rf "$DST.old"
+[ -e "$DST" ] && mv "$DST" "$DST.old"
+mv "$tmp" "$DST"
+rm -rf "$DST.old"
+trap - EXIT
+n=$(find "$DST" -name '*.desktop' ! -name 'i3-with-shmlog.desktop' | wc -l)
+echo "vyrnix-sessions: $n VyrnixOS session(s) for the login screen"

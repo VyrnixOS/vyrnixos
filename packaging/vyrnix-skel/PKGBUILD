@@ -1,0 +1,181 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS settings for new users (decision "Skel", 2026-12-11): one
+# /etc/skel for all four window managers and the VyrnixOS programs,
+# installed whatever window manager is installed. Replaces the split
+# packages vyrnix-skel-* of vyrnix-theme and vyrnix-inkscape-theme; the
+# /etc/skel templates of the program themes moved here. Sources are skel/
+# of the public repository at the release tag.
+
+pkgname=vyrnix-skel
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='VyrnixOS settings for new users: all window managers, panels, launcher, terminal and program themes (/etc/skel)'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT' 'GPL-2.0-or-later')
+# themes the settings select; bash: the panel scripts and vyrnix-skel-update;
+# util-linux: cal in the clock script; gsettings-desktop-schemas: owns
+# org.gnome.desktop.interface, which the schema override sets; pacman and
+# diffutils: vyrnix-skel-update (file list, cmp, diff)
+depends=('vyrnix-gtk-theme' 'vyrnix-icon-theme' 'vyrnix-qt-theme' 'vyrnix-kde-theme'
+         'vyrnix-openbox-theme' 'bash' 'util-linux' 'gsettings-desktop-schemas' 'pacman' 'diffutils')
+optdepends=('vyrnix-desktop-common: the programs these settings are for (window managers, panels, rofi, alacritty, dunst ...)'
+            'vyrnix-btop-theme: theme selected in btop/btop.conf'
+            'vyrnix-code-theme: theme selected in Code - OSS/User/settings.json'
+            'vyrnix-obs-theme: theme selected in obs-studio/user.ini'
+            'vyrnix-darktable-theme: theme selected in darktable/darktablerc-common'
+            'vyrnix-rawtherapee-theme: theme selected in RawTherapee/options')
+provides=('vyrnix-skel-common' 'vyrnix-skel-sway' 'vyrnix-skel-labwc' 'vyrnix-skel-i3'
+          'vyrnix-skel-openbox' 'vyrnix-inkscape-theme')
+replaces=('vyrnix-skel-common' 'vyrnix-skel-sway' 'vyrnix-skel-labwc' 'vyrnix-skel-i3'
+          'vyrnix-skel-openbox' 'vyrnix-inkscape-theme')
+# the program themes up to these versions still held the /etc/skel files
+# that are now here: the conflict makes pacman update them in the same
+# transaction, so the files change owner without a file conflict
+conflicts=('vyrnix-skel-common' 'vyrnix-skel-sway' 'vyrnix-skel-labwc' 'vyrnix-skel-i3'
+           'vyrnix-skel-openbox' 'vyrnix-inkscape-theme'
+           'vyrnix-btop-theme<0.1.1' 'vyrnix-code-theme<0.1.1' 'vyrnix-obs-theme<0.1.1'
+           'vyrnix-darktable-theme<0.1.1' 'vyrnix-rawtherapee-theme<0.1.1')
+makedepends=('git')
+# templates in /etc/skel are configuration: local changes survive updates
+backup=('etc/profile.d/vyrnix-session.sh'
+        'etc/skel/.config/Code - OSS/User/settings.json'
+        'etc/skel/.config/RawTherapee/options'
+        'etc/skel/.config/alacritty/alacritty.toml'
+        'etc/skel/.config/btop/btop.conf'
+        'etc/skel/.config/darktable/darktablerc-common'
+        'etc/skel/.config/dunst/dunstrc'
+        'etc/skel/.config/dunst/dunstrc.d/50-vyrnix-colors.conf'
+        'etc/skel/.config/falkTX/Carla2.conf'
+        'etc/skel/.config/gtk-3.0/settings.ini'
+        'etc/skel/.config/gtk-4.0/gtk.css'
+        'etc/skel/.config/gtk-4.0/settings.ini'
+        'etc/skel/.config/i3/autostart/10-dbus-environment.sh'
+        'etc/skel/.config/i3/autostart/20-keyring.sh'
+        'etc/skel/.config/i3/autostart/30-polkit.sh'
+        'etc/skel/.config/i3/autostart/40-notifications.sh'
+        'etc/skel/.config/i3/autostart/50-background.sh'
+        'etc/skel/.config/i3/autostart/55-numlock.sh'
+        'etc/skel/.config/i3/autostart/60-picom.sh'
+        'etc/skel/.config/i3/autostart/65-bar.sh'
+        'etc/skel/.config/i3/autostart/70-lock.sh'
+        'etc/skel/.config/i3/autostart/90-xdg-autostart.sh'
+        'etc/skel/.config/i3/config'
+        'etc/skel/.config/i3/config.d/40-vyrnix-keys.conf'
+        'etc/skel/.config/i3/config.d/45-vyrnix-colors.conf'
+        'etc/skel/.config/i3/config.d/50-vyrnix-theme.conf'
+        'etc/skel/.config/i3/environment/10-vyrnix-performance.conf'
+        'etc/skel/.config/i3/environment/20-vyrnix-theme.conf'
+        'etc/skel/.config/i3/environment/30-vyrnix-qt.conf'
+        'etc/skel/.config/i3/environment/50-vyrnix-i3.conf'
+        'etc/skel/.config/inkscape/preferences.xml'
+        'etc/skel/.config/kdeglobals'
+        'etc/skel/.config/kdenliverc'
+        'etc/skel/.config/labwc/autostart/10-dbus-environment.sh'
+        'etc/skel/.config/labwc/autostart/20-keyring.sh'
+        'etc/skel/.config/labwc/autostart/30-polkit.sh'
+        'etc/skel/.config/labwc/autostart/40-notifications.sh'
+        'etc/skel/.config/labwc/autostart/50-background.sh'
+        'etc/skel/.config/labwc/autostart/60-bar.sh'
+        'etc/skel/.config/labwc/autostart/70-idle.sh'
+        'etc/skel/.config/labwc/autostart/90-xdg-autostart.sh'
+        'etc/skel/.config/labwc/environment/10-vyrnix-performance.conf'
+        'etc/skel/.config/labwc/environment/20-vyrnix-theme.conf'
+        'etc/skel/.config/labwc/environment/30-vyrnix-qt.conf'
+        'etc/skel/.config/labwc/environment/40-vyrnix-wayland.conf'
+        'etc/skel/.config/labwc/environment/50-vyrnix-labwc.conf'
+        'etc/skel/.config/labwc/menu.xml'
+        'etc/skel/.config/labwc/rc.xml'
+        'etc/skel/.config/obs-studio/user.ini'
+        'etc/skel/.config/openbox/autostart/10-dbus-environment.sh'
+        'etc/skel/.config/openbox/autostart/20-keyring.sh'
+        'etc/skel/.config/openbox/autostart/30-polkit.sh'
+        'etc/skel/.config/openbox/autostart/40-notifications.sh'
+        'etc/skel/.config/openbox/autostart/50-background.sh'
+        'etc/skel/.config/openbox/autostart/55-numlock.sh'
+        'etc/skel/.config/openbox/autostart/60-picom.sh'
+        'etc/skel/.config/openbox/autostart/65-bar.sh'
+        'etc/skel/.config/openbox/autostart/70-lock.sh'
+        'etc/skel/.config/openbox/autostart/90-xdg-autostart.sh'
+        'etc/skel/.config/openbox/environment/10-vyrnix-performance.conf'
+        'etc/skel/.config/openbox/environment/20-vyrnix-theme.conf'
+        'etc/skel/.config/openbox/environment/30-vyrnix-qt.conf'
+        'etc/skel/.config/openbox/environment/50-vyrnix-openbox.conf'
+        'etc/skel/.config/openbox/menu.xml'
+        'etc/skel/.config/openbox/rc.xml'
+        'etc/skel/.config/picom/picom.conf'
+        'etc/skel/.config/polybar/colors.ini'
+        'etc/skel/.config/polybar/config.ini'
+        'etc/skel/.config/qt5ct/qt5ct.conf'
+        'etc/skel/.config/qt6ct/qt6ct.conf'
+        'etc/skel/.config/rofi/colors.rasi'
+        'etc/skel/.config/rofi/config.rasi'
+        'etc/skel/.config/rofi/vyrnix.rasi'
+        'etc/skel/.config/sway/autostart/10-dbus-environment.sh'
+        'etc/skel/.config/sway/autostart/20-keyring.sh'
+        'etc/skel/.config/sway/autostart/30-polkit.sh'
+        'etc/skel/.config/sway/autostart/40-notifications.sh'
+        'etc/skel/.config/sway/autostart/50-background.sh'
+        'etc/skel/.config/sway/autostart/60-bar.sh'
+        'etc/skel/.config/sway/autostart/70-idle.sh'
+        'etc/skel/.config/sway/autostart/75-screen-off.sh'
+        'etc/skel/.config/sway/autostart/80-autotiling.sh'
+        'etc/skel/.config/sway/autostart/90-xdg-autostart.sh'
+        'etc/skel/.config/sway/config'
+        'etc/skel/.config/sway/config.d/40-vyrnix-keys.conf'
+        'etc/skel/.config/sway/config.d/45-vyrnix-colors.conf'
+        'etc/skel/.config/sway/config.d/50-vyrnix-theme.conf'
+        'etc/skel/.config/sway/environment/10-vyrnix-performance.conf'
+        'etc/skel/.config/sway/environment/20-vyrnix-theme.conf'
+        'etc/skel/.config/sway/environment/30-vyrnix-qt.conf'
+        'etc/skel/.config/sway/environment/40-vyrnix-wayland.conf'
+        'etc/skel/.config/sway/environment/50-vyrnix-sway.conf'
+        'etc/skel/.config/swaylock/config'
+        'etc/skel/.config/waybar/colors.css'
+        'etc/skel/.config/waybar/config.jsonc'
+        'etc/skel/.config/waybar/labwc.css'
+        'etc/skel/.config/waybar/labwc.jsonc'
+        'etc/skel/.config/waybar/scripts/battery.sh'
+        'etc/skel/.config/waybar/scripts/clock.sh'
+        'etc/skel/.config/waybar/scripts/gpu.sh'
+        'etc/skel/.config/waybar/scripts/temperature.sh'
+        'etc/skel/.config/waybar/style.css')
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=skel-v${pkgver}")
+sha256sums=('SKIP')
+
+check() {
+  cd "$srcdir/vyrnixos/skel"
+  tests/test-skel-update.sh
+  tests/test-panel-scripts.sh
+}
+
+package() {
+  local s="$srcdir/vyrnixos/skel" d
+  install -dm755 "$pkgdir/etc/skel/.config"
+  for d in common sway labwc i3 openbox; do
+    cp -a --no-preserve=ownership "$s/$d/.config"/. "$pkgdir/etc/skel/.config"/
+  done
+  # rights: folders 755, files 644, files executable in git 755
+  find "$pkgdir/etc/skel" -type d -exec chmod 755 {} +
+  find "$pkgdir/etc/skel" -type f ! -perm -u+x -exec chmod 644 {} +
+  find "$pkgdir/etc/skel" -type f -perm -u+x -exec chmod 755 {} +
+  # the folders Inkscape creates in a new profile; it skips them when
+  # preferences.xml already exists (src/preferences.cpp)
+  install -dm755 "$pkgdir/etc/skel/.config/inkscape"/{extensions,fonts,icons,keys,palettes,templates}
+
+  # GSettings defaults (theme, icons, fonts) for GTK under Wayland; glib2's hook compiles them
+  install -Dm644 "$s/common/schemas/90_vyrnix-skel-common.gschema.override" \
+    "$pkgdir/usr/share/glib-2.0/schemas/90_vyrnix-skel-common.gschema.override"
+  # Qt platform theme and Wayland keyboard layout for every session
+  install -Dm644 "$s/common/profile.d/vyrnix-session.sh" "$pkgdir/etc/profile.d/vyrnix-session.sh"
+  install -Dm755 "$s/bin/vyrnix-skel-update" "$pkgdir/usr/bin/vyrnix-skel-update"
+
+  install -Dm644 "$s/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname/LICENSES" "$s"/LICENSES/*.txt
+  install -Dm644 "$s/THIRD-PARTY-NOTICES.md" "$pkgdir/usr/share/licenses/$pkgname/THIRD-PARTY-NOTICES.md"
+  install -Dm644 "$s/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

@@ -13,7 +13,9 @@ Exit-Code 1, wenn eine Pflichtprüfung fehlschlägt.
 import collections
 import fnmatch
 import os
+import glob
 import re
+import shutil
 import subprocess
 import sys
 import tomllib
@@ -107,7 +109,7 @@ disp = [f"{p}: {l}" for p in files() for l in open(p).read().splitlines()
 report("kein Adwaita/GNOME in Anzeigenamen", not disp, str(disp))
 
 # 5. SPDX und Lizenzen
-tracked = subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.split()
+tracked = [p for p in subprocess.run(["git", "ls-files", "-z"], capture_output=True, text=True).stdout.split("\0") if p]
 reuse = []                                      # (Ordner, Muster, Lizenz, Copyright vorhanden)
 for p in tracked:
     if os.path.basename(p) == "REUSE.toml":
@@ -180,8 +182,7 @@ try:
            f"Rollen qt5={n5}, qt6={n6}" + (f", Probleme: {bad}" if bad else ""))
 except ImportError:
     print("[--] QSettings-Prüfung übersprungen (PyQt5 fehlt)")
-for ver, css in (("3.0", ["theme/vyrnix-gtk-theme/gtk-3.0/gtk.css", "skel/common/.config/waybar/style.css",
-                          "skel/common/.config/wofi/style.css"]),
+for ver, css in (("3.0", ["theme/vyrnix-gtk-theme/gtk-3.0/gtk.css", "skel/common/.config/waybar/style.css"]),
                  ("4.0", ["theme/vyrnix-gtk-theme/gtk-4.0/gtk.css", "greeter/vyrnix-regreet.css"])):
     code = ("import gi,sys; gi.require_version('Gtk','%s'); from gi.repository import Gtk\n"
             "n=0\nfor f in sys.argv[1:]:\n e=[]; p=Gtk.CssProvider(); "
@@ -220,7 +221,7 @@ for line in r.stdout.splitlines():
     print("   " + line)
 report("Code-OSS-Theme aus palette.py erzeugt und aktuell", r.returncode == 0)
 report("Code-OSS-Vorlage wählt Vyrnix",
-       __import__("json").load(open("theme/vyrnix-code-theme/settings.json")) == {"workbench.colorTheme": "Vyrnix"})
+       __import__("json").load(open("skel/common/.config/Code - OSS/User/settings.json")) == {"workbench.colorTheme": "Vyrnix"})
 print("-- Vim-Farbschema:")
 _vim = subprocess.run(["vim", "-N", "-u", "NONE", "-i", "NONE", "-es",
                        "--cmd", "set rtp^=theme/vyrnix-vim-theme",
@@ -259,7 +260,7 @@ report("fastfetch-Konfiguration: Logo-Datei, Palettenfarben, Modulliste",
 print("-- Inkscape-Vorlage:")
 try:
     import xml.etree.ElementTree as ET
-    _r = ET.parse("theme/vyrnix-inkscape-theme/preferences.xml").getroot()
+    _r = ET.parse("skel/common/.config/inkscape/preferences.xml").getroot()
     _boot = _r.find("./group[@id='options']/group[@id='boot']")
     report("Inkscape-Vorlage: XML lesbar, Wurzel <inkscape>, theme=system, showsplash=0",
            _r.tag == "inkscape" and _boot is not None and _boot.get("theme") == "system"
@@ -282,7 +283,7 @@ report("btop-Theme: genau btops Farbschlüssel, Werte #rrggbb oder leer",
        f"fehlt {sorted(BTOP_KEYS - {k for k, _ in _k})}, fremd {sorted({k for k, _ in _k} - BTOP_KEYS)}, {_bad[:2]}"
        if not ({k for k, _ in _k} == BTOP_KEYS and not _bad) else "")
 report("btop-Vorlage wählt vyrnix",
-       re.search(r'^color_theme = "vyrnix"$', open("theme/vyrnix-btop-theme/btop.conf").read(), re.M) is not None)
+       re.search(r'^color_theme = "vyrnix"$', open("skel/common/.config/btop/btop.conf").read(), re.M) is not None)
 print("-- darktable-Theme:")
 _css = strip_css_comments(open("theme/vyrnix-darktable-theme/vyrnix.css").read())
 _lines = [l.strip() for l in _css.splitlines() if l.strip()]
@@ -298,7 +299,7 @@ if os.path.exists("/usr/share/darktable/themes/darktable.css"):
     _unk = [n for n in re.findall(r"@define-color ([a-z_]+) ", _css) if f"@define-color {n} " not in _base]
     report("darktable-Theme: alle Farbnamen gibt es in darktable.css", not _unk, ", ".join(_unk))
 report("darktable-Vorlage wählt vyrnix",
-       open("theme/vyrnix-darktable-theme/darktablerc-common").read() == "ui_last/theme=vyrnix\n")
+       open("skel/common/.config/darktable/darktablerc-common").read() == "ui_last/theme=vyrnix\n")
 print("-- RawTherapee-Theme:")
 _css = strip_css_comments(open("theme/vyrnix-rawtherapee-theme/Vyrnix.css").read())
 _lines = [l.strip() for l in _css.splitlines() if l.strip()]
@@ -310,7 +311,7 @@ if os.path.exists("/usr/share/rawtherapee/themes/TooWaBlue.css"):
     _base = open("/usr/share/rawtherapee/themes/TooWaBlue.css").read()
     _unk = [n for n in re.findall(r"@define-color ([A-Za-z0-9-]+) ", _css) if f"@define-color {n} " not in _base]
     report("RawTherapee-Theme: alle Farbnamen gibt es in TooWaBlue.css", not _unk, ", ".join(_unk))
-_opt = [l for l in open("theme/vyrnix-rawtherapee-theme/options").read().splitlines() if l and not l.startswith("#")]
+_opt = [l for l in open("skel/common/.config/RawTherapee/options").read().splitlines() if l and not l.startswith("#")]
 report("RawTherapee-Vorlage: Theme=Vyrnix, FrameColor=3 (mittleres Grau)",
        _opt == ["[General]", "Theme=Vyrnix", "[GUI]", "FrameColor=3"], str(_opt))
 print("-- OBS-Theme:")
@@ -327,7 +328,7 @@ if os.path.exists("/usr/share/obs/obs-studio/themes/Yami.obt"):
     _unk = [k for k, _ in _vars if f"{k}:" not in _base]
     report("OBS-Theme: alle Variablen gibt es in Yami.obt", not _unk, ", ".join(_unk))
 report("OBS-Vorlage wählt die Vyrnix-Variante",
-       open("theme/vyrnix-obs-theme/user.ini").read() == "[Appearance]\nTheme=org.vyrnixos.Yami.Vyrnix\n")
+       open("skel/common/.config/obs-studio/user.ini").read() == "[Appearance]\nTheme=org.vyrnixos.Yami.Vyrnix\n")
 
 print("-- Fenstermanager-Vorlagen (labwc, i3, Openbox):")
 import json as _json
@@ -376,46 +377,78 @@ else:
     _det = "i3 nicht installiert: nur Textprüfung"
 report("i3-Konfiguration: Super als Modifier, kein Assistent, i3 -C", _ok, _det)
 
-# Startskripte: shellcheck (sh), wenn vorhanden
+# Skripte der Sitzungen und Leisten: shellcheck ohne Warnungen
+_sh = (glob.glob("desktop/bin/*") + glob.glob("desktop/session/autostart/*/*.sh")
+       + glob.glob("skel/*/.config/*/autostart/*.sh") + glob.glob("skel/common/.config/waybar/scripts/*.sh")
+       + ["skel/bin/vyrnix-skel-update",
+          "skel/tests/test-skel-update.sh", "skel/tests/test-panel-scripts.sh", "desktop/tests/run-tests.sh"])
 if _shutil.which("shellcheck"):
-    _r = subprocess.run(["shellcheck", "-s", "sh", "skel/labwc/.config/labwc/autostart",
-                         "skel/openbox/.config/openbox/autostart", "skel/common/profile.d/vyrnix-session.sh"],
-                        capture_output=True, text=True)
-    report("Startskripte (labwc, Openbox, profile.d): shellcheck", _r.returncode == 0, _r.stdout[:300])
+    _r = subprocess.run(["shellcheck", "-S", "warning", *sorted(_sh)], capture_output=True, text=True)
+    # profile.d has no shebang: /etc/profile reads it with sh
+    _r2 = subprocess.run(["shellcheck", "-S", "warning", "-s", "sh", "skel/common/profile.d/vyrnix-session.sh"],
+                         capture_output=True, text=True)
+    report("Sitzungs-, Leisten- und Skel-Skripte: shellcheck ohne Warnungen",
+           _r.returncode == 0 and _r2.returncode == 0, (_r.stdout + _r2.stdout)[:300])
+for _t, _n in (("skel/tests/test-panel-scripts.sh", "Leisten-Skripte: Tests mit nachgebauten /sys-Bäumen"),
+               ("skel/tests/test-skel-update.sh", "vyrnix-skel-update: Sicherung, --dry-run, Rückweg")):
+    _r = subprocess.run([_t], capture_output=True, text=True)
+    report(_n, _r.returncode == 0, (_r.stdout.strip().splitlines() or [""])[-1])
+# Tasten, Farben, environment/ und autostart/ passen zu desktop/keys.toml, palette.py, desktop/session/
+_r = subprocess.run([sys.executable, "tools/vyrnix_desktop.py", "check"], capture_output=True, text=True)
+report("Fenstermanager: erzeugte Tasten, Farben und Sitzungsdateien aktuell (tools/vyrnix_desktop.py check)",
+       _r.returncode == 0, (_r.stdout + _r.stderr).strip()[:300])
 
-# backup=() der Skel-Pakete deckt genau die Vorlagen ab
-_pb = open("packaging/vyrnix-theme/PKGBUILD").read()
-_miss = []
-for _d in ("common", "sway", "labwc", "i3", "openbox"):
-    _fn = re.search(rf"^package_vyrnix-skel-{_d}\(\) \{{\n(.*?)^\}}", _pb, re.S | re.M).group(1)
-    _bk = set(re.findall(r"'(etc/[^']+)'", re.search(r"backup=\((.*?)\)", _fn, re.S).group(1)))
-    _fs = {"etc/skel/" + os.path.relpath(os.path.join(r, f), f"skel/{_d}")
-           for r, _, fs in os.walk(f"skel/{_d}/.config") for f in fs}
-    if _d == "common":
-        _fs.add("etc/profile.d/vyrnix-session.sh")
-    if _bk != _fs:
-        _miss.append(f"{_d}: fehlt {sorted(_fs - _bk)}, zu viel {sorted(_bk - _fs)}")
-report("Skel-Pakete: backup=() = alle Vorlagen", not _miss, str(_miss))
-print("-- Meta-Pakete (vyrnix-meta, vyrnix-desktop):")
+# backup=() von vyrnix-skel deckt genau die Vorlagen ab
+_pb = open("packaging/vyrnix-skel/PKGBUILD").read()
+_bk = set(re.findall(r"'(etc/[^']+)'", re.search(r"^backup=\((.*?)\)", _pb, re.S | re.M).group(1)))
+_fs = {"etc/skel/" + os.path.relpath(os.path.join(r, f), f"skel/{_d}")
+       for _d in ("common", "sway", "labwc", "i3", "openbox")
+       for r, _, fs in os.walk(f"skel/{_d}/.config") for f in fs}
+_fs.add("etc/profile.d/vyrnix-session.sh")
+report("vyrnix-skel: backup=() = alle Vorlagen", _bk == _fs,
+       f"fehlt {sorted(_fs - _bk)}, zu viel {sorted(_bk - _fs)}" if _bk != _fs else "")
+print("-- Meta-Pakete (vyrnix-meta, vyrnix-desktop-common):")
 _sl = subprocess.run(["pacman", "-Sl"], capture_output=True, text=True, env={"LC_ALL": "C", "PATH": "/usr/bin"}).stdout
 _known = {l.split()[1] for l in _sl.splitlines() if len(l.split()) > 1}
 for _pb in sorted(__import__("pathlib").Path("packaging").glob("*/PKGBUILD")):
     _m = re.search(r"^pkgname=\(([^)]*)\)", _pb.read_text(), re.M) or re.search(r"^pkgname=(\S+)", _pb.read_text(), re.M)
     if _m:
         _known |= set(_m.group(1).split())
-for _base in ("vyrnix-meta", "vyrnix-desktop"):
+for _base in ("vyrnix-meta",):
     _txt = open(f"packaging/{_base}/PKGBUILD").read()
     _funcs = re.findall(r"^package_([\w-]+)\(\) \{\n(.*?)^\}", _txt, re.S | re.M)
     _names = re.search(r"^pkgname=\(([^)]*)\)", _txt, re.M).group(1).split()
     _bad = []
     for _n, _body in _funcs:
-        _d = re.search(r"depends=\((.*?)\)\n", _body, re.S)
-        _deps = re.findall(r"'([^']+)'", re.sub(r"#.*", "", _d.group(1))) if _d else []
+        _d = re.search(r"depends=\((.*?)\)\n", re.sub(r"#.*", "", _body), re.S)
+        _deps = re.findall(r"'([^']+)'", _d.group(1)) if _d else []
         _bad += [f"{_n}: {x}" for x in _deps if x not in _known]
         _bad += [f"{_n}: keine depends"] if not _deps else []
         _bad += [f"{_n}: ohne _license"] if "_license" not in _body else []
     _bad += [f"package_{x}() fehlt" for x in _names if x not in dict(_funcs)]
     report(f"{_base}: {len(_funcs)} Meta-Pakete, jede Abhängigkeit in den Repos oder bei uns, Lizenzdatei", not _bad, str(_bad))
+# vyrnix-desktop-common: jede Abhängigkeit in den Repos oder bei uns; Tests der eigenen Werkzeuge
+_txt = open("packaging/vyrnix-desktop-common/PKGBUILD").read()
+_txt = re.sub(r"#.*", "", _txt)   # comments first: they may hold ")" at a line end
+_deps = re.findall(r"'([^']+)'", re.search(r"^depends=\((.*?)\)\n", _txt, re.S | re.M).group(1))
+_bad = [x for x in _deps if x not in _known] + [x for x in _deps if _deps.count(x) > 1]
+report(f"vyrnix-desktop-common: {len(_deps)} Abhängigkeiten, jede in den Repos oder bei uns, keine doppelt",
+       not _bad, str(sorted(set(_bad))))
+_r = subprocess.run(["desktop/tests/run-tests.sh"], capture_output=True, text=True)
+report("vyrnix-desktop-common: Tests (Tastatur, Sitzungsliste, Autostart)", _r.returncode == 0,
+       (_r.stdout.strip().splitlines() or [""])[-1])
+print("-- Firefox- und Thunderbird-Theme (tools/vyrnix_mozilla.py check):")
+_r = subprocess.run([sys.executable, "tools/vyrnix_mozilla.py", "check"], capture_output=True, text=True)
+report("Mozilla-Themes aus palette.py erzeugt und aktuell", _r.returncode == 0, _r.stdout.strip()[:300])
+print("-- Hardware-Erkennung (hwdetect/):")
+if os.path.isdir("hwdetect"):
+    r = subprocess.run(["hwdetect/tests/run-tests.sh"], capture_output=True, text=True)
+    report("vyrnix-hwdetect: Tests mit nachgebauten Rechnern", r.returncode == 0,
+           (r.stdout.strip().splitlines() or [""])[-1])
+    if shutil.which("shellcheck"):
+        r = subprocess.run(["shellcheck", "-S", "warning", "hwdetect/vyrnix-hwdetect", "hwdetect/tests/run-tests.sh"],
+                           capture_output=True, text=True)
+        report("vyrnix-hwdetect: shellcheck ohne Warnungen", r.returncode == 0, r.stdout.strip()[:300])
 print("-- Webseiten (tools/check_web.py):")
 check_web = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_web.py")
 if os.path.isfile(check_web):

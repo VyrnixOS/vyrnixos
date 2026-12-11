@@ -8,8 +8,8 @@
 
 [background]
 # "Waveform pillars in a dark room" (own work of the VyrnixOS project,
-# MIT), also the cover of the Sway tour on vyrnixos.org.
-path = "/usr/share/backgrounds/vyrnix/1.jpg"
+# MIT, package vyrnix-backgrounds), also the desktop background.
+path = "/usr/share/backgrounds/vyrnix.jpg"
 # Cover: fills the screen at any aspect ratio, cropping the edges instead
 # of showing bars.
 fit = "Cover"
@@ -23,7 +23,7 @@ icon_theme_name = "vyrnix-icon-theme"
 cursor_theme_name = "Adwaita"
 cursor_blink = true
 # The desktop uses Adwaita Sans at 10 pt with a text scaling of 0.96 in
-# waybar, wofi and mako (visible 9.6 pt). The greeter has no scaling
+# waybar, rofi and dunst (visible 9.6 pt). The greeter has no scaling
 # setting, so the visible size is given directly.
 font_name = "Adwaita Sans 9.6"
 

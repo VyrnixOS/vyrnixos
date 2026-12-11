@@ -1,0 +1,38 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Hardware detection of VyrnixOS (hwdetect/ in the repository, work order
+# 2026-12-11-vyrnixos-system, part B2): names and installs the module
+# packages vyrnix-module-amd/-intel/-nvidia, runs once on the first boot
+# and gives hints after kernel updates. Only Bash and pacman from base.
+
+pkgname=vyrnix-hwdetect
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='VyrnixOS hardware detection: picks the CPU and GPU module packages'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+depends=('bash' 'pacman' 'systemd')
+makedepends=('git')
+checkdepends=('python')
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=hwdetect-v${pkgver}")
+sha256sums=('SKIP')
+
+check() {
+  "$srcdir/vyrnixos/hwdetect/tests/run-tests.sh"
+}
+
+package() {
+  local h="$srcdir/vyrnixos/hwdetect"
+  install -Dm755 "$h/vyrnix-hwdetect" "$pkgdir/usr/bin/vyrnix-hwdetect"
+  install -Dm644 "$h/vyrnix-hwdetect-firstboot.service" "$pkgdir/usr/lib/systemd/system/vyrnix-hwdetect-firstboot.service"
+  install -dm755 "$pkgdir/usr/lib/systemd/system/multi-user.target.wants"
+  ln -s ../vyrnix-hwdetect-firstboot.service "$pkgdir/usr/lib/systemd/system/multi-user.target.wants/vyrnix-hwdetect-firstboot.service"
+  install -Dm644 "$h/90-vyrnix-hwdetect.hook" "$pkgdir/usr/share/libalpm/hooks/90-vyrnix-hwdetect.hook"
+  install -dm755 "$pkgdir/var/lib/vyrnix"
+  install -Dm644 "$h/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$h/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

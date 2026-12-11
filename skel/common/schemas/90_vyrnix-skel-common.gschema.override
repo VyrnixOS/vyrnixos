@@ -7,7 +7,7 @@
 # Under Wayland, GTK 3 and GTK 4 take theme, icons, cursor, fonts and text
 # scaling from org.gnome.desktop.interface, not from ~/.config/gtk-3.0/settings.ini.
 # Without these defaults a new user gets Adwaita (blue accents) in GTK 3
-# applications such as wofi. They are defaults only: values a user sets with
+# applications such as pavucontrol. They are defaults only: values a user sets with
 # gsettings or a settings application still win.
 # Same values as skel gtk-3.0/settings.ini and docs/gsettings.txt.
 

@@ -1,0 +1,75 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-session <wm>: start one of the four VyrnixOS window managers
+# (sway, labwc, i3, openbox) the same way (package vyrnix-desktop-common,
+# decision 2026-12-11 "Fenstermanager"). Used by the login screen and by
+# the console login (~/.zprofile of vyrnix-zsh).
+#
+#   1. reads the environment: the ROCm override written by vyrnix-hwdetect
+#      (/etc/environment.d/50-vyrnix-rocm.conf), then every file of
+#      ~/.config/<wm>/environment/ in name order (without that folder: the
+#      template in /etc/skel/.config/<wm>/environment/)
+#   2. starts the window manager; it runs ~/.config/<wm>/autostart/ through
+#      vyrnix-autostart (sway and i3 from their config, openbox and labwc
+#      from their command line)
+#   3. X11 window managers started on a console without X get an X server
+#      through startx first
+#
+# Format of the environment files: one KEY=VALUE per line, # starts a
+# comment line, the value is taken literally (surrounding "..." or '...'
+# are removed, nothing is expanded). The same format as environment.d(5)
+# without variable references, and what labwc reads.
+set -u
+
+die() { echo "vyrnix-session: $*" >&2; exit 1; }
+
+WM=${1:-}
+case $WM in
+    sway|labwc) TYPE=wayland ;;
+    i3|openbox) TYPE=x11 ;;
+    *) die "usage: vyrnix-session sway|labwc|i3|openbox" ;;
+esac
+command -v "$WM" >/dev/null || die "$WM is not installed (pacman -S ${WM/i3/i3-wm})"
+
+# X11 window manager on a console: start X with this script as its client.
+if [ $TYPE = x11 ] && [ -z "${DISPLAY:-}" ]; then
+    command -v startx >/dev/null || die "startx missing (pacman -S xorg-xinit)"
+    exec startx "$(command -v vyrnix-session)" "$WM"
+fi
+
+load_env() {   # load_env FILE
+    local line key val
+    while IFS= read -r line || [ -n "$line" ]; do
+        line=${line#"${line%%[![:space:]]*}"}
+        case $line in ''|'#'*) continue ;; esac
+        key=${line%%=*}
+        [[ $line == *=* && $key =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || {
+            echo "vyrnix-session: $1: skipped line: $line" >&2; continue; }
+        val=${line#*=}
+        case $val in \"*\") val=${val#\"}; val=${val%\"} ;; \'*\') val=${val#\'}; val=${val%\'} ;; esac
+        export "$key=$val"
+    done < "$1"
+}
+
+[ -r /etc/environment.d/50-vyrnix-rocm.conf ] && load_env /etc/environment.d/50-vyrnix-rocm.conf
+CONF=${XDG_CONFIG_HOME:-$HOME/.config}
+dir=$CONF/$WM/environment
+[ -d "$dir" ] || dir=/etc/skel/.config/$WM/environment
+for f in "$dir"/*; do
+    [ -f "$f" ] && [ -r "$f" ] && load_env "$f"
+done
+
+export XDG_SESSION_TYPE=$TYPE
+export XDG_SESSION_DESKTOP=$WM
+
+case $WM in
+    sway) exec sway ;;
+    labwc) exec labwc --startup "vyrnix-autostart labwc" ;;
+    i3) exec i3 ;;
+    # openbox itself, not openbox-session: openbox-session would read
+    # ~/.config/openbox/environment and autostart as files (they are folders
+    # here, decision 2026-12-11)
+    openbox) exec openbox --startup "vyrnix-autostart openbox" ;;
+esac

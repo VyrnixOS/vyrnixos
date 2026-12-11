@@ -7,8 +7,10 @@
 # selects it. No file of Arch's btop is changed. Sources are
 # theme/vyrnix-btop-theme/ of the public repository at the release tag.
 
+# Since 0.1.1 that template for new users is part of vyrnix-skel (decision
+# "Skel", 2026-12-11); this package holds the theme only.
 pkgname=vyrnix-btop-theme
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='VyrnixOS colour theme for btop'
 arch=('any')
@@ -16,8 +18,6 @@ url='https://vyrnixos.org'
 license=('MIT')
 optdepends=('btop: the program this theme is for')
 makedepends=('git')
-# templates in /etc/skel are configuration: local changes survive updates
-backup=('etc/skel/.config/btop/btop.conf')
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=btop-theme-v${pkgver}")
 sha256sums=('SKIP')
@@ -25,7 +25,6 @@ sha256sums=('SKIP')
 package() {
   local t="$srcdir/vyrnixos/theme/vyrnix-btop-theme"
   install -Dm644 "$t/vyrnix.theme" "$pkgdir/usr/share/btop/themes/vyrnix.theme"
-  install -Dm644 "$t/btop.conf" "$pkgdir/etc/skel/.config/btop/btop.conf"
   install -Dm644 "$t/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 "$t/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
 }

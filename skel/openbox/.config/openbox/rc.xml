@@ -239,9 +239,8 @@ vyrnix-skel-openbox, marked "VyrnixOS:". Everything else is unchanged.
   <keybind key="W-F4">
     <action name="GoToDesktop"><to>4</to></action>
   </keybind>
-  <keybind key="W-d">
-    <action name="ToggleShowDesktop"/>
-  </keybind>
+  <!-- VyrnixOS: W-d (show desktop) removed, Super+D starts programs in all
+       VyrnixOS window managers (desktop/keys.toml) -->
 
   <!-- Keybindings for windows -->
   <keybind key="A-F4">
@@ -308,25 +307,64 @@ vyrnix-skel-openbox, marked "VyrnixOS:". Everything else is unchanged.
     </action>
   </keybind>
 
-  <!-- Keybindings for running applications -->
-  <!-- VyrnixOS: instead of Konqueror on W-e (not installed): the same keys as
-       with labwc and i3 - Super+Return terminal, Super+Space programs,
-       Super+N files, Super+Escape lock; W-e opens the file manager too -->
-  <keybind key="W-Return">
-    <action name="Execute"><command>alacritty</command></action>
-  </keybind>
-  <keybind key="W-space">
-    <action name="Execute"><command>dmenu_run -fn 'Adwaita Sans-10' -nb '#1a2122' -nf '#e2e2d6' -sb '#ab2b28' -sf '#f0eee2'</command></action>
-  </keybind>
-  <keybind key="W-n">
-    <action name="Execute"><command>nautilus --new-window</command></action>
-  </keybind>
-  <keybind key="W-e">
-    <action name="Execute"><command>nautilus --new-window</command></action>
-  </keybind>
-  <keybind key="W-Escape">
-    <action name="Execute"><command>i3lock --color=1a2122</command></action>
-  </keybind>
+  <!-- VyrnixOS: the keys shared by all VyrnixOS window managers instead of
+       Konqueror on W-e; written from desktop/keys.toml -->
+  <!-- BEGIN vyrnix-keys: written by tools/vyrnix_desktop.py from desktop/keys.toml, do not edit -->
+  <!-- Terminal (alacritty) -->
+  <keybind key="W-Return"><action name="Execute"><command>alacritty</command></action></keybind>
+  <!-- Program launcher (rofi) -->
+  <keybind key="W-d"><action name="Execute"><command>rofi -show drun</command></action></keybind>
+  <!-- Files (nautilus) -->
+  <keybind key="W-n"><action name="Execute"><command>nautilus --new-window</command></action></keybind>
+  <!-- Lock the screen -->
+  <keybind key="W-Escape"><action name="Execute"><command>loginctl lock-session</command></action></keybind>
+  <!-- Screenshot of the whole screen (~/Pictures) -->
+  <keybind key="Print"><action name="Execute"><command>vyrnix-screenshot screen</command></action></keybind>
+  <!-- Screenshot of an area -->
+  <keybind key="S-Print"><action name="Execute"><command>vyrnix-screenshot area</command></action></keybind>
+  <!-- Louder (at most 100 %) -->
+  <keybind key="XF86AudioRaiseVolume"><action name="Execute"><command>wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+</command></action></keybind>
+  <!-- Quieter -->
+  <keybind key="XF86AudioLowerVolume"><action name="Execute"><command>wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-</command></action></keybind>
+  <!-- Sound on/off -->
+  <keybind key="XF86AudioMute"><action name="Execute"><command>wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle</command></action></keybind>
+  <!-- Microphone on/off -->
+  <keybind key="XF86AudioMicMute"><action name="Execute"><command>wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle</command></action></keybind>
+  <!-- Play/pause -->
+  <keybind key="XF86AudioPlay"><action name="Execute"><command>playerctl play-pause</command></action></keybind>
+  <!-- Next track -->
+  <keybind key="XF86AudioNext"><action name="Execute"><command>playerctl next</command></action></keybind>
+  <!-- Previous track -->
+  <keybind key="XF86AudioPrev"><action name="Execute"><command>playerctl previous</command></action></keybind>
+  <!-- Brighter -->
+  <keybind key="XF86MonBrightnessUp"><action name="Execute"><command>brightnessctl set 5%+</command></action></keybind>
+  <!-- Darker -->
+  <keybind key="XF86MonBrightnessDown"><action name="Execute"><command>brightnessctl set 5%-</command></action></keybind>
+  <!-- Close the window -->
+  <keybind key="W-S-q"><action name="Close"/></keybind>
+  <!-- Full screen on/off -->
+  <keybind key="W-f"><action name="ToggleFullscreen"/></keybind>
+  <!-- Reload the configuration -->
+  <keybind key="W-S-c"><action name="Reconfigure"/></keybind>
+  <!-- Log out (asks first) -->
+  <keybind key="W-S-e"><action name="Exit"><prompt>yes</prompt></action></keybind>
+  <!-- Go to workspace 1 -->
+  <keybind key="W-1"><action name="GoToDesktop"><to>1</to></action></keybind>
+  <!-- Go to workspace 2 -->
+  <keybind key="W-2"><action name="GoToDesktop"><to>2</to></action></keybind>
+  <!-- Go to workspace 3 -->
+  <keybind key="W-3"><action name="GoToDesktop"><to>3</to></action></keybind>
+  <!-- Go to workspace 4 -->
+  <keybind key="W-4"><action name="GoToDesktop"><to>4</to></action></keybind>
+  <!-- Move the window to workspace 1 -->
+  <keybind key="W-S-1"><action name="SendToDesktop"><to>1</to><follow>no</follow></action></keybind>
+  <!-- Move the window to workspace 2 -->
+  <keybind key="W-S-2"><action name="SendToDesktop"><to>2</to><follow>no</follow></action></keybind>
+  <!-- Move the window to workspace 3 -->
+  <keybind key="W-S-3"><action name="SendToDesktop"><to>3</to><follow>no</follow></action></keybind>
+  <!-- Move the window to workspace 4 -->
+  <keybind key="W-S-4"><action name="SendToDesktop"><to>4</to><follow>no</follow></action></keybind>
+  <!-- END vyrnix-keys -->
 </keyboard>
 
 <mouse>

@@ -1,0 +1,29 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-screenshot screen|area: screenshot into the pictures folder
+# (xdg-user-dir PICTURES, else ~/Pictures), the same keys in all four
+# window managers (package vyrnix-desktop-common). Wayland: grim and slurp;
+# X11: maim and slop. The path is also copied to the clipboard as an image.
+set -u
+mode=${1:-screen}
+dir=$(xdg-user-dir PICTURES 2>/dev/null) || dir=""
+[ -n "$dir" ] && [ "$dir" != "$HOME" ] || dir=$HOME/Pictures
+mkdir -p "$dir"
+file=$dir/screenshot-$(date +%Y-%m-%d-%H%M%S).png
+
+if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    case $mode in
+        area) geo=$(slurp) || exit 0; grim -g "$geo" "$file" ;;
+        *) grim "$file" ;;
+    esac || exit 1
+    wl-copy --type image/png < "$file"
+else
+    case $mode in
+        area) maim -s "$file" || exit 0 ;;
+        *) maim "$file" || exit 1 ;;
+    esac
+    xclip -selection clipboard -t image/png -i "$file"
+fi
+notify-send -i "$file" "Screenshot" "$file" 2>/dev/null || true

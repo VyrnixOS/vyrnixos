@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
 # SPDX-License-Identifier: MIT
 
-# swaylock – Vyrnix (passend zu mako, wofi, waybar)
+# swaylock – Vyrnix (package vyrnix-skel): lock screen of sway and labwc, in
+# the style of dunst, rofi and waybar.
 color=141a1b
 font=Adwaita Sans
 font-size=22

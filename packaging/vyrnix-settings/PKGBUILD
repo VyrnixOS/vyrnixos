@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 #
 # Run-time settings of VyrnixOS (work order 2026-12-08-linux-vyrnix-patches,
-# part C, and grundsystem-02 part C): sysctl, udev, tmpfiles, a oneshot
+# part C, grundsystem-02 part C, and 2026-12-11-vyrnixos-system part A): sysctl, udev, tmpfiles, a oneshot
 # unit for the EEVDF start values and kernel options for unified kernel
 # images. Every value is commented in its file. Only drop-ins, no Arch file
 # is changed; removing the package restores Arch's defaults at the next
@@ -11,13 +11,19 @@
 # taken from the release tag, like the other packages.
 
 pkgname=vyrnix-settings
-pkgver=0.1.0
-pkgrel=4
+pkgver=0.2.0
+pkgrel=1
 pkgdesc='VyrnixOS run-time settings: CPU performance, scheduler, memory and I/O tuning'
 arch=('any')
 url='https://vyrnixos.org'
 license=('MIT')
 depends=('systemd')
+# These daemons change the governor or the energy preference and would
+# undo the performance settings (decision 2026-12-11). No Arch package
+# needs power-profiles-daemon hard (pactree -rs, 2026-12-11: only optional
+# for GNOME, Plasma, Budgie, COSMIC); tlp is needed hard only by its own
+# front ends. auto-cpufreq is not in the Arch repositories.
+conflicts=('power-profiles-daemon' 'tlp' 'auto-cpufreq')
 makedepends=('git')
 backup=('etc/cmdline.d/50-vyrnix-settings.conf')
 install=vyrnix-settings.install

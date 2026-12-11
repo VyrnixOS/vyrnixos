@@ -1,0 +1,110 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-keyboard: write the X11 keyboard layout of the system,
+# /etc/X11/xorg.conf.d/00-keyboard.conf, from the console keymap (package
+# vyrnix-desktop-common; decision "Desktop-Unterbau", 2026-12-11).
+#
+#   vyrnix-keyboard               write the file (an existing file is saved
+#                                 as 00-keyboard.conf.vyrnix-<date-time>)
+#   vyrnix-keyboard --dry-run     only show what would be written
+#   vyrnix-keyboard --if-missing  write only if there is no file yet (the
+#                                 pacman hook uses this: a layout chosen with
+#                                 localectl or by hand stays)
+#   --root DIR                    work on a system mounted at DIR
+#
+# Source, in this order:
+#   1. KEYMAP in /etc/vconsole.conf, looked up in systemd's table
+#      /usr/share/systemd/kbd-model-map, the table localectl uses to turn a
+#      console keymap into an X11 layout (layout, model, variant, options).
+#      Without an exact row the first part of the keymap is tried
+#      ("de-latin1-foo" -> "de-latin1" -> "de").
+#   2. otherwise the language of /etc/locale.conf (LANG=de_DE.UTF-8 ->
+#      "de-DE", then "de"), matched against the language column of the same
+#      table
+#   3. otherwise nothing is written (X11 and Wayland then use "us")
+# The file is the one systemd-localed writes; Xorg, vyrnix-greeter and
+# /etc/profile.d/vyrnix-session.sh (Wayland) read it.
+set -euo pipefail
+PROG=vyrnix-keyboard
+ROOT="" DRY=0 IFMISSING=0
+die() { echo "$PROG: $*" >&2; exit 1; }
+while [ $# -gt 0 ]; do
+    case $1 in
+        -n|--dry-run) DRY=1 ;;
+        --if-missing) IFMISSING=1 ;;
+        --root) ROOT=${2:?--root needs a folder}; shift ;;
+        -h|--help) sed -n '/^# vyrnix-keyboard:/,/^set -euo/{/^set -euo/d;s/^# \{0,1\}//;p}' "$0"; exit 0 ;;
+        *) die "unknown option $1 (see --help)" ;;
+    esac
+    shift
+done
+MAP=$ROOT/usr/share/systemd/kbd-model-map
+OUT=$ROOT/etc/X11/xorg.conf.d/00-keyboard.conf
+[ -r "$MAP" ] || die "$MAP missing (package systemd)"
+if [ $IFMISSING -eq 1 ] && [ -e "$OUT" ]; then exit 0; fi
+
+value() {   # value FILE KEY -> value of KEY=..., quotes removed
+    [ -r "$1" ] || return 0
+    sed -n "s/^[[:space:]]*$2=[\"']\{0,1\}\([^\"']*\)[\"']\{0,1\}[[:space:]]*\$/\1/p" "$1" | tail -n 1
+}
+row_by_keymap() {   # first column equals $1
+    awk -v k="$1" '!/^#/ && $1 == k { print; exit }' "$MAP"
+}
+row_by_lang() {     # sixth column (comma list) contains $1
+    awk -v l="$1" '!/^#/ && NF >= 6 { n = split($6, a, ","); for (i = 1; i <= n; i++) if (a[i] == l) { print; exit } }' "$MAP"
+}
+
+row="" from=""
+keymap=$(value "$ROOT/etc/vconsole.conf" KEYMAP)
+k=$keymap
+while [ -n "$k" ] && [ -z "$row" ]; do
+    row=$(row_by_keymap "$k")
+    [ -n "$row" ] && from="KEYMAP=$keymap in /etc/vconsole.conf"
+    [ "$k" = "${k%-*}" ] && break
+    k=${k%-*}
+done
+if [ -z "$row" ]; then
+    lang=$(value "$ROOT/etc/locale.conf" LANG); lang=${lang%%.*}; lang=${lang%%@*}
+    if [ -n "$lang" ] && [ "$lang" != C ] && [ "$lang" != POSIX ]; then
+        tag=${lang/_/-}
+        row=$(row_by_lang "$tag")
+        [ -n "$row" ] || row=$(row_by_lang "${tag%%-*}")
+        [ -n "$row" ] && from="LANG=$lang in /etc/locale.conf"
+    fi
+fi
+[ -n "$row" ] || { echo "$PROG: neither KEYMAP nor LANG found in the table; nothing written" >&2; exit 0; }
+
+read -r _ layout model variant options _ <<<"$row"
+text="# Written by vyrnix-keyboard from $from
+# (via /usr/share/systemd/kbd-model-map, as localectl does). Change it with
+# \"localectl set-x11-keymap\", with vyrnix-keyboard after changing
+# /etc/vconsole.conf, or by hand.
+Section \"InputClass\"
+        Identifier \"system-keyboard\"
+        MatchIsKeyboard \"on\"
+        Option \"XkbLayout\" \"$layout\""
+[ "$model" = - ] || text+="
+        Option \"XkbModel\" \"$model\""
+[ "$variant" = - ] || text+="
+        Option \"XkbVariant\" \"$variant\""
+[ "$options" = - ] || text+="
+        Option \"XkbOptions\" \"$options\""
+text+="
+EndSection"
+
+if [ $DRY -eq 1 ]; then
+    echo "Would write $OUT:"
+    printf '%s\n' "$text"
+    exit 0
+fi
+[ -z "$ROOT" ] && [ "$(id -u)" -ne 0 ] && die "writing $OUT needs root (or try --dry-run)"
+mkdir -p "${OUT%/*}"
+if [ -e "$OUT" ]; then
+    cmp -s "$OUT" <(printf '%s\n' "$text") && { echo "$OUT is up to date"; exit 0; }
+    cp -p "$OUT" "$OUT.vyrnix-$(date +%Y%m%d-%H%M%S)"
+    echo "saved the old file next to it ($OUT.vyrnix-*)"
+fi
+printf '%s\n' "$text" > "$OUT"
+echo "wrote $OUT (layout $layout, variant $variant)"

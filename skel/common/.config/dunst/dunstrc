@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
 # SPDX-License-Identifier: MIT
 #
-# dunst – Vyrnix. Notifications of the X11 window managers (i3, Openbox);
-# looks like mako under Wayland (~/.config/mako/config). Options not set
+# dunst – Vyrnix (package vyrnix-skel). Notifications of all four VyrnixOS
+# window managers, Wayland and X11 (decision 2026-12-11). Options not set
 # here keep dunst's defaults (/etc/dunst/dunstrc).
 
 [global]
     origin = top-right
-    # below the top bar of i3 and tint2 (dunst does not know about panels)
+    # below the 32 px panel (waybar, polybar); dunst does not know about panels
     offset = (10, 36)
     width = 380
     height = (0, 200)
@@ -33,23 +33,5 @@
     mouse_middle_click = do_action, close_current
     mouse_right_click = close_all
 
-[urgency_low]
-    background = "#1f2728"
-    foreground = "#a3aba8"
-    frame_color = "#263031"
-    highlight = "#ab2b28"
-    timeout = 4
-
-[urgency_normal]
-    background = "#1f2728"
-    foreground = "#e2e2d6"
-    frame_color = "#313c3d"
-    highlight = "#ab2b28"
-    timeout = 6
-
-[urgency_critical]
-    background = "#ab2b28"
-    foreground = "#f0eee2"
-    frame_color = "#e0524d"
-    highlight = "#f0eee2"
-    timeout = 0
+# Colours and timeouts per urgency: dunstrc.d/50-vyrnix-colors.conf,
+# written from the Vyrnix palette by tools/vyrnix_desktop.py.

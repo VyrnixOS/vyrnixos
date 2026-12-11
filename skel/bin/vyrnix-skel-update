@@ -1,0 +1,127 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-skel-update: bring the VyrnixOS settings of the package vyrnix-skel
+# from /etc/skel into your own home folder (Linux copies /etc/skel only for
+# new users). Every file that would be overwritten is saved first.
+#
+#   vyrnix-skel-update --dry-run [PATH...]   only show what would change (diff)
+#   vyrnix-skel-update [--yes] [PATH...]     copy, after one question
+#   vyrnix-skel-update --restore DIR         put a backup back
+#
+# PATH limits the update to parts of the template, relative to the home
+# folder, e.g. .config/sway or .config/waybar/style.css. Only files of the
+# package vyrnix-skel are copied, not files of other packages in /etc/skel
+# (.bashrc of bash, .zshrc of vyrnix-zsh). It always works on the home
+# folder of the user who runs it and refuses to run as root.
+#
+# Backup: ~/.local/state/vyrnix/skel-backup-<date-time>/ holds every changed
+# file with its path below the home folder, and added.txt lists the files
+# that were new. --restore copies the files back and removes the new ones.
+set -euo pipefail
+
+SKEL=${VYRNIX_SKEL:-/etc/skel}
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/vyrnix
+PROG=vyrnix-skel-update
+
+die() { echo "$PROG: $*" >&2; exit 1; }
+usage() { sed -n '/^# vyrnix-skel-update:/,/^set -euo/{/^set -euo/d;s/^# \{0,1\}//;p}' "$0"; }
+
+# the template files of vyrnix-skel, relative to /etc/skel
+list_files() {
+    if [ -n "${VYRNIX_SKEL_LIST:-}" ]; then
+        cat "$VYRNIX_SKEL_LIST"
+    else
+        pacman -Qlq vyrnix-skel 2>/dev/null | sed -n 's|^/etc/skel/||p' | grep -v '/$' \
+            || die "package vyrnix-skel is not installed"
+    fi
+}
+
+restore() {
+    local b=$1 f
+    [ -d "$b" ] || die "$b: no such backup"
+    [ -f "$b/added.txt" ] || die "$b: not a backup of $PROG (added.txt missing)"
+    echo "Restoring $b"
+    while IFS= read -r f; do
+        [ -n "$f" ] && rm -f -- "$HOME/$f" && echo "  removed  $f"
+    done < "$b/added.txt"
+    (cd "$b" && find . -type f ! -path ./added.txt -printf '%P\n') | while IFS= read -r f; do
+        mkdir -p -- "$(dirname -- "$HOME/$f")"
+        cp -p -- "$b/$f" "$HOME/$f" && echo "  restored $f"
+    done
+}
+
+DRY=0 YES=0 RESTORE=""
+PATHS=()
+while [ $# -gt 0 ]; do
+    case $1 in
+        -n|--dry-run) DRY=1 ;;
+        -y|--yes) YES=1 ;;
+        --restore) RESTORE=${2:?--restore needs the backup folder}; shift ;;
+        -h|--help) usage; exit 0 ;;
+        -*) die "unknown option $1 (see --help)" ;;
+        *) PATHS+=("${1%/}") ;;
+    esac
+    shift
+done
+
+[ "$(id -u)" -ne 0 ] || die "run this as the user whose home folder should be updated, not as root"
+[ -d "$HOME" ] || die "home folder $HOME missing"
+if [ -n "$RESTORE" ]; then restore "$RESTORE"; exit 0; fi
+
+wanted() {   # is $1 inside one of PATHS (or no PATHS given)?
+    [ ${#PATHS[@]} -eq 0 ] && return 0
+    local p
+    for p in "${PATHS[@]}"; do
+        case $1 in "$p"|"$p"/*) return 0 ;; esac
+    done
+    return 1
+}
+
+NEW=() CHANGED=()
+while IFS= read -r f; do
+    [ -n "$f" ] && [ -f "$SKEL/$f" ] && wanted "$f" || continue
+    if [ ! -e "$HOME/$f" ]; then NEW+=("$f")
+    elif ! cmp -s -- "$SKEL/$f" "$HOME/$f"; then CHANGED+=("$f")
+    fi
+done < <(list_files | sort -u)
+
+if [ ${#NEW[@]} -eq 0 ] && [ ${#CHANGED[@]} -eq 0 ]; then
+    echo "Your settings already match the VyrnixOS template."
+    exit 0
+fi
+for f in "${NEW[@]}"; do echo "new      ~/$f"; done
+for f in "${CHANGED[@]}"; do echo "changed  ~/$f"; done
+
+if [ $DRY -eq 1 ]; then
+    for f in "${CHANGED[@]}"; do
+        # shellcheck disable=SC2088  # "~/" is a label for people, not a path
+        diff -u --label "~/$f (yours)" --label "$SKEL/$f (template)" -- "$HOME/$f" "$SKEL/$f" || true
+    done
+    echo "Dry run: nothing changed. ${#NEW[@]} new, ${#CHANGED[@]} changed."
+    exit 0
+fi
+
+if [ $YES -eq 0 ]; then
+    [ -t 0 ] || die "no terminal to ask; use --yes or --dry-run"
+    printf 'Copy %d new and %d changed files (changed files are saved first)? [y/N] ' ${#NEW[@]} ${#CHANGED[@]}
+    read -r answer
+    case $answer in y|Y|yes|j|J|ja) ;; *) echo "Nothing changed."; exit 0 ;; esac
+fi
+
+BACKUP=$STATE/skel-backup-$(date +%Y-%m-%d-%H%M%S)
+mkdir -p -- "$BACKUP"
+: > "$BACKUP/added.txt"
+for f in "${CHANGED[@]}"; do
+    mkdir -p -- "$(dirname -- "$BACKUP/$f")"
+    cp -p -- "$HOME/$f" "$BACKUP/$f"
+done
+for f in "${NEW[@]}"; do printf '%s\n' "$f" >> "$BACKUP/added.txt"; done
+for f in "${NEW[@]}" "${CHANGED[@]}"; do
+    mkdir -p -- "$(dirname -- "$HOME/$f")"
+    cp -- "$SKEL/$f" "$HOME/$f"
+    [ -x "$SKEL/$f" ] && chmod +x -- "$HOME/$f"
+done
+echo "Done. Backup: $BACKUP"
+echo "Undo with: $PROG --restore $BACKUP"

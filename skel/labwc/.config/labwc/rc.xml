@@ -3,9 +3,9 @@
 SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
 SPDX-License-Identifier: MIT
 
-labwc – Vyrnix (package vyrnix-skel-labwc). Only what differs from labwc's
-defaults (labwc-config(5)); everything else, including all default key and
-mouse bindings, stays as labwc ships it (<default />).
+labwc – Vyrnix (package vyrnix-skel). Only what differs from labwc's
+defaults (labwc-config(5)): theme, gap, Num Lock and the VyrnixOS keys;
+the default key and mouse bindings stay (<default />).
 -->
 <labwc_config>
 
@@ -27,22 +27,69 @@ mouse bindings, stays as labwc ships it (<default />).
   </theme>
 
   <keyboard>
-    <!-- labwc's default bindings: Alt+Tab, Super+Return terminal, Alt+F4,
-         Super+A maximise, Super+D desktop, Super+arrows, Alt+Space menu,
-         volume and brightness keys -->
+    <!-- Num Lock on at start, as in the other VyrnixOS sessions -->
+    <numlock>on</numlock>
+    <!-- labwc's default bindings (Alt+Tab, Alt+F4, Super+A maximise,
+         Super+arrows half/quarter screen, Alt+Space window menu, media
+         keys); the VyrnixOS keys below replace those with the same key
+         (Super+Return, Super+D) -->
     <default />
-    <!-- additions on free keys: Super+Space programs (Super+D is labwc's
-         show-desktop); Super+Escape lock and Super+N files, the same keys
-         as with i3 and Openbox -->
-    <keybind key="W-space">
-      <action name="Execute" command="wofi --show drun" />
-    </keybind>
-    <keybind key="W-Escape">
-      <action name="Execute" command="swaylock -f" />
-    </keybind>
-    <keybind key="W-n">
-      <action name="Execute" command="nautilus --new-window" />
-    </keybind>
+    <!-- BEGIN vyrnix-keys: written by tools/vyrnix_desktop.py from desktop/keys.toml, do not edit -->
+    <!-- Terminal (alacritty) -->
+    <keybind key="W-Return"><action name="Execute" command="alacritty" /></keybind>
+    <!-- Program launcher (rofi) -->
+    <keybind key="W-d"><action name="Execute" command="rofi -show drun" /></keybind>
+    <!-- Files (nautilus) -->
+    <keybind key="W-n"><action name="Execute" command="nautilus --new-window" /></keybind>
+    <!-- Lock the screen -->
+    <keybind key="W-Escape"><action name="Execute" command="loginctl lock-session" /></keybind>
+    <!-- Screenshot of the whole screen (~/Pictures) -->
+    <keybind key="Print"><action name="Execute" command="vyrnix-screenshot screen" /></keybind>
+    <!-- Screenshot of an area -->
+    <keybind key="S-Print"><action name="Execute" command="vyrnix-screenshot area" /></keybind>
+    <!-- Louder (at most 100 %) -->
+    <keybind key="XF86AudioRaiseVolume"><action name="Execute" command="wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+" /></keybind>
+    <!-- Quieter -->
+    <keybind key="XF86AudioLowerVolume"><action name="Execute" command="wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-" /></keybind>
+    <!-- Sound on/off -->
+    <keybind key="XF86AudioMute"><action name="Execute" command="wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle" /></keybind>
+    <!-- Microphone on/off -->
+    <keybind key="XF86AudioMicMute"><action name="Execute" command="wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle" /></keybind>
+    <!-- Play/pause -->
+    <keybind key="XF86AudioPlay"><action name="Execute" command="playerctl play-pause" /></keybind>
+    <!-- Next track -->
+    <keybind key="XF86AudioNext"><action name="Execute" command="playerctl next" /></keybind>
+    <!-- Previous track -->
+    <keybind key="XF86AudioPrev"><action name="Execute" command="playerctl previous" /></keybind>
+    <!-- Brighter -->
+    <keybind key="XF86MonBrightnessUp"><action name="Execute" command="brightnessctl set 5%+" /></keybind>
+    <!-- Darker -->
+    <keybind key="XF86MonBrightnessDown"><action name="Execute" command="brightnessctl set 5%-" /></keybind>
+    <!-- Close the window -->
+    <keybind key="W-S-q"><action name="Close" /></keybind>
+    <!-- Full screen on/off -->
+    <keybind key="W-f"><action name="ToggleFullscreen" /></keybind>
+    <!-- Reload the configuration -->
+    <keybind key="W-S-c"><action name="Reconfigure" /></keybind>
+    <!-- Log out (asks first) -->
+    <keybind key="W-S-e"><action name="Exit" /></keybind>
+    <!-- Go to workspace 1 -->
+    <keybind key="W-1"><action name="GoToDesktop" to="1" /></keybind>
+    <!-- Go to workspace 2 -->
+    <keybind key="W-2"><action name="GoToDesktop" to="2" /></keybind>
+    <!-- Go to workspace 3 -->
+    <keybind key="W-3"><action name="GoToDesktop" to="3" /></keybind>
+    <!-- Go to workspace 4 -->
+    <keybind key="W-4"><action name="GoToDesktop" to="4" /></keybind>
+    <!-- Move the window to workspace 1 -->
+    <keybind key="W-S-1"><action name="SendToDesktop" to="1" follow="no" /></keybind>
+    <!-- Move the window to workspace 2 -->
+    <keybind key="W-S-2"><action name="SendToDesktop" to="2" follow="no" /></keybind>
+    <!-- Move the window to workspace 3 -->
+    <keybind key="W-S-3"><action name="SendToDesktop" to="3" follow="no" /></keybind>
+    <!-- Move the window to workspace 4 -->
+    <keybind key="W-S-4"><action name="SendToDesktop" to="4" follow="no" /></keybind>
+    <!-- END vyrnix-keys -->
   </keyboard>
 
   <mouse>

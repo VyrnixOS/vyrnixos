@@ -1,0 +1,25 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# ryzenadj --max-performance on AMD mobile APUs (package
+# vyrnix-module-amd-mobile, decision 2026-12-11), at boot and after every
+# wake-up, on mains and on battery. It only selects the firmware's
+# "maximum performance" power mode; it does not change any power or
+# temperature limit (STAPM, PPT, Tctl stay as the firmware sets them).
+# Never fails the boot: if ryzenadj cannot do it (unsupported APU, no
+# access to the SMU), it says so in the journal and exits 0.
+
+# A ryzenadj service of the administrator takes precedence.
+if systemctl -q is-enabled ryzenadj.service 2>/dev/null; then
+    echo "ryzenadj.service of the administrator is enabled; VyrnixOS leaves ryzenadj alone"
+    exit 0
+fi
+
+if out=$(/usr/bin/ryzenadj --max-performance 2>&1); then
+    echo "ryzenadj --max-performance applied"
+else
+    echo "ryzenadj --max-performance had no effect on this processor:"
+    printf '%s\n' "$out" | tail -n 3
+fi
+exit 0

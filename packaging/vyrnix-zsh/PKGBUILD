@@ -9,8 +9,8 @@
 # changes reach every user with the next pacman update.
 
 pkgname=vyrnix-zsh
-pkgver=0.2.1
-pkgrel=2
+pkgver=0.2.2
+pkgrel=1
 pkgdesc='VyrnixOS zsh setup: fast defaults, Arch plugins and an agnoster-style prompt, no framework'
 arch=('any')
 url='https://vyrnixos.org'
@@ -32,7 +32,8 @@ depends=('zsh' 'bash'
          'less' 'man-db')
 optdepends=('wl-clipboard: copypath, copyfile and Ctrl+O under Wayland'
             'vim: default editor (EDITOR, VISUAL)'
-            'sway: started by ~/.zprofile after a text login on tty1')
+            'sway: started by ~/.zprofile after a text login on tty1'
+            'vyrnix-desktop-common: vyrnix-session, which starts sway with the VyrnixOS session settings')
 conflicts=('oh-my-zsh-git')
 backup=('etc/skel/.zshrc' 'etc/skel/.zprofile')
 install=vyrnix-zsh.install

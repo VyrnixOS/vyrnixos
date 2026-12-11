@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
 // SPDX-License-Identifier: MIT
 
-// waybar – Vyrnix (passend zu mako & wofi)
-// Temperature: one module for AMD (k10temp) and one for Intel (coretemp)
-// processors; only the one whose sensor exists is shown. Backlight: the
-// first one found. No paths of a single machine.
+// waybar – Vyrnix for sway (package vyrnix-skel), started by
+// ~/.config/sway/autostart/60-bar.sh. No values of a single machine:
+// temperature and GPU come from scripts that find the sensor and the
+// graphics card themselves, the network module picks the active device, the
+// battery module hides itself without a battery, backlight is the first
+// one found. The same modules as polybar in the X11 sessions.
 {
     "layer": "top",
     "position": "top",
@@ -22,8 +24,9 @@
         "wireplumber",
         "wireplumber#source",
         "cpu",
-        "temperature#amd",
-        "temperature#intel",
+        "custom/temperature",
+        "custom/gpu",
+        "network",
         "backlight",
         "battery",
         "tray"
@@ -73,21 +76,25 @@
         "format": "󰻠  {usage}%",
         "tooltip": true
     },
-    "temperature#amd": {
-        "hwmon-name": "k10temp",
-        "input-filename": "temp1_input",
+    "custom/temperature": {
+        "exec": "$HOME/.config/waybar/scripts/temperature.sh",
+        "return-type": "json",
         "interval": 2,
-        "critical-threshold": 85,
-        "format": "󰔏  {temperatureC}°C",
         "tooltip": false
     },
-    "temperature#intel": {
-        "hwmon-name": "coretemp",
-        "input-filename": "temp1_input",
+    "custom/gpu": {
+        "exec": "$HOME/.config/waybar/scripts/gpu.sh",
+        "return-type": "json",
         "interval": 2,
-        "critical-threshold": 85,
-        "format": "󰔏  {temperatureC}°C",
         "tooltip": false
+    },
+    "network": {
+        "format-wifi": "󰖩  {signalStrength}%",
+        "format-ethernet": "󰈀",
+        "format-disconnected": "󰖪",
+        "tooltip-format": "{ifname}: {ipaddr}",
+        "tooltip-format-wifi": "{essid} ({signalStrength}%): {ipaddr}",
+        "on-click": "nm-connection-editor"
     },
     "backlight": {
         "format": "{icon}  {percent}%",

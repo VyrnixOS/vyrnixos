@@ -1,0 +1,309 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-hwdetect: detect CPU and GPU and name the VyrnixOS hardware module
+# packages that fit (work order 2026-12-11-vyrnixos-system, part B2).
+# Needs only what the Arch package "base" brings (bash, coreutils, pacman),
+# so it also runs in the live system. Reads /proc and /sys, never pciutils.
+#
+#   vyrnix-hwdetect                 show hardware and modules
+#   vyrnix-hwdetect --json          the same as JSON (for the installer)
+#   vyrnix-hwdetect --hint          only missing modules (pacman hook)
+#   vyrnix-hwdetect --install       install missing modules (root) and
+#                                   write the ROCm override file
+#   vyrnix-hwdetect --firstboot     --install without questions; sets the
+#                                   marker /var/lib/vyrnix/hwdetect-firstboot.done
+#   --root DIR                      read DIR/proc, DIR/sys, DIR/var/lib/pacman
+#                                   and write into DIR/etc (tests, chroot)
+set -uo pipefail
+
+VERSION=0.1.0
+ROOT=""
+MODE=show
+YES=0
+
+usage() { sed -n '/^#   vyrnix-hwdetect /,/^set /p' "$0" | sed '$d; s/^#//'; }
+die() { echo "vyrnix-hwdetect: $*" >&2; exit 1; }
+
+while [ $# -gt 0 ]; do
+    case $1 in
+        --json) MODE=json ;;
+        --hint) MODE=hint ;;
+        --install) MODE=install ;;
+        --firstboot) MODE=install; YES=1; FIRSTBOOT=1 ;;
+        --yes|--noconfirm) YES=1 ;;
+        --root) ROOT=${2:?--root needs a directory}; ROOT=${ROOT%/}; shift ;;
+        --version) echo "vyrnix-hwdetect $VERSION"; exit 0 ;;
+        -h|--help) usage; exit 0 ;;
+        *) die "unknown option $1 (see --help)" ;;
+    esac
+    shift
+done
+FIRSTBOOT=${FIRSTBOOT:-0}
+[ -z "$ROOT" ] || [ -d "$ROOT" ] || die "--root $ROOT is not a directory"
+
+# Generated file with the ROCm override; read by systemd user sessions
+# (environment.d(5)) and by vyrnix-session.
+ENV_FILE=/etc/environment.d/50-vyrnix-rocm.conf
+MARKER=/var/lib/vyrnix/hwdetect-firstboot.done
+
+# --- ROCm --------------------------------------------------------------
+# GPUs for which Arch's ROCm libraries have no code of their own, with the
+# target whose code runs on them. Arch builds ROCm for the list in
+# rocm-supported-gfx (package rocm-toolchain 0.6.0) and rocBLAS only for
+# gfx900/906/908/90a among the gfx9 targets. The pairs share one
+# instruction set: LLVM AMDGPU docs, generic targets gfx9-generic (gfx900,
+# 902, 904, 906, 909, 90c) and gfx10-3-generic (gfx1030 to gfx1036).
+# HSA_OVERRIDE_GFX_VERSION is a ROCm runtime variable (ROCm docs,
+# "Environment variables"). GPUs that ROCm supports never get it.
+declare -A ROCM_OVERRIDE=(
+    [gfx902]=9.0.0   # Raven Ridge, Picasso (APU)
+    [gfx909]=9.0.0   # Raven 2 (APU)
+    [gfx90c]=9.0.0   # Renoir, Lucienne, Cezanne, Barcelo (APU)
+    [gfx1032]=10.3.0 # Navi 23 (RX 6600 series)
+    [gfx1033]=10.3.0 # Van Gogh (APU)
+    [gfx1034]=10.3.0 # Navi 24 (RX 6400/6500)
+)
+
+# KFD reports gfx_target_version as major*10000 + minor*100 + stepping;
+# the name writes the stepping as one hex digit (90012 -> gfx90c).
+gfx_name() {
+    local v=$1
+    [ "$v" -gt 0 ] 2>/dev/null || return 1
+    printf 'gfx%d%d%x' $((v / 10000)) $((v / 100 % 100)) $((v % 100))
+}
+
+# --- reading -----------------------------------------------------------
+read_file() { local l=""; [ -r "$1" ] && IFS= read -r l < "$1"; printf '%s' "$l"; }
+
+CPU_VENDOR=other CPU_MODEL=""
+while IFS= read -r line; do
+    case $line in
+        vendor_id*) v=${line#*: }
+            case $v in AuthenticAMD) CPU_VENDOR=amd ;; GenuineIntel) CPU_VENDOR=intel ;; esac ;;
+        "model name"*) CPU_MODEL=${line#*: }; break ;;
+    esac
+done < <(cat "$ROOT/proc/cpuinfo" 2>/dev/null)
+
+# A system battery: power_supply of type Battery whose scope is not
+# "Device" (mice and headsets report scope Device; Linux ABI
+# sysfs-class-power, "scope").
+HAS_BATTERY=0
+for s in "$ROOT"/sys/class/power_supply/*; do
+    [ "$(read_file "$s/type")" = Battery ] || continue
+    [ "$(read_file "$s/scope")" = Device ] && continue
+    HAS_BATTERY=1
+done
+
+# Mobile APU: AMD CPU with integrated Radeon graphics (AMD names its APUs
+# "... with Radeon Graphics" or "... w/ Radeon 780M") in a computer with a
+# system battery. ryzenadj supports only these APUs (RyzenAdj wiki,
+# "Supported Models").
+MOBILE_APU=0
+if [ $CPU_VENDOR = amd ] && [ $HAS_BATTERY = 1 ] && [[ $CPU_MODEL == *Radeon* ]]; then
+    MOBILE_APU=1
+fi
+
+# gfx target of every AMD GPU from the KFD topology, keyed by PCI address.
+# location_id is bus << 8 | device << 3 | function.
+declare -A KFD_GFX=()
+for n in "$ROOT"/sys/class/kfd/kfd/topology/nodes/*/properties; do
+    [ -r "$n" ] || continue
+    gv=0 loc="" dom=0
+    while read -r k v; do
+        case $k in
+            gfx_target_version) gv=$v ;;
+            location_id) loc=$v ;;
+            domain) dom=$v ;;
+        esac
+    done < "$n"
+    g=$(gfx_name "$gv") || continue
+    [ -n "$loc" ] || continue
+    addr=$(printf '%04x:%02x:%02x.%x' "$dom" $((loc >> 8)) $(((loc >> 3) & 31)) $((loc & 7)))
+    KFD_GFX[$addr]=$g
+done
+
+# Display controllers (PCI class 03xxxx) by vendor ID.
+GPU_LIST=()   # "address vendor device gfx"
+for d in "$ROOT"/sys/bus/pci/devices/*; do
+    c=$(read_file "$d/class")
+    [[ $c == 0x03* ]] || continue
+    vid=$(read_file "$d/vendor"); vid=${vid#0x}
+    did=$(read_file "$d/device"); did=${did#0x}
+    addr=${d##*/}
+    case $vid in
+        1002) ven=amd ;;
+        8086) ven=intel ;;
+        10de) ven=nvidia ;;
+        *) ven=other ;;
+    esac
+    GPU_LIST+=("$addr $ven $vid $did ${KFD_GFX[$addr]:--}")
+done
+
+# --- modules -----------------------------------------------------------
+MODULES=()
+NOTES=()
+add_module() { local m; for m in "${MODULES[@]}"; do [ "$m" = "$1" ] && return; done; MODULES+=("$1"); }
+
+case $CPU_VENDOR in
+    amd) add_module vyrnix-module-amd-cpu
+         [ $MOBILE_APU = 1 ] && add_module vyrnix-module-amd-mobile ;;
+    intel) add_module vyrnix-module-intel-cpu ;;
+esac
+
+ROCM_VALUES=() ROCM_SUPPORTED=0
+for g in "${GPU_LIST[@]}"; do
+    read -r addr ven vid did gfx <<< "$g"
+    case $ven in
+        amd) add_module vyrnix-module-amd-gpu
+             if [ "$gfx" = - ]; then
+                 :
+             elif [ -n "${ROCM_OVERRIDE[$gfx]:-}" ]; then
+                 ROCM_VALUES+=("${ROCM_OVERRIDE[$gfx]}")
+             else
+                 ROCM_SUPPORTED=1
+             fi ;;
+        intel) add_module vyrnix-module-intel-gpu ;;
+        nvidia)
+            # nvidia-open and driver 620 support Turing and later only,
+            # device IDs from 0x1e02 (NVIDIA README 620.85.02, appendix A;
+            # older GPUs are in the 580 legacy branch, not in Arch).
+            if [ $((16#$did)) -ge $((16#1e00)) ]; then
+                add_module vyrnix-module-nvidia
+            else
+                NOTES+=("NVIDIA GPU $did is older than Turing: not supported by nvidia-open, no module")
+            fi ;;
+        *) NOTES+=("GPU $vid:$did at $addr: unknown vendor, no module") ;;
+    esac
+done
+
+# One value for HSA_OVERRIDE_GFX_VERSION, or none. It applies to every GPU
+# of the process, so it is only set when all AMD GPUs need the same one.
+ROCM=""
+if [ ${#ROCM_VALUES[@]} -gt 0 ]; then
+    u=$(printf '%s\n' "${ROCM_VALUES[@]}" | sort -u)
+    if [ $ROCM_SUPPORTED = 0 ] && [ "$(printf '%s\n' "$u" | wc -l)" = 1 ]; then
+        ROCM=$u
+    else
+        NOTES+=("AMD GPUs need different ROCm targets: no HSA_OVERRIDE_GFX_VERSION set")
+    fi
+fi
+if grep -q ' amd .* -$' <<< "$(printf '%s\n' "${GPU_LIST[@]}")"; then
+    NOTES+=("AMD GPU without ROCm (KFD) information: amdgpu not loaded or GPU not supported by ROCm")
+fi
+
+is_installed() {
+    local p
+    for p in "$ROOT"/var/lib/pacman/local/"$1"-*/desc; do
+        [ -r "$p" ] || continue
+        # desc starts with %NAME%, then the exact name
+        [ "$(sed -n 2p "$p")" = "$1" ] && return 0
+    done
+    return 1
+}
+MISSING=()
+for m in "${MODULES[@]}"; do is_installed "$m" || MISSING+=("$m"); done
+
+# --- output ------------------------------------------------------------
+json_str() { local s=${1//\\/\\\\}; s=${s//\"/\\\"}; printf '"%s"' "$s"; }
+
+show() {
+    echo "CPU:     ${CPU_MODEL:-unknown} (vendor: $CPU_VENDOR, mobile APU: $([ $MOBILE_APU = 1 ] && echo yes || echo no))"
+    if [ ${#GPU_LIST[@]} -eq 0 ]; then
+        echo "GPU:     none found"
+    else
+        for g in "${GPU_LIST[@]}"; do
+            read -r addr ven vid did gfx <<< "$g"
+            echo "GPU:     $addr $ven [$vid:$did]$([ "$gfx" != - ] && echo " $gfx")"
+        done
+    fi
+    echo "ROCm:    $([ -n "$ROCM" ] && echo "HSA_OVERRIDE_GFX_VERSION=$ROCM" || echo "no override")"
+    if [ ${#MODULES[@]} -eq 0 ]; then
+        echo "Modules: none"
+    else
+        for m in "${MODULES[@]}"; do
+            if is_installed "$m"; then echo "Module:  $m (installed)"; else echo "Module:  $m (missing)"; fi
+        done
+    fi
+    local n; for n in "${NOTES[@]}"; do echo "Note:    $n"; done
+    if [ ${#MISSING[@]} -gt 0 ]; then echo; echo "Install: sudo vyrnix-hwdetect --install"; fi
+}
+
+json() {
+    local first g m
+    printf '{"version":%s,' "$(json_str "$VERSION")"
+    printf '"cpu":{"vendor":%s,"model":%s,"mobile_apu":%s},' "$(json_str $CPU_VENDOR)" "$(json_str "$CPU_MODEL")" "$([ $MOBILE_APU = 1 ] && echo true || echo false)"
+    printf '"battery":%s,"gpus":[' "$([ $HAS_BATTERY = 1 ] && echo true || echo false)"
+    first=1
+    for g in "${GPU_LIST[@]}"; do
+        read -r addr ven vid did gfx <<< "$g"
+        [ $first = 1 ] || printf ','; first=0
+        printf '{"address":%s,"vendor":%s,"vendor_id":%s,"device_id":%s,"gfx":%s}' \
+            "$(json_str "$addr")" "$(json_str $ven)" "$(json_str $vid)" "$(json_str $did)" \
+            "$([ "$gfx" = - ] && echo null || json_str "$gfx")"
+    done
+    printf '],"modules":['
+    first=1
+    for m in "${MODULES[@]}"; do
+        [ $first = 1 ] || printf ','; first=0
+        printf '{"name":%s,"installed":%s}' "$(json_str "$m")" "$(is_installed "$m" && echo true || echo false)"
+    done
+    printf '],"rocm_override":%s,"notes":[' "$([ -n "$ROCM" ] && json_str "$ROCM" || echo null)"
+    first=1
+    for m in "${NOTES[@]}"; do [ $first = 1 ] || printf ','; first=0; json_str "$m"; done
+    printf ']}\n'
+}
+
+write_env() {
+    local f=$ROOT$ENV_FILE
+    if [ -n "$ROCM" ]; then
+        mkdir -p "${f%/*}"
+        cat > "$f.tmp" <<EOF
+# Generated by vyrnix-hwdetect $VERSION, do not edit: it is rewritten by
+# "vyrnix-hwdetect --install". The ROCm libraries of Arch have no code of
+# their own for this GPU; this runs the code of a GPU with the same
+# instruction set (see /usr/share/doc/vyrnix-hwdetect/README.md).
+HSA_OVERRIDE_GFX_VERSION=$ROCM
+EOF
+        mv "$f.tmp" "$f"
+        echo "wrote $ENV_FILE (HSA_OVERRIDE_GFX_VERSION=$ROCM)"
+    elif [ -f "$f" ] && grep -q '^# Generated by vyrnix-hwdetect' "$f"; then
+        rm -f "$f"
+        echo "removed $ENV_FILE (no override needed)"
+    fi
+}
+
+case $MODE in
+    show) show ;;
+    json) json ;;
+    hint)
+        if [ ${#MISSING[@]} -gt 0 ]; then
+            echo "VyrnixOS hardware modules missing: ${MISSING[*]}"
+            echo "Install them with: sudo vyrnix-hwdetect --install"
+        fi ;;
+    install)
+        [ "$(id -u)" = 0 ] || die "--install needs root (sudo vyrnix-hwdetect --install)"
+        show
+        echo
+        rc=0
+        if [ ${#MISSING[@]} -gt 0 ]; then
+            args=(-S --needed)
+            [ $YES = 1 ] && args+=(--noconfirm)
+            [ -n "$ROOT" ] && args+=(--sysroot "$ROOT")
+            pacman "${args[@]}" "${MISSING[@]}" || rc=$?
+        else
+            echo "All modules are installed."
+        fi
+        write_env
+        if [ $rc -ne 0 ]; then
+            echo "vyrnix-hwdetect: pacman failed (exit $rc); nothing is marked done" >&2
+            exit $rc
+        fi
+        if [ $FIRSTBOOT = 1 ]; then
+            mkdir -p "$ROOT${MARKER%/*}"
+            date --iso-8601=seconds > "$ROOT$MARKER"
+            echo "first boot detection done, marker $MARKER"
+        fi ;;
+esac
+exit 0

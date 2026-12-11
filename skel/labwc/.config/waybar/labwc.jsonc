@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
 // SPDX-License-Identifier: MIT
 
-// waybar – Vyrnix for labwc, started by ~/.config/labwc/autostart with
+// waybar – Vyrnix for labwc (package vyrnix-skel), started by
+// ~/.config/labwc/autostart/60-bar.sh with
 // "waybar -c ~/.config/waybar/labwc.jsonc -s ~/.config/waybar/labwc.css"
-// (~/.config/waybar/config.jsonc is the Sway bar). Same modules as the Sway
-// bar; the style is labwc.css (style.css plus the labwc modules). On the left
-// the workspaces (ext-workspace) and a task list (foreign-toplevel), which
-// labwc offers instead of Sway's workspaces. Temperature and backlight as in the Sway
-// bar (sensor by name, first backlight; no machine-specific paths).
+// (~/.config/waybar/config.jsonc is the sway bar). Same modules as the sway
+// bar; on the left the workspaces (ext-workspace) and a task list
+// (foreign-toplevel), which labwc offers instead of sway's workspaces.
+// No values of a single machine (scripts for temperature and GPU).
 {
     "layer": "top",
     "position": "top",
@@ -24,8 +24,9 @@
         "wireplumber",
         "wireplumber#source",
         "cpu",
-        "temperature#amd",
-        "temperature#intel",
+        "custom/temperature",
+        "custom/gpu",
+        "network",
         "backlight",
         "battery",
         "tray"
@@ -75,21 +76,25 @@
         "format": "󰻠  {usage}%",
         "tooltip": true
     },
-    "temperature#amd": {
-        "hwmon-name": "k10temp",
-        "input-filename": "temp1_input",
+    "custom/temperature": {
+        "exec": "$HOME/.config/waybar/scripts/temperature.sh",
+        "return-type": "json",
         "interval": 2,
-        "critical-threshold": 85,
-        "format": "󰔏  {temperatureC}°C",
         "tooltip": false
     },
-    "temperature#intel": {
-        "hwmon-name": "coretemp",
-        "input-filename": "temp1_input",
+    "custom/gpu": {
+        "exec": "$HOME/.config/waybar/scripts/gpu.sh",
+        "return-type": "json",
         "interval": 2,
-        "critical-threshold": 85,
-        "format": "󰔏  {temperatureC}°C",
         "tooltip": false
+    },
+    "network": {
+        "format-wifi": "󰖩  {signalStrength}%",
+        "format-ethernet": "󰈀",
+        "format-disconnected": "󰖪",
+        "tooltip-format": "{ifname}: {ipaddr}",
+        "tooltip-format-wifi": "{essid} ({signalStrength}%): {ipaddr}",
+        "on-click": "nm-connection-editor"
     },
     "backlight": {
         "format": "{icon}  {percent}%",

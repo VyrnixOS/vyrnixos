@@ -16,10 +16,7 @@ VyrnixOS theme for RawTherapee 5.13 (Arch package `rawtherapee`).
 - **Not changed on purpose:** the file browser background (`bg-image`) stays
   TooWaBlue's neutral grey, because a tinted surround changes how colours in
   a photo are judged.
-- `options` goes to `/etc/skel/.config/RawTherapee/` and sets the theme and
-  the preview background "middle grey" (`FrameColor=3`). With RawTherapee's
-  default "theme-based" the editor would show photos on the Vyrnix panel
-  grey.
+- The template for new users that selects the theme, `/etc/skel/.config/RawTherapee/options`, is part of the package `vyrnix-skel` since version 0.1.1 of this package (source `skel/common/.config/RawTherapee/options`).
 
 Existing users choose the theme in Preferences, General, Appearance, and the
 preview background with the four small squares above the editor (or key 9).

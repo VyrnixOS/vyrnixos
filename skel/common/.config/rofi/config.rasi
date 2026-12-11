@@ -1,0 +1,21 @@
+/*
+ * SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+ * SPDX-License-Identifier: MIT
+ */
+
+/* rofi – Vyrnix (package vyrnix-skel): program launcher of all four
+ * VyrnixOS window managers (Super+D), on Wayland and X11. */
+
+configuration {
+    modi: "drun,run,window";
+    show-icons: true;
+    icon-theme: "vyrnix-icon-theme";
+    font: "Adwaita Sans 10";
+    terminal: "alacritty";
+    drun-display-format: "{name}";
+    display-drun: "Programs";
+    display-run: "Run";
+    display-window: "Windows";
+}
+
+@theme "~/.config/rofi/vyrnix.rasi"

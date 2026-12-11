@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# After installing or updating the VyrnixOS kernel, name the hardware
+# modules that are missing (package vyrnix-hwdetect). Read only: a pacman
+# hook cannot install packages itself.
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = linux-vyrnix
+Target = vyrnix-hwdetect
+
+[Action]
+Description = Checking VyrnixOS hardware modules...
+When = PostTransaction
+Exec = /usr/bin/vyrnix-hwdetect --hint

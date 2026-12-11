@@ -3,8 +3,12 @@
  * SPDX-License-Identifier: MIT
  */
 
-/* waybar – Vyrnix
- * 10pt + gtk-xft-dpi (×0.96) → sichtbar 9.6 wie mako/wofi */
+/* Vyrnix colours (colors.css, written from the Vyrnix palette by
+ * tools/vyrnix_desktop.py) */
+@import url("colors.css");
+
+/* waybar – Vyrnix (package vyrnix-skel), for sway and labwc.
+ * 10pt with gtk-xft-dpi (x0.96) shows as 9.6pt, like dunst and rofi. */
 
 * {
     font-family: "Adwaita Sans", "Symbols Nerd Font";
@@ -15,18 +19,18 @@
 }
 
 window#waybar {
-    background-color: rgba(20, 26, 27, 0.8);
-    color: #e2e2d6;
+    background-color: alpha(@background_deep, 0.8);
+    color: @foreground;
 }
 
 tooltip {
-    background-color: rgba(20, 26, 27, 0.97);
-    border: 1px solid rgba(226, 226, 214, 0.10);
+    background-color: alpha(@background_deep, 0.97);
+    border: 1px solid alpha(@foreground, 0.10);
     border-radius: 12px;
 }
 
 tooltip label {
-    color: #e2e2d6;
+    color: @foreground;
     padding: 4px 6px;
 }
 
@@ -38,8 +42,8 @@ tooltip label {
 #workspaces button {
     padding: 0 10px;
     margin: 5px 2px;
-    color: rgba(226, 226, 214, 0.85);
-    background: rgba(226, 226, 214, 0.14);
+    color: alpha(@foreground, 0.85);
+    background: alpha(@foreground, 0.14);
     border-radius: 8px;
     box-shadow: none;
     text-shadow: none;
@@ -47,30 +51,30 @@ tooltip label {
 }
 
 #workspaces button:hover {
-    color: #e2e2d6;
-    background: rgba(226, 226, 214, 0.22);
+    color: @foreground;
+    background: alpha(@foreground, 0.22);
 }
 
 #workspaces button.focused {
-    color: #f0eee2;
-    background: #ab2b28;
+    color: @foreground_bright;
+    background: @accent;
 }
 
 #workspaces button.focused:hover {
-    background: rgba(224, 82, 77, 0.85);
+    background: alpha(@accent_light, 0.85);
 }
 
 #workspaces button.urgent {
-    color: #f0eee2;
-    background: #c4622d;
+    color: @foreground_bright;
+    background: @warning;
 }
 
 #mode {
     margin: 5px 4px;
     padding: 0 10px;
     border-radius: 8px;
-    color: #f0eee2;
-    background: #ab2b28;
+    color: @foreground_bright;
+    background: @accent;
     font-weight: bold;
 }
 
@@ -78,8 +82,8 @@ tooltip label {
     margin: 5px 2px;
     padding: 0 10px;
     border-radius: 8px;
-    color: rgba(226, 226, 214, 0.85);
-    background: rgba(226, 226, 214, 0.14);
+    color: alpha(@foreground, 0.85);
+    background: alpha(@foreground, 0.14);
 }
 
 /* ── Pillen für alle Module ─────────────────── */
@@ -93,14 +97,14 @@ tooltip label {
     padding: 0 12px;
     margin: 5px 0;
     border-radius: 8px;
-    color: rgba(226, 226, 214, 0.90);
-    background: rgba(226, 226, 214, 0.14);
+    color: alpha(@foreground, 0.90);
+    background: alpha(@foreground, 0.14);
     transition: background-color 150ms ease;
 }
 
 #custom-clock {
     font-weight: bold;
-    color: #e2e2d6;
+    color: @foreground;
 }
 
 #tray {
@@ -113,35 +117,35 @@ tooltip label {
 #backlight:hover,
 #battery:hover,
 #custom-clock:hover {
-    background: rgba(226, 226, 214, 0.22);
-    color: #e2e2d6;
+    background: alpha(@foreground, 0.22);
+    color: @foreground;
 }
 
 /* ── Zustände ───────────────────────────────── */
 #wireplumber.muted {
-    color: rgba(226, 226, 214, 0.45);
+    color: alpha(@foreground, 0.45);
 }
 
 #temperature.critical {
-    color: #f0eee2;
-    background: #c4622d;
+    color: @foreground_bright;
+    background: @warning;
 }
 
 #battery.charging,
 #battery.plugged {
-    color: #b0bf58;
+    color: @ok;
 }
 
 #battery.warning:not(.charging) {
-    color: #e6b84a;
+    color: @notice;
 }
 
 #battery.critical:not(.charging) {
-    color: #f0eee2;
-    background: #c4622d;
+    color: @foreground_bright;
+    background: @warning;
 }
 
 #tray > .needs-attention {
-    background: #c4622d;
+    background: @warning;
     border-radius: 8px;
 }

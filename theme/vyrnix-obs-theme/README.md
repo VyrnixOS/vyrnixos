@@ -14,9 +14,7 @@ VyrnixOS theme for OBS Studio 33 (Arch package `obs-studio`).
   red (as in the GTK theme), text with the VyrnixOS light tones, links with
   Vyrnix blue and purple. OBS's status colours (recording, warnings,
   errors) keep their meaning.
-- `user.ini` goes to `/etc/skel/.config/obs-studio/` and only selects the
-  theme (`[Appearance] Theme=org.vyrnixos.Yami.Vyrnix`). OBS adds
-  everything else; its setup wizard still runs on the first start.
+- The template for new users that selects the theme, `/etc/skel/.config/obs-studio/user.ini`, is part of the package `vyrnix-skel` since version 0.1.1 of this package (source `skel/common/.config/obs-studio/user.ini`).
 
 Existing users choose "Vyrnix" in Settings, Appearance, Theme.
 

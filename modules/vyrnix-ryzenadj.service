@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Run vyrnix-ryzenadj at boot and after every wake-up (package
+# vyrnix-module-amd-mobile). The package links it into multi-user.target
+# and the sleep targets (suspend, hibernate, hybrid-sleep,
+# suspend-then-hibernate): a unit wanted by a sleep target and ordered
+# after it starts when the system wakes up again. No [Install] section, so
+# systemctl shows it as "static"; switch it off with systemctl mask.
+[Unit]
+Description=VyrnixOS AMD APU maximum performance mode (ryzenadj)
+Documentation=https://vyrnixos.org
+After=systemd-modules-load.service
+After=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/vyrnix/vyrnix-ryzenadj

@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-desktop-common: on first installation enable and start network,
+# Bluetooth, Avahi and printing (decision 2026-12-11: "enable --now"). Only
+# on installation, not on updates, so a service the admin disabled stays
+# off. In a chroot (installer) systemctl only enables and skips the start.
+# The session list and the keyboard layout are written by the pacman hooks
+# 90-vyrnix-sessions and 90-vyrnix-keyboard.
+
+_units="NetworkManager.service bluetooth.service avahi-daemon.service cups.socket"
+
+post_install() {
+  echo "==> vyrnix-desktop-common: enabling and starting $_units"
+  # shellcheck disable=SC2086  # the list is meant to be split
+  systemctl enable --now $_units || echo "    (systemctl failed; enable them by hand)"
+  cat <<'MSG'
+    Undo for one of them: systemctl disable --now UNIT
+    If the network is managed by systemd-networkd or iwd alone, disable
+    NetworkManager.service.
+    Printers on the network (driverless, IPP Everywhere) need "mdns_minimal
+    [NOTFOUND=return]" before "resolve" in the hosts line of
+    /etc/nsswitch.conf (see the Arch wiki "Avahi").
+    Login screen: systemctl enable greetd (vyrnix-greeter).
+    Music: add your user to the group "realtime" (gpasswd -a USER realtime).
+MSG
+}
+
+post_remove() {
+  # login screen entries written by vyrnix-sessions; the services stay
+  # enabled (they belong to their own packages)
+  rm -rf var/lib/vyrnix/sessions
+}

@@ -2,9 +2,14 @@
 # SPDX-License-Identifier: MIT
 #
 # ~/.zprofile (template from vyrnix-zsh), read by login shells.
-# Starts Sway after a text login on tty1, like ~/.bash_profile. Not used
-# when a login screen such as vyrnix-greeter starts the session.
+# Starts Sway after a text login on tty1, like ~/.bash_profile: through
+# vyrnix-session (vyrnix-desktop-common), which reads the VyrnixOS session
+# variables first, else plain sway. Not used when a login screen such as
+# vyrnix-greeter starts the session.
 
-if [[ -z $WAYLAND_DISPLAY && $XDG_VTNR == 1 ]] && (( $+commands[sway] )); then
+if [[ -z $WAYLAND_DISPLAY && -z $DISPLAY && $XDG_VTNR == 1 ]] && (( $+commands[sway] )); then
+  if (( $+commands[vyrnix-session] )); then
+    exec vyrnix-session sway
+  fi
   exec sway
 fi

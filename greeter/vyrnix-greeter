@@ -35,6 +35,13 @@ if [ -z "${XKB_DEFAULT_LAYOUT:-}" ]; then
     fi
 fi
 
+# Session list: /var/lib/vyrnix/sessions first (written by vyrnix-sessions
+# of vyrnix-desktop-common). Its entries carry the file names of Arch's
+# sway.desktop, i3.desktop ..., and ReGreet takes the first file of a name,
+# so each VyrnixOS window manager appears once and starts through
+# vyrnix-session. Then the usual folders for everything else.
+export XDG_DATA_DIRS=/var/lib/vyrnix/sessions:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}
+
 # Same cursor as the Vyrnix desktop (90_vyrnix-skel-common.gschema.override).
 export XCURSOR_THEME=${XCURSOR_THEME:-Adwaita}
 export XCURSOR_SIZE=${XCURSOR_SIZE:-24}

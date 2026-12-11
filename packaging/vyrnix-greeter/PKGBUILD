@@ -10,20 +10,25 @@
 # tag. The service is not enabled by the package (systemctl enable greetd).
 # Own PAM service /etc/pam.d/vyrnix-greetd (Arch's greetd file plus GNOME
 # Keyring), so the login password also unlocks the keyring.
+# Since 0.2.0 the background picture is in vyrnix-backgrounds
+# (/usr/share/backgrounds/vyrnix.jpg), and the session list reads
+# /var/lib/vyrnix/sessions first (vyrnix-desktop-common).
 
 pkgname=vyrnix-greeter
-pkgver=0.1.1
+pkgver=0.2.0
 pkgrel=1
 pkgdesc='VyrnixOS login screen: greetd and ReGreet in the Vyrnix design, for Wayland and X11 sessions'
 arch=('any')
 url='https://vyrnixos.org'
 license=('MIT')
+# vyrnix-backgrounds: the background picture /usr/share/backgrounds/vyrnix.jpg
 depends=('greetd' 'greetd-regreet' 'cage' 'bash' 'vyrnix-gtk-theme' 'vyrnix-icon-theme'
-         'adwaita-fonts' 'adwaita-cursors')
+         'vyrnix-backgrounds' 'adwaita-fonts' 'adwaita-cursors')
 optdepends=('xorg-server: X11 sessions such as i3 or openbox'
             'xorg-xinit: X11 sessions such as i3 or openbox (startx)'
             'greetd-tuigreet: text-mode fallback greeter'
-            'gnome-keyring: keyring unlocked with the login password')
+            'gnome-keyring: keyring unlocked with the login password'
+            'vyrnix-desktop-common: each VyrnixOS window manager once in the session list (vyrnix-sessions)')
 makedepends=('git')
 backup=('etc/greetd/vyrnix.toml'
         'etc/pam.d/vyrnix-greetd'
@@ -42,7 +47,6 @@ package() {
   install -Dm644 "$s/vyrnix-regreet.toml" "$pkgdir/etc/greetd/vyrnix-regreet.toml"
   install -Dm644 "$s/vyrnix-regreet.css" "$pkgdir/etc/greetd/vyrnix-regreet.css"
   install -Dm755 "$s/vyrnix-greeter" "$pkgdir/usr/lib/vyrnix-greeter/vyrnix-greeter"
-  install -Dm644 "$s/backgrounds/1.jpg" "$pkgdir/usr/share/backgrounds/vyrnix/1.jpg"
   install -Dm644 "$s/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 "$s/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
 }

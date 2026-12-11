@@ -1,0 +1,12 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-idle-guard COMMAND...: run COMMAND only if no audio is playing or
+# recording, so that making or listening to music does not lock the screen
+# or switch it off (package vyrnix-desktop-common; used by the swayidle
+# timeouts of the Wayland sessions). Asks PipeWire through pactl
+# (pipewire-pulse); monitor sources do not count.
+if pactl list short sinks 2>/dev/null | grep -q RUNNING; then exit 0; fi
+if pactl list short sources 2>/dev/null | grep -v '\.monitor' | grep -q RUNNING; then exit 0; fi
+exec "$@"

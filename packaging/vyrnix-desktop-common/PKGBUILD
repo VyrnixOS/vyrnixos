@@ -1,0 +1,93 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Desktop base of VyrnixOS (decision "Desktop-Unterbau", 2026-12-11):
+# everything each of the four VyrnixOS sessions (sway, labwc, i3, Openbox)
+# needs, so a window manager runs completely as soon as it is installed. The
+# window managers themselves are chosen by the installer. No desktop
+# environment base (GNOME, Plasma), only gnome-keyring and polkit-gnome.
+# Replaces the split package vyrnix-desktop (vyrnix-desktop-sway, -labwc,
+# -i3, -openbox of 2026-12-10). Own files: the session tools, login screen
+# entries and pacman hooks in desktop/ of the public repository at the
+# release tag. Network, Bluetooth, printing and Avahi are enabled and
+# started on installation with "systemctl enable --now" (decision
+# 2026-12-11, see the .install file); "systemctl disable UNIT" undoes it.
+
+pkgname=vyrnix-desktop-common
+pkgver=0.3.0
+pkgrel=1
+pkgdesc='VyrnixOS desktop base: themes, audio, devices, Xorg and Wayland, network, printing and helpers for all window manager sessions'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+depends=(
+  # VyrnixOS themes, settings for new users, login screen, background, fonts
+  'vyrnix-gtk-theme' 'vyrnix-icon-theme' 'vyrnix-qt-theme' 'vyrnix-kde-theme' 'vyrnix-openbox-theme'
+  'vyrnix-libreoffice-theme' 'vyrnix-gimp-theme' 'vyrnix-btop-theme' 'vyrnix-darktable-theme'
+  'vyrnix-rawtherapee-theme' 'vyrnix-obs-theme' 'vyrnix-code-theme' 'vyrnix-vim-theme'
+  'vyrnix-mpv-theme' 'vyrnix-fastfetch'
+  'vyrnix-skel' 'vyrnix-greeter' 'vyrnix-backgrounds' 'vyrnix-fonts'
+  'adwaita-fonts' 'adwaita-cursors' 'powerline-fonts'
+  # audio: PipeWire for ALSA, PulseAudio and JACK programs; realtime group
+  'pipewire' 'pipewire-alsa' 'pipewire-pulse' 'pipewire-jack' 'wireplumber'
+  'alsa-utils' 'alsa-firmware' 'sof-firmware' 'realtime-privileges'
+  # video and photo devices, GStreamer
+  'v4l-utils' 'libcamera' 'gphoto2' 'gvfs-gphoto2' 'gvfs-mtp'
+  'gst-plugins-base' 'gst-plugins-good' 'gst-plugins-bad' 'gst-plugins-ugly' 'gst-libav'
+  'gst-plugin-pipewire' 'gst-plugin-libcamera'
+  # input
+  'xf86-input-libinput' 'xf86-input-wacom' 'libwacom'
+  # graphics: X11 and Wayland, portals, Qt on Wayland
+  'xorg-server' 'xorg-xinit' 'xorg-xwayland' 'xorg-xset' 'xorg-xsetroot' 'mesa' 'vulkan-icd-loader'
+  'xdg-desktop-portal' 'xdg-desktop-portal-wlr' 'xdg-desktop-portal-gtk' 'qt5-wayland' 'qt6-wayland'
+  # system: keyring, password dialog, drives, network, Bluetooth, printing, scanning
+  'polkit-gnome' 'gnome-keyring' 'seahorse' 'udisks2' 'gvfs' 'gvfs-afc' 'gvfs-smb'
+  'networkmanager' 'network-manager-applet' 'nm-connection-editor'
+  'bluez' 'bluez-utils' 'blueman'
+  'cups' 'cups-filters' 'cups-pk-helper' 'system-config-printer' 'ipp-usb' 'avahi' 'nss-mdns'
+  'sane' 'sane-airscan'
+  'xdg-user-dirs' 'xdg-utils' 'libnotify'
+  # what the four session configurations call (vyrnix-skel)
+  'rofi' 'alacritty' 'dunst' 'dex' 'brightnessctl' 'numlockx' 'playerctl' 'pavucontrol'
+  'waybar' 'swaybg' 'swayidle' 'swaylock' 'grim' 'slurp' 'swappy' 'wl-clipboard' 'autotiling'
+  'polybar' 'picom' 'feh' 'maim' 'slop' 'xclip' 'i3lock' 'xss-lock'
+  # files and small tools
+  'nautilus' 'nautilus-python' 'nautilus-open-any-terminal' 'sushi' 'file-roller'
+  'webp-pixbuf-loader' 'gnome-calculator' 'gnome-disk-utility' 'baobab'
+  # look of GTK and Qt programs outside a desktop environment
+  'gnome-themes-extra' 'papirus-icon-theme' 'breeze-icons' 'qt5ct' 'qt6ct'
+  # own scripts
+  'bash' 'systemd')
+optdepends=('sway: tiling Wayland session'
+            'labwc: stacking Wayland session'
+            'i3-wm: tiling X11 session'
+            'openbox: stacking X11 session'
+            'obconf-qt: Openbox settings (Openbox menu)')
+provides=('vyrnix-desktop-sway' 'vyrnix-desktop-labwc' 'vyrnix-desktop-i3' 'vyrnix-desktop-openbox')
+replaces=('vyrnix-desktop-sway' 'vyrnix-desktop-labwc' 'vyrnix-desktop-i3' 'vyrnix-desktop-openbox')
+conflicts=('vyrnix-desktop-sway' 'vyrnix-desktop-labwc' 'vyrnix-desktop-i3' 'vyrnix-desktop-openbox')
+makedepends=('git')
+checkdepends=('python')
+install=vyrnix-desktop-common.install
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=desktop-v${pkgver}")
+sha256sums=('SKIP')
+
+check() {
+  "$srcdir/vyrnixos/desktop/tests/run-tests.sh"
+}
+
+package() {
+  local s="$srcdir/vyrnixos/desktop" f
+  for f in vyrnix-session vyrnix-autostart vyrnix-screenshot vyrnix-idle-guard vyrnix-keyboard vyrnix-sessions; do
+    install -Dm755 "$s/bin/$f" "$pkgdir/usr/bin/$f"
+  done
+  install -Dm644 -t "$pkgdir/usr/share/vyrnix/sessions/wayland-sessions" "$s"/sessions/wayland-sessions/*.desktop
+  install -Dm644 -t "$pkgdir/usr/share/vyrnix/sessions/xsessions" "$s"/sessions/xsessions/*.desktop
+  install -Dm644 -t "$pkgdir/usr/share/libalpm/hooks" "$s"/hooks/*.hook
+  # the key table all four window managers are written from, for reference
+  install -Dm644 "$s/keys.toml" "$pkgdir/usr/share/doc/$pkgname/keys.toml"
+  install -Dm644 "$s/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 "$s/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

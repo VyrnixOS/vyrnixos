@@ -4,17 +4,41 @@
 #
 # Base of every VyrnixOS system (base/ in the repository): Arch's base and
 # sudo, the VyrnixOS key and server list, and the VyrnixOS identity
-# (os-release via a pacman hook, logo icon). Nothing else, all hard
-# dependencies (decision 2026-12-08, scope of vyrnix-base).
+# (os-release via a pacman hook, logo icon), all hard dependencies
+# (decision 2026-12-08). Since 0.2.0 (decision 2026-12-11 "vyrnix-base")
+# also maths libraries, archivers, measuring and command line tools, the
+# VyrnixOS shells and the hardware detection.
+#
+# Not included: rar (only in the AUR and non-free, no source; AUR
+# exception criteria, decision 2026-12-11); p7zip (replaced by 7zip in
+# Arch). blas-openblas conflicts with Arch's reference blas, cblas, lapack
+# and lapacke: pacman asks once to replace them.
+# The default shell of new users (zsh) is not set here: /etc/default/useradd
+# belongs to Arch's shadow. The installer sets it (see base/README.md).
 
 pkgname=vyrnix-base
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
-pkgdesc='VyrnixOS base system: Arch base plus the VyrnixOS repository and identity'
+pkgdesc='VyrnixOS base system: Arch base, VyrnixOS repository and identity, shells and core tools'
 arch=('any')
 url='https://vyrnixos.org'
 license=('MIT')
-depends=('base' 'sudo' 'vyrnix-keyring' 'vyrnix-mirrorlist')
+depends=('base' 'sudo' 'vyrnix-keyring' 'vyrnix-mirrorlist'
+         # optimised BLAS/LAPACK for every program that links them (32 and 64 bit integers)
+         'blas-openblas' 'blas64-openblas' 'openblas64'
+         # archivers
+         '7zip' 'unrar' 'zip' 'unzip' 'zstd' 'xz' 'lz4' 'lrzip' 'cpio' 'unarchiver'
+         # measuring (powertop without auto-tune and without a service)
+         'stress-ng' 'sysbench' 'fio' 'hyperfine' 'rt-tests' 'perf' 'turbostat' 'cpupower'
+         'lm_sensors' 'smartmontools' 'nvme-cli' 'dmidecode' 'lshw' 'inxi' 'iperf3'
+         'powertop' 'usbutils' 'pciutils'
+         # command line
+         'git' 'rsync' 'wget' 'curl' 'man-db' 'less' 'bat' 'fd' 'ripgrep' 'tree' 'ncdu'
+         # shells: zsh for new users, bash set up the same way; Powerline
+         # fonts for the prompt, not the powerline program
+         'vyrnix-zsh' 'vyrnix-bash' 'powerline-fonts'
+         # hardware detection, also on systems without linux-vyrnix
+         'vyrnix-hwdetect')
 makedepends=('git')
 install=vyrnix-base.install
 # Public repository at the release tag; git checks out exactly that tag.

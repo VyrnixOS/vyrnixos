@@ -1,0 +1,58 @@
+{
+  "manifest_version": 2,
+  "name": "Vyrnix",
+  "version": "1.0.0",
+  "description": "Dark theme of VyrnixOS for Thunderbird: VyrnixOS greys with the Vyrnix red accent.",
+  "author": "The VyrnixOS Authors",
+  "homepage_url": "https://vyrnixos.org",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "vyrnix-thunderbird-theme@vyrnixos.org",
+      "strict_min_version": "128.0"
+    }
+  },
+  "theme": {
+    "colors": {
+      "frame": "#141a1b",
+      "frame_inactive": "#141a1b",
+      "tab_background_text": "#a3aba8",
+      "tab_selected": "#263031",
+      "tab_text": "#f0eee2",
+      "tab_line": "#e0524d",
+      "tab_loading": "#e0524d",
+      "toolbar": "#1a2122",
+      "toolbar_text": "#e2e2d6",
+      "toolbar_top_separator": "#141a1b",
+      "toolbar_bottom_separator": "#141a1b",
+      "toolbar_vertical_separator": "#313c3d",
+      "toolbar_field": "#263031",
+      "toolbar_field_text": "#e2e2d6",
+      "toolbar_field_border": "#313c3d",
+      "toolbar_field_focus": "#263031",
+      "toolbar_field_text_focus": "#f0eee2",
+      "toolbar_field_border_focus": "#e0524d",
+      "toolbar_field_highlight": "#ab2b28",
+      "toolbar_field_highlight_text": "#f0eee2",
+      "button_background_hover": "#313c3d",
+      "button_background_active": "#3d494a",
+      "icons": "#d1d4cc",
+      "icons_attention": "#e0524d",
+      "popup": "#1f2728",
+      "popup_text": "#e2e2d6",
+      "popup_border": "#313c3d",
+      "popup_highlight": "#313c3d",
+      "popup_highlight_text": "#f0eee2",
+      "sidebar": "#1f2728",
+      "sidebar_text": "#e2e2d6",
+      "sidebar_border": "#141a1b",
+      "sidebar_highlight": "#313c3d",
+      "sidebar_highlight_text": "#f0eee2",
+      "ntp_background": "#1a2122",
+      "ntp_card_background": "#263031",
+      "ntp_text": "#e2e2d6"
+    },
+    "properties": {
+      "color_scheme": "dark"
+    }
+  }
+}

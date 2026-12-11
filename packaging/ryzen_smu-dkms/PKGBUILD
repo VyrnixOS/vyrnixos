@@ -1,0 +1,46 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# ryzen_smu kernel module as DKMS source, unchanged from upstream. AUR
+# exception (decision 2026-12-11): not in the Arch repositories; this
+# PKGBUILD is written from upstream's Makefile and dkms.conf, not from an
+# AUR template; built from source, signed with the VyrnixOS key.
+# Withdrawn if Arch takes it in.
+#
+# Upstream: the maintained fork github.com/amkillam/ryzen_smu. The original
+# (gitlab.com/leogx9r/ryzen_smu) stopped at v0.1.5 in 2022; ryzenadj 0.19
+# needs ryzen_smu 0.1.7 or later and names this fork. The fork has no tags,
+# so the source is a fixed commit with a checksum, which names the code as
+# exactly as a tag (pkgver: Makefile version, commits after the original's
+# last tag v0.1.5 and the commit).
+#
+# License: the module files (drv.c, smu.c, smu.h) name the SPDX identifier
+# GPL-2.0, which means GPL-2.0-only; the file LICENSE holds
+# the GPL 2 text. lib/ (GPL-3.0) and userspace/ are not packaged.
+
+pkgname=ryzen_smu-dkms
+_name=ryzen_smu
+pkgver=0.1.7.r29.gd298366
+pkgrel=1
+_commit=d2983668300dd2a598e5a7dc40e71ce0678cc270
+_dkmsver=0.1.7
+pkgdesc='Kernel module that exposes the SMU of AMD Ryzen processors (DKMS source)'
+arch=('any')
+url='https://github.com/amkillam/ryzen_smu'
+license=('GPL-2.0-only')
+depends=('dkms')
+makedepends=('git')
+provides=("ryzen_smu=$_dkmsver")
+source=("$_name::git+$url.git#commit=$_commit")
+sha256sums=('8644ea3330b6c96e0b0f97cab7b4e44ed7e1b420360b3217182a001b3677c09d')
+
+package() {
+  cd "$_name"
+  local d="$pkgdir/usr/src/$_name-$_dkmsver"
+  install -Dm644 -t "$d" Makefile drv.c smu.c smu.h
+  # as upstream's "make dkms-install" does: fill in version and flags
+  sed -e "s/@CFLGS@//" -e "s/@VERSION@/$_dkmsver/" dkms.conf > "$d/dkms.conf"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

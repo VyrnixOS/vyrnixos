@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS template for new users (package vyrnix-skel; the theme is vyrnix-rawtherapee-theme).
+# RawTherapee takes its defaults for every key not set here.
+
+[General]
+# the VyrnixOS theme from /usr/share/rawtherapee/themes/Vyrnix.css
+Theme=Vyrnix
+
+[GUI]
+# Preview background "middle grey" (RawTherapee's own choice 3) instead of
+# "theme-based", so photos are judged on neutral grey, not on Vyrnix grey.
+FrameColor=3

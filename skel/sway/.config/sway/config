@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS sway configuration (package vyrnix-skel). Read `man 5 sway`.
+#
+# Started by "vyrnix-session sway" (login screen, console). The parts:
+#   config.d/40-vyrnix-keys.conf    keys, written from the VyrnixOS key table
+#                                   (the same keys as i3, openbox, labwc)
+#   config.d/45-vyrnix-colors.conf  window colours from the Vyrnix palette
+#   config.d/50-vyrnix-theme.conf   borders, gaps, title font
+#   environment/                    variables, read by vyrnix-session
+#   autostart/                      start scripts, run by vyrnix-autostart
+# Own changes are best made in a new file config.d/60-mine.conf (later
+# files win) or in this file.
+
+set $mod Mod4
+
+# Drag floating windows with Super + left mouse button, resize with Super +
+# right mouse button.
+floating_modifier $mod normal
+
+# Resize mode (Super+R): arrows or H/J/K/L, Return or Escape to end.
+mode "resize" {
+    bindsym h resize shrink width 10px
+    bindsym j resize grow height 10px
+    bindsym k resize shrink height 10px
+    bindsym l resize grow width 10px
+    bindsym Left resize shrink width 10px
+    bindsym Down resize grow height 10px
+    bindsym Up resize shrink height 10px
+    bindsym Right resize grow width 10px
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+}
+
+# Keyboard: the layout comes from the XKB_DEFAULT_* variables
+# (/etc/profile.d/vyrnix-session.sh, from the system keyboard setting);
+# Num Lock on at start.
+input type:keyboard xkb_numlock enabled
+
+# Full-screen windows (games, videos) keep the screen from locking.
+for_window [all] inhibit_idle fullscreen
+
+include ~/.config/sway/config.d/*.conf
+# Arch's drop-ins (systemd user environment)
+include /etc/sway/config.d/*
+
+exec vyrnix-autostart sway

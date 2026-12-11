@@ -1,0 +1,28 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Background pictures of VyrnixOS (decision "Desktop-Unterbau", 2026-12-11):
+# /usr/share/backgrounds/vyrnix.jpg, used by the login screen
+# (vyrnix-greeter) and the window manager sessions (vyrnix-skel). Owned by
+# this package only; later picture series go here too. Sources are
+# backgrounds/ of the public repository at the release tag.
+
+pkgname=vyrnix-backgrounds
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='VyrnixOS background pictures'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+makedepends=('git')
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=backgrounds-v${pkgver}")
+sha256sums=('SKIP')
+
+package() {
+  local s="$srcdir/vyrnixos/backgrounds"
+  install -Dm644 "$s/vyrnix.jpg" "$pkgdir/usr/share/backgrounds/vyrnix.jpg"
+  install -Dm644 "$s/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$s/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

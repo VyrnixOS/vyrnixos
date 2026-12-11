@@ -18,9 +18,8 @@ VyrnixOS colour theme "Vyrnix" for Code - OSS (Arch package `code`).
   copies no other theme.
 - Window parts in the VyrnixOS greys, accent (buttons, active tab, badges,
   selection in lists) Vyrnix red, syntax in the light palette colours. The
-  integrated terminal uses the same colours as foot on VyrnixOS.
-- `settings.json` goes to `/etc/skel/.config/Code - OSS/User/` and only
-  selects the theme (`"workbench.colorTheme": "Vyrnix"`).
+  integrated terminal uses the same colours as alacritty on VyrnixOS.
+- The template for new users that selects the theme, `/etc/skel/.config/Code - OSS/User/settings.json`, is part of the package `vyrnix-skel` since version 0.1.1 of this package (source `skel/common/.config/Code - OSS/User/settings.json`).
 
 Existing users choose "Vyrnix" with File, Preferences, Theme, Color Theme
 (Ctrl+K Ctrl+T).

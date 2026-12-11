@@ -7,15 +7,16 @@
 # REUSE.toml der Dateien ermittelt, die tatsächlich im jeweiligen Paket landen.
 
 pkgbase=vyrnix-theme
-pkgname=(vyrnix-gtk-theme vyrnix-icon-theme vyrnix-qt-theme vyrnix-kde-theme vyrnix-openbox-theme
-         vyrnix-skel-common vyrnix-skel-sway vyrnix-skel-labwc vyrnix-skel-i3 vyrnix-skel-openbox)
-pkgver=0.3.1
+# The settings for new users (vyrnix-skel-*) moved to the package vyrnix-skel
+# (decision "Skel", 2026-12-11).
+pkgname=(vyrnix-gtk-theme vyrnix-icon-theme vyrnix-qt-theme vyrnix-kde-theme vyrnix-openbox-theme)
+pkgver=0.4.0
 pkgrel=1
 pkgdesc='Vyrnix theme for VyrnixOS'
 arch=('any')
 url='https://vyrnixos.org'
 license=('MIT')
-makedepends=('git' 'util-linux')   # util-linux: dependency of vyrnix-skel-common (split package, namcap)
+makedepends=('git')
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=theme-v${pkgver}")
 sha256sums=('SKIP')
@@ -109,131 +110,4 @@ package_vyrnix-openbox-theme() {
   local t="$srcdir/vyrnixos/theme/vyrnix-openbox-theme"
   install -Dm644 "$t/openbox-3/themerc" "$pkgdir/usr/share/themes/vyrnix-openbox-theme/openbox-3/themerc"
   _install_legal theme/vyrnix-openbox-theme
-}
-
-package_vyrnix-skel-common() {
-  pkgdesc='Vyrnix settings for new users shared by all window managers: GTK, Qt, terminals, notifications (/etc/skel)'
-  license=('MIT')
-  # bash: interpreter of waybar/scripts/clock.sh (namcap), util-linux: cal in clock.sh
-  # gsettings-desktop-schemas: owns org.gnome.desktop.interface, which the schema override sets
-  depends=('vyrnix-gtk-theme' 'vyrnix-icon-theme' 'vyrnix-qt-theme' 'vyrnix-kde-theme' 'bash' 'util-linux'
-           'gsettings-desktop-schemas')
-  optdepends=('foot: Wayland terminal (foot/foot.ini)'
-              'alacritty: X11 terminal (alacritty/alacritty.toml)'
-              'mako: Wayland notifications (mako/config)'
-              'dunst: X11 notifications (dunst/dunstrc)'
-              'waybar: panel of Sway and labwc (waybar/style.css, scripts/clock.sh)'
-              'wofi: program launcher of Sway and labwc (wofi/config, style.css)'
-              'swaylock: screen locker of Sway and labwc (swaylock/config)'
-              'qt5ct: Qt 5 theming (qt5ct.conf)'
-              'qt6ct: Qt 6 theming (qt6ct.conf)'
-              'carla: audio plugin host (falkTX/Carla2.conf: Qt palette instead of its own theme)'
-              'adwaita-fonts: Adwaita Sans/Mono fonts used by the configuration'
-              'adwaita-cursors: Adwaita cursor theme used by GTK settings'
-              'adwaita-icon-theme: fallback icons'
-              'gnome-themes-extra: Adwaita-dark for legacy GTK 2 applications')
-  backup=('etc/skel/.config/alacritty/alacritty.toml'
-          'etc/skel/.config/dunst/dunstrc'
-          'etc/skel/.config/falkTX/Carla2.conf'
-          'etc/skel/.config/foot/foot.ini'
-          'etc/skel/.config/gtk-3.0/settings.ini'
-          'etc/skel/.config/gtk-4.0/gtk.css'
-          'etc/skel/.config/gtk-4.0/settings.ini'
-          'etc/skel/.config/kdeglobals'
-          'etc/skel/.config/kdenliverc'
-          'etc/skel/.config/mako/config'
-          'etc/skel/.config/qt5ct/qt5ct.conf'
-          'etc/skel/.config/qt6ct/qt6ct.conf'
-          'etc/skel/.config/swaylock/config'
-          'etc/skel/.config/waybar/scripts/clock.sh'
-          'etc/skel/.config/waybar/style.css'
-          'etc/skel/.config/wofi/config'
-          'etc/skel/.config/wofi/style.css'
-          'etc/profile.d/vyrnix-session.sh')
-
-  local s="$srcdir/vyrnixos/skel/common"
-  _install_tree "$s/.config" "$pkgdir/etc/skel/.config"
-  # GSettings defaults (theme, icons, fonts) for GTK under Wayland; glib2's hook compiles them
-  install -Dm644 "$s/schemas/90_vyrnix-skel-common.gschema.override" \
-    "$pkgdir/usr/share/glib-2.0/schemas/90_vyrnix-skel-common.gschema.override"
-  # Qt platform theme and Wayland keyboard layout for every session (greetd reads /etc/profile)
-  install -Dm644 "$s/profile.d/vyrnix-session.sh" "$pkgdir/etc/profile.d/vyrnix-session.sh"
-  _install_legal skel/common
-}
-
-package_vyrnix-skel-sway() {
-  pkgdesc='Vyrnix Sway session configuration for new users: window colours, gaps, waybar (/etc/skel)'
-  license=('MIT')
-  depends=('vyrnix-skel-common')
-  optdepends=('sway: Wayland compositor the configuration is made for'
-              'waybar: status bar (waybar/config.jsonc)')
-  backup=('etc/skel/.config/sway/config.d/50-vyrnix-theme.conf'
-          'etc/skel/.config/waybar/config.jsonc')
-
-  _install_tree "$srcdir/vyrnixos/skel/sway/.config" "$pkgdir/etc/skel/.config"
-  _install_legal skel/sway
-}
-
-package_vyrnix-skel-labwc() {
-  pkgdesc='Vyrnix labwc session configuration for new users: theme, keys, menu, autostart, waybar (/etc/skel)'
-  license=('MIT')
-  depends=('vyrnix-skel-common' 'vyrnix-openbox-theme')
-  optdepends=('labwc: Wayland compositor the configuration is made for'
-              'waybar: panel (waybar/labwc.jsonc)'
-              'swaybg: background (autostart)'
-              'swayidle: lock after 10 minutes (autostart)'
-              'polkit-gnome: password dialog for administrator actions (autostart)'
-              'dex: programs from /etc/xdg/autostart (autostart)'
-              'vyrnix-greeter: the background picture /usr/share/backgrounds/vyrnix/1.jpg')
-  backup=('etc/skel/.config/labwc/autostart'
-          'etc/skel/.config/labwc/menu.xml'
-          'etc/skel/.config/labwc/rc.xml'
-          'etc/skel/.config/waybar/labwc.css'
-          'etc/skel/.config/waybar/labwc.jsonc')
-
-  _install_tree "$srcdir/vyrnixos/skel/labwc/.config" "$pkgdir/etc/skel/.config"
-  _install_legal skel/labwc
-}
-
-package_vyrnix-skel-i3() {
-  pkgdesc='Vyrnix i3 session configuration for new users: colours, bar, keys (/etc/skel)'
-  license=('BSD-3-Clause' 'MIT')
-  depends=('vyrnix-skel-common')
-  optdepends=('i3-wm: X11 window manager the configuration is made for'
-              'i3status: status line (i3status/config)'
-              'i3lock: screen locker'
-              'xss-lock: lock before suspend'
-              'dmenu: program launcher'
-              'feh: background picture'
-              'xorg-xsetroot: background colour without the picture'
-              'polkit-gnome: password dialog for administrator actions'
-              'vyrnix-greeter: the background picture /usr/share/backgrounds/vyrnix/1.jpg')
-  backup=('etc/skel/.config/i3/config'
-          'etc/skel/.config/i3status/config')
-
-  _install_tree "$srcdir/vyrnixos/skel/i3/.config" "$pkgdir/etc/skel/.config"
-  _install_legal skel/i3
-}
-
-package_vyrnix-skel-openbox() {
-  pkgdesc='Vyrnix Openbox session configuration for new users: theme, keys, menu, tint2 panel (/etc/skel)'
-  license=('GPL-2.0-or-later' 'MIT')
-  depends=('vyrnix-skel-common' 'vyrnix-openbox-theme')
-  optdepends=('openbox: X11 window manager the configuration is made for'
-              'tint2: panel (tint2/tint2rc)'
-              'dmenu: program launcher'
-              'i3lock: screen locker'
-              'xss-lock: lock before suspend'
-              'feh: background picture'
-              'xorg-xsetroot: background colour without the picture'
-              'obconf-qt: Openbox settings (menu)'
-              'polkit-gnome: password dialog for administrator actions'
-              'vyrnix-greeter: the background picture /usr/share/backgrounds/vyrnix/1.jpg')
-  backup=('etc/skel/.config/openbox/autostart'
-          'etc/skel/.config/openbox/menu.xml'
-          'etc/skel/.config/openbox/rc.xml'
-          'etc/skel/.config/tint2/tint2rc')
-
-  _install_tree "$srcdir/vyrnixos/skel/openbox/.config" "$pkgdir/etc/skel/.config"
-  _install_legal skel/openbox
 }

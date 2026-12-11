@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+
+post_install() {
+  echo ":: vyrnix-module-amd-mobile: ryzen_smu loads and ryzenadj --max-performance"
+  echo "   runs at the next boot and after every wake-up. Power limits stay as the"
+  echo "   firmware sets them. Log: journalctl -u vyrnix-ryzenadj"
+}

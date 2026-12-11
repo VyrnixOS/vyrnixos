@@ -1,0 +1,74 @@
+/*
+ * SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+ * SPDX-License-Identifier: MIT
+ */
+
+/* rofi theme Vyrnix (package vyrnix-skel), the look of the earlier wofi
+ * launcher: dark rounded box, red accent. Colours from colors.rasi, which
+ * tools/vyrnix_desktop.py writes from the Vyrnix palette. */
+
+@import "colors.rasi"
+
+* {
+    background-color: transparent;
+    text-color: @vyrnix-foreground;
+}
+
+window {
+    width: 560px;
+    background-color: @vyrnix-background-alt;
+    border: 1px;
+    border-color: @vyrnix-surface-alt;
+    border-radius: 12px;
+    padding: 12px;
+}
+
+mainbox {
+    spacing: 10px;
+    children: [ inputbar, listview ];
+}
+
+inputbar {
+    padding: 8px 12px;
+    background-color: @vyrnix-surface;
+    border-radius: 8px;
+    children: [ prompt, entry ];
+    spacing: 8px;
+}
+
+prompt {
+    text-color: @vyrnix-accent-light;
+}
+
+entry {
+    placeholder: "";
+    cursor-color: @vyrnix-accent-light;
+}
+
+listview {
+    lines: 8;
+    columns: 1;
+    fixed-height: false;
+    scrollbar: false;
+    spacing: 2px;
+}
+
+element {
+    padding: 6px 10px;
+    border-radius: 8px;
+    spacing: 10px;
+}
+
+element selected.normal, element selected.active {
+    background-color: @vyrnix-surface-alt;
+    text-color: @vyrnix-foreground-bright;
+}
+
+element-icon {
+    size: 20px;
+}
+
+element-text {
+    text-color: inherit;
+    vertical-align: 0.5;
+}

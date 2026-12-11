@@ -18,9 +18,7 @@ VyrnixOS theme for darktable 5.6 (Arch package `darktable`).
   grey. A tinted surround changes how colours in a photo are judged;
   `darktable.css` itself notes that the darkroom background must be middle
   grey. The red, green and blue of graphs keep their meaning too.
-- `darktablerc-common` goes to `/etc/skel/.config/darktable/` and only selects
-  the theme (`ui_last/theme=vyrnix`). darktable adds its defaults for the
-  rest.
+- The template for new users that selects the theme, `/etc/skel/.config/darktable/darktablerc-common`, is part of the package `vyrnix-skel` since version 0.1.1 of this package (source `skel/common/.config/darktable/darktablerc-common`).
 
 Existing users choose the theme in darktable's preferences (General, Theme)
 or set `ui_last/theme=vyrnix` in `~/.config/darktable/darktablerc-common`

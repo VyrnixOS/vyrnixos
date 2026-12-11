@@ -44,7 +44,7 @@ _suffix=
 
 pkgbase=linux-vyrnix$_suffix
 pkgver=7.3.7
-pkgrel=2
+pkgrel=3
 _extra=
 [[ $_o3 = yes ]] && _extra+=', -O3'
 [[ $_nrcpus = 8192 ]] && _extra+=', 8192 CPUs'
@@ -224,13 +224,16 @@ build() {
 _package() {
   pkgdesc="The $pkgdesc kernel and modules"
   # vyrnix-settings: the run-time settings every VyrnixOS kernel pulls in
-  # (decision 2026-12-08); measuring without them means removing the
-  # package, which then needs pacman -Rdd.
+  # (decision 2026-12-08, all tuning active with the kernel: decision
+  # 2026-12-11); measuring without them means removing the package, which
+  # then needs pacman -Rdd. vyrnix-hwdetect: names the hardware modules
+  # after kernel updates and installs them on the first boot (2026-12-11).
   depends=(
     coreutils
     initramfs
     kmod
     vyrnix-settings
+    vyrnix-hwdetect
   )
   optdepends=(
     "$pkgbase-headers: headers and scripts for building modules"

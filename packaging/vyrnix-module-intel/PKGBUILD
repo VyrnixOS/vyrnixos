@@ -1,0 +1,44 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS hardware modules for Intel (work order 2026-12-11-vyrnixos-system,
+# part B1). CPU and GPU part, picked by vyrnix-hwdetect.
+# No Xorg drop-in: Arch's modesetting driver (xorg-server 21.1) has no
+# TearFree, and the VyrnixOS X11 sessions run picom with vsync (decision
+# 2026-12-11); xf86-video-intel is not used.
+
+pkgbase=vyrnix-module-intel
+pkgname=('vyrnix-module-intel-cpu' 'vyrnix-module-intel-gpu')
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='VyrnixOS hardware modules for Intel processors and graphics'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+makedepends=('git')
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=modules-v${pkgver}")
+sha256sums=('SKIP')
+
+_common() {
+  install -Dm644 "$srcdir/vyrnixos/modules/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$srcdir/vyrnixos/modules/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}
+
+package_vyrnix-module-intel-cpu() {
+  pkgdesc='VyrnixOS hardware module: Intel processor (microcode, thermald)'
+  depends=('intel-ucode' 'thermald')
+  # thermald keeps the CPU below its thermal limits before the firmware
+  # throttles hard (heat protection without TLP, decision 2026-12-11).
+  # Enabled through a link of this package; Arch's unit stays unchanged.
+  install -dm755 "$pkgdir/usr/lib/systemd/system/multi-user.target.wants"
+  ln -s ../thermald.service "$pkgdir/usr/lib/systemd/system/multi-user.target.wants/thermald.service"
+  _common
+}
+
+package_vyrnix-module-intel-gpu() {
+  pkgdesc='VyrnixOS hardware module: Intel graphics (Mesa, Vulkan, video)'
+  depends=('linux-firmware-intel' 'mesa' 'vulkan-intel' 'intel-media-driver')
+  _common
+}

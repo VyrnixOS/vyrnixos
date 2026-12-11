@@ -5,7 +5,7 @@
 [General]
 font=Adwaita Sans,8.64,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 fixed=Adwaita Mono,9.6,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
-TerminalApplication=foot
+TerminalApplication=alacritty
 ColorScheme=Vyrnix
 Name=Vyrnix
 shadeSortColumn=true

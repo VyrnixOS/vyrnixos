@@ -1,0 +1,23 @@
+/*
+SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+SPDX-License-Identifier: MIT
+
+VyrnixOS colours for waybar/style.css (package vyrnix-skel);
+written by tools/vyrnix_desktop.py from tools/palette.py, do not edit.
+*/
+@define-color background_deep #141a1b;
+@define-color background #1a2122;
+@define-color background_alt #1f2728;
+@define-color surface #263031;
+@define-color surface_alt #313c3d;
+@define-color border #4a5758;
+@define-color foreground #e2e2d6;
+@define-color foreground_bright #f0eee2;
+@define-color foreground_dim #a3aba8;
+@define-color muted #7a8687;
+@define-color accent #ab2b28;
+@define-color accent_light #e0524d;
+@define-color warning #c4622d;
+@define-color warning_light #e8874f;
+@define-color ok #b0bf58;
+@define-color notice #e6b84a;

@@ -11,7 +11,7 @@
 # vyrnix-bash-setup once.
 
 pkgname=vyrnix-bash
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='VyrnixOS bash setup: the behaviour and agnoster-style prompt of vyrnix-zsh, no framework'
 arch=('any')
@@ -31,7 +31,8 @@ depends=('bash>=5.3'                     # ${ cmd; } without a subshell
          'less' 'man-db')
 optdepends=('wl-clipboard: copypath, copyfile and Ctrl+O under Wayland'
             'vim: default editor (EDITOR, VISUAL)'
-            'sway: started by ~/.bash_profile after a text login on tty1')
+            'sway: started by ~/.bash_profile after a text login on tty1'
+            'vyrnix-desktop-common: vyrnix-session, which starts sway with the VyrnixOS session settings')
 install=vyrnix-bash.install
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=bash-v${pkgver}")

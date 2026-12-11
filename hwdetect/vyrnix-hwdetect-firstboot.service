@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Install the VyrnixOS hardware modules once, on the first boot with a
+# network (package vyrnix-hwdetect, work order 2026-12-11-vyrnixos-system,
+# part B2). On success vyrnix-hwdetect writes the marker below and the
+# unit never runs again; without network or when pacman fails it runs
+# again at the next boot. What happened is in the journal:
+#   journalctl -u vyrnix-hwdetect-firstboot
+# Run it again: delete the marker. Switch it off: systemctl mask.
+# Started through the package's link in multi-user.target.wants.
+[Unit]
+Description=VyrnixOS hardware modules (first boot)
+Documentation=man:pacman(8) https://vyrnixos.org
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/vyrnix/hwdetect-firstboot.done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/vyrnix-hwdetect --firstboot
+# pacman may take a while to download the drivers
+TimeoutStartSec=30min

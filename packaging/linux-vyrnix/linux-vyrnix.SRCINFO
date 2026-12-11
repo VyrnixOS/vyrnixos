@@ -1,7 +1,7 @@
 pkgbase = linux-vyrnix
 	pkgdesc = VyrnixOS (x86-64-v2, BORE scheduler)
 	pkgver = 7.3.7
-	pkgrel = 2
+	pkgrel = 3
 	url = https://vyrnixos.org
 	arch = x86_64
 	license = GPL-2.0-only WITH Linux-syscall-note
@@ -63,6 +63,7 @@ pkgname = linux-vyrnix
 	depends = initramfs
 	depends = kmod
 	depends = vyrnix-settings
+	depends = vyrnix-hwdetect
 	optdepends = linux-vyrnix-headers: headers and scripts for building modules
 	optdepends = linux-firmware: firmware images needed for some devices
 	optdepends = scx-scheds: to use sched-ext schedulers

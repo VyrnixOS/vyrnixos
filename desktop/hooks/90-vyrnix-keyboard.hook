@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# X11 keyboard layout from the console keymap (package
+# vyrnix-desktop-common; decision "Desktop-Unterbau", 2026-12-11): when
+# vyrnix-desktop-common is installed or xorg-server changes, write
+# /etc/X11/xorg.conf.d/00-keyboard.conf, but only if it does not exist yet
+# (a layout chosen with localectl or by hand stays). vyrnix-keyboard
+# without options writes it again.
+[Trigger]
+Operation = Install
+Type = Package
+Target = vyrnix-desktop-common
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = xorg-server
+
+[Action]
+Description = Setting the X11 keyboard layout from /etc/vconsole.conf (if not set)...
+When = PostTransaction
+Exec = /usr/bin/vyrnix-keyboard --if-missing

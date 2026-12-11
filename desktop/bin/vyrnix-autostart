@@ -1,0 +1,26 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-autostart <wm>: run the start scripts of a VyrnixOS window manager
+# session (package vyrnix-desktop-common). The window manager calls it once
+# when it has started (sway/i3: exec in the config; labwc: --startup;
+# openbox: --startup).
+#
+# Runs every file in ~/.config/<wm>/autostart/ in name order with sh, one
+# after the other (without that folder: the template in
+# /etc/skel/.config/<wm>/autostart/). A script that starts a program which
+# keeps running puts it in the background (program &), so the next script
+# does not wait. Files ending in .off or ~ are skipped: rename a script to
+# NAME.off to switch it off.
+set -u
+
+WM=${1:?usage: vyrnix-autostart sway|labwc|i3|openbox}
+dir=${XDG_CONFIG_HOME:-$HOME/.config}/$WM/autostart
+[ -d "$dir" ] || dir=/etc/skel/.config/$WM/autostart
+export VYRNIX_WM=$WM
+for f in "$dir"/*; do
+    [ -f "$f" ] || continue
+    case $f in *.off|*~) continue ;; esac
+    sh "$f" || echo "vyrnix-autostart: $f failed (exit $?)" >&2
+done

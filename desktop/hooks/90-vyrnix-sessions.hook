@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Login screen entries of the VyrnixOS window managers (package
+# vyrnix-desktop-common): rebuilt when one of them comes or goes, so the
+# login screen shows each installed window manager exactly once.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Package
+Target = sway
+Target = labwc
+Target = i3-wm
+Target = openbox
+Target = vyrnix-desktop-common
+
+[Action]
+Description = Updating the VyrnixOS login screen sessions...
+When = PostTransaction
+Exec = /usr/bin/vyrnix-sessions

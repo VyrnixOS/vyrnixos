@@ -7,8 +7,10 @@
 # that selects it. No file of Arch's obs-studio is changed. Sources are
 # theme/vyrnix-obs-theme/ of the public repository at the release tag.
 
+# Since 0.1.1 that template for new users is part of vyrnix-skel (decision
+# "Skel", 2026-12-11); this package holds the theme only.
 pkgname=vyrnix-obs-theme
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='VyrnixOS theme for OBS Studio'
 arch=('any')
@@ -17,8 +19,6 @@ license=('MIT')
 # the variant extends OBS's base theme Yami
 depends=('obs-studio')
 makedepends=('git')
-# templates in /etc/skel are configuration: local changes survive updates
-backup=('etc/skel/.config/obs-studio/user.ini')
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=obs-theme-v${pkgver}")
 sha256sums=('SKIP')
@@ -26,7 +26,6 @@ sha256sums=('SKIP')
 package() {
   local t="$srcdir/vyrnixos/theme/vyrnix-obs-theme"
   install -Dm644 "$t/Yami_Vyrnix.ovt" "$pkgdir/usr/share/obs/obs-studio/themes/Yami_Vyrnix.ovt"
-  install -Dm644 "$t/user.ini" "$pkgdir/etc/skel/.config/obs-studio/user.ini"
   install -Dm644 "$t/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 "$t/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
 }

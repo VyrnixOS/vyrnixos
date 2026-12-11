@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+version = 1
+
+# Templates whose programs read no comments or rewrite the file without them:
+# JSON (Code - OSS), OBS's user.ini (rewritten on every start), darktable
+# (key=value lines only).
+[[annotations]]
+path = ["common/.config/Code - OSS/User/settings.json",
+        "common/.config/obs-studio/user.ini",
+        "common/.config/darktable/darktablerc-common"]
+SPDX-FileCopyrightText = "2026 The VyrnixOS Authors <https://vyrnixos.org>"
+SPDX-License-Identifier = "MIT"

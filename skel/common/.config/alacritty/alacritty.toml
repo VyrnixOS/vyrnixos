@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
 # SPDX-License-Identifier: MIT
 #
-# alacritty – Vyrnix. The terminal of the X11 window managers (i3, Openbox);
-# same font, padding and colours as foot (~/.config/foot/foot.ini).
+# alacritty – Vyrnix (package vyrnix-skel). The terminal of all four VyrnixOS
+# window managers, Wayland and X11 (decision 2026-12-11).
 
 [window]
 padding = { x = 15, y = 15 }

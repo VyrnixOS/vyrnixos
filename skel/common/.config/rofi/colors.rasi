@@ -1,0 +1,25 @@
+/*
+SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+SPDX-License-Identifier: MIT
+
+VyrnixOS colours for rofi/vyrnix.rasi (package vyrnix-skel);
+written by tools/vyrnix_desktop.py from tools/palette.py, do not edit.
+*/
+* {
+    vyrnix-background-deep: #141a1b;
+    vyrnix-background: #1a2122;
+    vyrnix-background-alt: #1f2728;
+    vyrnix-surface: #263031;
+    vyrnix-surface-alt: #313c3d;
+    vyrnix-border: #4a5758;
+    vyrnix-foreground: #e2e2d6;
+    vyrnix-foreground-bright: #f0eee2;
+    vyrnix-foreground-dim: #a3aba8;
+    vyrnix-muted: #7a8687;
+    vyrnix-accent: #ab2b28;
+    vyrnix-accent-light: #e0524d;
+    vyrnix-warning: #c4622d;
+    vyrnix-warning-light: #e8874f;
+    vyrnix-ok: #b0bf58;
+    vyrnix-notice: #e6b84a;
+}
