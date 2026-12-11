@@ -456,6 +456,17 @@ report(f"vyrnix-desktop-common: {len(_deps)} Abhängigkeiten, jede in den Repos 
 _r = subprocess.run(["desktop/tests/run-tests.sh"], capture_output=True, text=True)
 report("vyrnix-desktop-common: Tests (Tastatur, Sitzungsliste, Autostart)", _r.returncode == 0,
        (_r.stdout.strip().splitlines() or [""])[-1])
+# package explanations: exactly the headings the web builder needs (tools/build-web.py, PKG_HEADINGS)
+_ph = {"en": ["In one sentence", "What it does", "Who needs it", "What changes on your system", "Upstream and license"],
+       "de": ["In einem Satz", "Was es macht", "Wer es braucht", "Was sich auf dem System ändert", "Herkunft und Lizenz"]}
+_badh = []
+for _f in sorted(glob.glob("docs/pakete/*.md")):
+    _lang = _f.rsplit(".", 2)[-2]
+    if _f.endswith((".de.md", ".en.md")) and not _f.split("/")[-1].startswith("index."):
+        _h = re.findall(r"^## (.+)$", open(_f).read(), re.M)
+        if _h != _ph[_lang]:
+            _badh.append(f"{_f}: {_h}")
+report("Paketerklärungen: Pflicht-Überschriften wie im Web-Builder", not _badh, str(_badh)[:300])
 print("-- Firefox- und Thunderbird-Theme (tools/vyrnix_mozilla.py check):")
 _r = subprocess.run([sys.executable, "tools/vyrnix_mozilla.py", "check"], capture_output=True, text=True)
 report("Mozilla-Themes aus palette.py erzeugt und aktuell", _r.returncode == 0, _r.stdout.strip()[:300])

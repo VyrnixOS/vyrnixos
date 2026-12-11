@@ -17,6 +17,16 @@ w /sys/devices/system/cpu/cpufreq/boost - - - - 1
 # others get no compaction at all).
 w /sys/kernel/mm/transparent_hugepage/defrag - - - - defer+madvise
 
+# Firmware power profile "performance" (decision 2026-12-11): on laptops
+# the firmware sets its power limits per profile and starts in "balanced";
+# on a Lenovo laptop with a Ryzen 5 PRO 4650U that means a sustained limit
+# (STAPM) of 12 W instead of 25 W. Same on mains
+# and battery, like the governor. "w-": systems without the file are
+# skipped, and systems whose firmware offers no "performance" (see
+# /sys/firmware/acpi/platform_profile_choices) only log a warning instead
+# of failing systemd-tmpfiles-setup.service.
+w- /sys/firmware/acpi/platform_profile - - - - performance
+
 # M8: MGLRU: keep the working set of the last 100 ms in memory, so that
 # under memory pressure the desktop does not thrash (default 0: off).
 w /sys/kernel/mm/lru_gen/min_ttl_ms - - - - 100

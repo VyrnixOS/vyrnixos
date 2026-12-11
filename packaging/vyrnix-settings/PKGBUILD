@@ -11,7 +11,7 @@
 # taken from the release tag, like the other packages.
 
 pkgname=vyrnix-settings
-pkgver=0.2.0
+pkgver=0.2.1
 pkgrel=1
 pkgdesc='VyrnixOS run-time settings: CPU performance, scheduler, memory and I/O tuning'
 arch=('any')
