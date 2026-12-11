@@ -16,7 +16,7 @@ in two files. Needs bash 5.3.
 | `/usr/share/vyrnix-bash/vyrnix.bash` | the configuration, updated by pacman |
 | `/usr/share/vyrnix-bash/prompt-agnoster.bash` | the prompt |
 | `/usr/share/vyrnix-bash/bashrc` | template `~/.bashrc`: loads `vyrnix.bash`, then `~/.bashrc.local` |
-| `/usr/share/vyrnix-bash/bash_profile` | template `~/.bash_profile`: loads `~/.bashrc`, starts Sway after a text login on tty1 |
+| `/usr/share/vyrnix-bash/bash_profile` | template `~/.bash_profile`: loads `~/.bashrc` (the login screen starts the session) |
 | `/usr/bin/vyrnix-bash-setup` | sets up a user (backs up the old `~/.bashrc`; `--chsh` makes bash the login shell) |
 | `/usr/lib/systemd/system/timers.target.d/vyrnix-bash-pkgfile.conf` | keeps the pkgfile database current (command-not-found) |
 

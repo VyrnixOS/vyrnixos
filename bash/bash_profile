@@ -2,16 +2,8 @@
 # SPDX-License-Identifier: MIT
 #
 # ~/.bash_profile (template from vyrnix-bash), read by login shells.
-# Loads ~/.bashrc like Arch's default and starts Sway after a text login on
-# tty1, like ~/.zprofile of vyrnix-zsh: through vyrnix-session
-# (vyrnix-desktop-common), else plain sway. Not used when a login screen
-# such as vyrnix-greeter starts the session.
+# Loads ~/.bashrc like Arch's default. Starts no session: the login screen
+# (vyrnix-greeter, greetd) does that (decision 2026-12-11). Up to
+# vyrnix-bash 0.1.1 this file started Sway after a text login on tty1.
 
 [[ -f ~/.bashrc ]] && . ~/.bashrc
-
-if [[ -z $WAYLAND_DISPLAY && -z $DISPLAY && $XDG_VTNR == 1 ]] && command -v sway >/dev/null; then
-  if command -v vyrnix-session >/dev/null; then
-    exec vyrnix-session sway
-  fi
-  exec sway
-fi

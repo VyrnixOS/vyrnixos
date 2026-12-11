@@ -10,7 +10,7 @@
 # of the public repository at the release tag.
 
 pkgname=vyrnix-skel
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=1
 pkgdesc='VyrnixOS settings for new users: all window managers, panels, launcher, terminal and program themes (/etc/skel)'
 arch=('any')
