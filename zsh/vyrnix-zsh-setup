@@ -50,7 +50,7 @@ if [[ -e $HOME/.zprofile ]]; then
   echo "✓ ~/.zprofile exists, left unchanged"
 else
   install -m644 "$share/zprofile" "$HOME/.zprofile"
-  echo "✓ ~/.zprofile installed (starts Sway on tty1)"
+  echo "✓ ~/.zprofile installed"
 fi
 
 current_shell=$(getent passwd "$USER" | cut -d: -f7)

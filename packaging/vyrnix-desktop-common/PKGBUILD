@@ -6,7 +6,8 @@
 # everything each of the four VyrnixOS sessions (sway, labwc, i3, Openbox)
 # needs, so a window manager runs completely as soon as it is installed. The
 # window managers themselves are chosen by the installer. No desktop
-# environment base (GNOME, Plasma), only gnome-keyring and polkit-gnome.
+# environment base (GNOME, Plasma), only gnome-keyring, polkit-gnome and
+# gsd-xsettings of gnome-settings-daemon (decision 2026-12-11).
 # Replaces the split package vyrnix-desktop (vyrnix-desktop-sway, -labwc,
 # -i3, -openbox of 2026-12-10). Own files: the session tools, login screen
 # entries and pacman hooks in desktop/ of the public repository at the
@@ -15,7 +16,7 @@
 # 2026-12-11, see the .install file); "systemctl disable UNIT" undoes it.
 
 pkgname=vyrnix-desktop-common
-pkgver=0.3.0
+pkgver=0.3.1
 pkgrel=1
 pkgdesc='VyrnixOS desktop base: themes, audio, devices, Xorg and Wayland, network, printing and helpers for all window manager sessions'
 arch=('any')
@@ -42,6 +43,9 @@ depends=(
   'xorg-server' 'xorg-xinit' 'xorg-xwayland' 'xorg-xset' 'xorg-xsetroot' 'mesa' 'vulkan-icd-loader'
   'xdg-desktop-portal' 'xdg-desktop-portal-wlr' 'xdg-desktop-portal-gtk' 'qt5-wayland' 'qt6-wayland'
   # system: keyring, password dialog, drives, network, Bluetooth, printing, scanning
+  # gnome-settings-daemon: only gsd-xsettings runs, in the X11 sessions
+  # (i3, Openbox: autostart/35-xsettings.sh of vyrnix-skel)
+  'gnome-settings-daemon'
   'polkit-gnome' 'gnome-keyring' 'seahorse' 'udisks2' 'gvfs' 'gvfs-afc' 'gvfs-smb'
   'networkmanager' 'network-manager-applet' 'nm-connection-editor'
   'bluez' 'bluez-utils' 'blueman'

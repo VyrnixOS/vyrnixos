@@ -86,7 +86,7 @@
         "exec": "$HOME/.config/waybar/scripts/gpu.sh",
         "return-type": "json",
         "interval": 2,
-        "tooltip": false
+        "tooltip": true
     },
     "network": {
         "format-wifi": "󰖩  {signalStrength}%",

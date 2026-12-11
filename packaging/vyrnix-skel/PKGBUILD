@@ -10,7 +10,7 @@
 # of the public repository at the release tag.
 
 pkgname=vyrnix-skel
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='VyrnixOS settings for new users: all window managers, panels, launcher, terminal and program themes (/etc/skel)'
 arch=('any')
@@ -56,6 +56,7 @@ backup=('etc/profile.d/vyrnix-session.sh'
         'etc/skel/.config/i3/autostart/10-dbus-environment.sh'
         'etc/skel/.config/i3/autostart/20-keyring.sh'
         'etc/skel/.config/i3/autostart/30-polkit.sh'
+        'etc/skel/.config/i3/autostart/35-xsettings.sh'
         'etc/skel/.config/i3/autostart/40-notifications.sh'
         'etc/skel/.config/i3/autostart/50-background.sh'
         'etc/skel/.config/i3/autostart/55-numlock.sh'
@@ -93,6 +94,7 @@ backup=('etc/profile.d/vyrnix-session.sh'
         'etc/skel/.config/openbox/autostart/10-dbus-environment.sh'
         'etc/skel/.config/openbox/autostart/20-keyring.sh'
         'etc/skel/.config/openbox/autostart/30-polkit.sh'
+        'etc/skel/.config/openbox/autostart/35-xsettings.sh'
         'etc/skel/.config/openbox/autostart/40-notifications.sh'
         'etc/skel/.config/openbox/autostart/50-background.sh'
         'etc/skel/.config/openbox/autostart/55-numlock.sh'

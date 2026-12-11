@@ -90,7 +90,9 @@ tooltip label {
 #custom-clock,
 #wireplumber,
 #cpu,
-#temperature,
+#custom-temperature,
+#custom-gpu,
+#network,
 #backlight,
 #battery,
 #tray {
@@ -113,7 +115,9 @@ tooltip label {
 
 #wireplumber:hover,
 #cpu:hover,
-#temperature:hover,
+#custom-temperature:hover,
+#custom-gpu:hover,
+#network:hover,
 #backlight:hover,
 #battery:hover,
 #custom-clock:hover {
@@ -126,7 +130,11 @@ tooltip label {
     color: alpha(@foreground, 0.45);
 }
 
-#temperature.critical {
+#network.disconnected {
+    color: alpha(@foreground, 0.45);
+}
+
+#custom-temperature.critical {
     color: @foreground_bright;
     background: @warning;
 }

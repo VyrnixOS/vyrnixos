@@ -24,21 +24,21 @@ R=$T/desktop-amd-nvidia; mkdir -p "$R"
 hwmon 0 nvme 40000; hwmon 1 k10temp 61250
 card 0 0x10de; bat hidpp_battery_0 80 Discharging Device
 expect "desktop: k10temp, not nvme" temperature.sh "󰔏  61°C"
-expect "desktop: NVIDIA without nvidia-smi load" gpu.sh "󰢮  NVIDIA"
+expect "desktop: NVIDIA without nvidia-smi load" gpu.sh "󰢮"
 expect "desktop: mouse battery ignored" battery.sh ""
 
 R=$T/intel-notebook; mkdir -p "$R"
 hwmon 0 acpitz 45000; hwmon 2 coretemp 52000
 card 0 0x8086; bat BAT0 35 Discharging
 expect "Intel notebook: coretemp before acpitz" temperature.sh "󰔏  52°C"
-expect "Intel notebook: Intel GPU" gpu.sh "󰢮  Intel"
+expect "Intel notebook: Intel GPU" gpu.sh "󰢮"
 expect "Intel notebook: battery 35 %" battery.sh "󰁼  35%"
 
 R=$T/amd-notebook; mkdir -p "$R"
 hwmon 3 amdgpu 50000; hwmon 4 k10temp 48000
 card 0 0x8086; card 1 0x1002 17; bat BAT1 100 Full
 expect "AMD notebook: k10temp" temperature.sh "󰔏  48°C"
-expect "two GPUs: the one with a load (AMD)" gpu.sh "󰢮  AMD 17%"
+expect "two GPUs: the one with a load (AMD)" gpu.sh "󰢮  17%"
 expect "battery full" battery.sh "󰚥  100%"
 
 R=$T/empty; mkdir -p "$R"

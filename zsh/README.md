@@ -16,7 +16,7 @@ files. A powerline prompt in the style of agnoster is included.
 | `/usr/share/vyrnix-zsh/vyrnix.zsh` | the configuration, updated by pacman |
 | `/usr/share/vyrnix-zsh/prompt-agnoster.zsh` | the prompt |
 | `/usr/share/vyrnix-zsh/zshrc`, `/etc/skel/.zshrc` | template `~/.zshrc`: loads `vyrnix.zsh`, then `~/.zshrc.local` |
-| `/usr/share/vyrnix-zsh/zprofile`, `/etc/skel/.zprofile` | starts Sway after a text login on tty1 |
+| `/usr/share/vyrnix-zsh/zprofile`, `/etc/skel/.zprofile` | empty template for login shells (the login screen starts the session) |
 | `/usr/bin/vyrnix-zsh-setup` | sets up an existing user (backs up the old `~/.zshrc`, offers `chsh`) |
 
 New users get `.zshrc` and `.zprofile` from `/etc/skel`. Existing users run
