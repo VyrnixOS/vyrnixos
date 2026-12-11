@@ -6,6 +6,25 @@
 # ufw cannot load its rules; a marker file lets
 # vyrnix-ufw-firstboot.service do it at the first boot.
 # AppArmor loads its profiles at the next boot (apparmor.service).
+#
+# Arch's tar profile is switched off once, the way aa-disable does it: a
+# link in /etc/apparmor.d/disable/, which apparmor_parser skips. The
+# profile allows every file access ("file rwl /**") and only limits the
+# network, yet it made "tar -cf /dev/null /usr/include" 31 % slower on the
+# test laptop (202 -> 265 ms; decision 2026-12-11, docs/projekt/
+# messwerte-kernel.md). The link is not a package file, so an admin who
+# runs "aa-enforce tar" keeps the profile across updates.
+
+vyrnix_disable_tar() {
+  [ -e etc/apparmor.d/tar ] || return 0
+  [ -e etc/apparmor.d/disable/tar ] || ln -s ../tar etc/apparmor.d/disable/tar
+  # unload it now if the running kernel has it (not in a chroot)
+  if grep -q '^tar (' sys/kernel/security/apparmor/profiles 2>/dev/null; then
+    apparmor_parser -R etc/apparmor.d/tar >/dev/null 2>&1 || true
+  fi
+  echo "    AppArmor profile of GNU tar switched off (31 % slower, little gain);"
+  echo "    back: sudo aa-enforce /etc/apparmor.d/tar"
+}
 
 post_install() {
   echo "==> vyrnix-security: AppArmor and the ufw firewall"
@@ -16,6 +35,7 @@ post_install() {
   else
     usr/lib/vyrnix-security/vyrnix-ufw-enable
   fi
+  vyrnix_disable_tar
   cat <<'MSG'
     AppArmor loads Arch's profiles from the next boot on (sudo aa-status).
     Arch's fallback kernel "linux" needs the option
@@ -27,6 +47,17 @@ post_install() {
 MSG
 }
 
+post_upgrade() {
+  # once, for systems that had 0.1.0 (without the tar link)
+  if [ "$(vercmp "$2" 0.1.1)" -lt 0 ]; then
+    vyrnix_disable_tar
+  fi
+}
+
 post_remove() {
+  # our tar link goes with the package; Arch's profile is active again
+  # from the next boot
+  [ -L etc/apparmor.d/disable/tar ] && [ "$(readlink etc/apparmor.d/disable/tar)" = ../tar ] \
+    && rm -f etc/apparmor.d/disable/tar
   rm -rf var/lib/vyrnix-security
 }

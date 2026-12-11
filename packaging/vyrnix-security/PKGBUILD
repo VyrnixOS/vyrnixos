@@ -8,11 +8,12 @@
 # packages and their files stay unchanged: Arch's profiles in Arch's modes,
 # ufw's default rules (incoming denied, outgoing allowed, multicast mDNS
 # allowed). The package adds the boot links, the lsm= option for Arch's
-# fallback kernel and switches ufw on once at installation. Every file is
+# fallback kernel, switches ufw on once at installation and switches
+# Arch's tar profile off once (see vyrnix-security.install). Every file is
 # described in security/README.md.
 
 pkgname=vyrnix-security
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='VyrnixOS security defaults: AppArmor with Arch profiles and the ufw firewall, on from the start'
 arch=('any')
