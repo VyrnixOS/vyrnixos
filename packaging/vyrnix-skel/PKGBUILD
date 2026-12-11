@@ -10,7 +10,7 @@
 # of the public repository at the release tag.
 
 pkgname=vyrnix-skel
-pkgver=0.1.3
+pkgver=0.1.4
 pkgrel=1
 pkgdesc='VyrnixOS settings for new users: all window managers, panels, launcher, terminal and program themes (/etc/skel)'
 arch=('any')
@@ -63,6 +63,7 @@ backup=('etc/profile.d/vyrnix-session.sh'
         'etc/skel/.config/i3/autostart/60-picom.sh'
         'etc/skel/.config/i3/autostart/65-bar.sh'
         'etc/skel/.config/i3/autostart/70-lock.sh'
+        'etc/skel/.config/i3/autostart/75-screen-off.sh'
         'etc/skel/.config/i3/autostart/90-xdg-autostart.sh'
         'etc/skel/.config/i3/config'
         'etc/skel/.config/i3/config.d/40-vyrnix-keys.conf'
@@ -82,6 +83,7 @@ backup=('etc/profile.d/vyrnix-session.sh'
         'etc/skel/.config/labwc/autostart/50-background.sh'
         'etc/skel/.config/labwc/autostart/60-bar.sh'
         'etc/skel/.config/labwc/autostart/70-idle.sh'
+        'etc/skel/.config/labwc/autostart/75-screen-off.sh'
         'etc/skel/.config/labwc/autostart/90-xdg-autostart.sh'
         'etc/skel/.config/labwc/environment/10-vyrnix-performance.conf'
         'etc/skel/.config/labwc/environment/20-vyrnix-theme.conf'
@@ -101,6 +103,7 @@ backup=('etc/profile.d/vyrnix-session.sh'
         'etc/skel/.config/openbox/autostart/60-picom.sh'
         'etc/skel/.config/openbox/autostart/65-bar.sh'
         'etc/skel/.config/openbox/autostart/70-lock.sh'
+        'etc/skel/.config/openbox/autostart/75-screen-off.sh'
         'etc/skel/.config/openbox/autostart/90-xdg-autostart.sh'
         'etc/skel/.config/openbox/environment/10-vyrnix-performance.conf'
         'etc/skel/.config/openbox/environment/20-vyrnix-theme.conf'

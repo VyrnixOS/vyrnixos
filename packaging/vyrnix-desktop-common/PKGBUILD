@@ -16,7 +16,7 @@
 # 2026-12-11, see the .install file); "systemctl disable UNIT" undoes it.
 
 pkgname=vyrnix-desktop-common
-pkgver=0.3.1
+pkgver=0.3.2
 pkgrel=1
 pkgdesc='VyrnixOS desktop base: themes, audio, devices, Xorg and Wayland, network, printing and helpers for all window manager sessions'
 arch=('any')
@@ -54,7 +54,8 @@ depends=(
   'xdg-user-dirs' 'xdg-utils' 'libnotify'
   # what the four session configurations call (vyrnix-skel)
   'rofi' 'alacritty' 'dunst' 'dex' 'brightnessctl' 'numlockx' 'playerctl' 'pavucontrol'
-  'waybar' 'swaybg' 'swayidle' 'swaylock' 'grim' 'slurp' 'swappy' 'wl-clipboard' 'autotiling'
+  # wlopm: switches the screens off under labwc (autostart/75-screen-off.sh)
+  'waybar' 'swaybg' 'swayidle' 'swaylock' 'wlopm' 'grim' 'slurp' 'swappy' 'wl-clipboard' 'autotiling'
   'polybar' 'picom' 'feh' 'maim' 'slop' 'xclip' 'i3lock' 'xss-lock'
   # files and small tools
   'nautilus' 'nautilus-python' 'nautilus-open-any-terminal' 'sushi' 'file-roller'
