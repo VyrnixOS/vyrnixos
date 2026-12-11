@@ -154,7 +154,7 @@ def render_doc(binds, lang):
 
 
 WHY_DE = {
-    "openbox and labwc have 4 desktops (their default)": "openbox und labwc haben 4 Arbeitsflächen (ihre Voreinstellung)",
+    "openbox and labwc have 4 desktops (rc.xml)": "openbox und labwc haben 4 Arbeitsflächen (rc.xml)",
     "tiling only": "nur bei kachelnden Fenstermanagern",
     "sway and i3 switch with Super+arrows/HJKL": "sway und i3 wechseln mit Super+Pfeiltasten/HJKL",
 }

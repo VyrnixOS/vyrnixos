@@ -11,4 +11,14 @@
 # VyrnixOS. Not under sway or labwc: there it only serves Xwayland when
 # the compositor is Mutter.
 [ -x /usr/lib/gsd-xsettings ] || exit 0
+# One gsd-xsettings per user: it owns a name on the user's D-Bus, which all
+# sessions share. One left over from an earlier X11 session keeps that name,
+# the new one then exits at once and this session has no XSETTINGS manager
+# (seen 2026-12-11: Openbox after i3). End the old one first, wait up to 2 s.
+if pkill -u "$(id -u)" -x gsd-xsettings; then
+    i=0
+    while pgrep -u "$(id -u)" -x gsd-xsettings >/dev/null && [ "$i" -lt 20 ]; do
+        sleep 0.1; i=$((i + 1))
+    done
+fi
 /usr/lib/gsd-xsettings >/dev/null 2>&1 &

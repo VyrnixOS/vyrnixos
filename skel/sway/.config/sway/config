@@ -38,6 +38,10 @@ mode "resize" {
 # Num Lock on at start.
 input type:keyboard xkb_numlock enabled
 
+# Background: swaybg is started by autostart/50-background.sh (the same
+# script as in labwc); "-" keeps sway from starting a second, empty one.
+swaybg_command -
+
 # Full-screen windows (games, videos) keep the screen from locking.
 for_window [all] inhibit_idle fullscreen
 

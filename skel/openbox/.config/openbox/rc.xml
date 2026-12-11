@@ -141,10 +141,12 @@ vyrnix-skel-openbox, marked "VyrnixOS:". Everything else is unchanged.
   <number>4</number>
   <firstdesk>1</firstdesk>
   <names>
-    <!-- set names up here if you want to, like this:
-    <name>desktop 1</name>
-    <name>desktop 2</name>
-    -->
+    <!-- VyrnixOS: named 1 to 4, as the workspaces in the other sessions
+         (without names openbox shows "desktop 1" ...) -->
+    <name>1</name>
+    <name>2</name>
+    <name>3</name>
+    <name>4</name>
   </names>
   <popupTime>875</popupTime>
   <!-- The number of milliseconds to show the popup for when switching

@@ -14,6 +14,18 @@ the default key and mouse bindings stay (<default />).
     <gap>6</gap>
   </core>
 
+  <!-- four workspaces named 1 to 4, as in the other VyrnixOS sessions and
+       for the keys Super+1..4 below; labwc alone has one ("Workspace" in
+       the UI language) -->
+  <desktops>
+    <names>
+      <name>1</name>
+      <name>2</name>
+      <name>3</name>
+      <name>4</name>
+    </names>
+  </desktops>
+
   <theme>
     <!-- /usr/share/themes/vyrnix-openbox-theme (vyrnix-openbox-theme) -->
     <name>vyrnix-openbox-theme</name>

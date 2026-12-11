@@ -189,7 +189,7 @@ de = "Zu Arbeitsfläche 5"
 tiling = "workspace number 5"
 floating = "GoToDesktop to=5"
 only = ["sway", "i3"]
-why = "openbox and labwc have 4 desktops (their default)"
+why = "openbox and labwc have 4 desktops (rc.xml)"
 
 [[bind]]
 keys = "Super+6"
@@ -198,7 +198,7 @@ de = "Zu Arbeitsfläche 6"
 tiling = "workspace number 6"
 floating = "GoToDesktop to=6"
 only = ["sway", "i3"]
-why = "openbox and labwc have 4 desktops (their default)"
+why = "openbox and labwc have 4 desktops (rc.xml)"
 
 [[bind]]
 keys = "Super+7"
@@ -207,7 +207,7 @@ de = "Zu Arbeitsfläche 7"
 tiling = "workspace number 7"
 floating = "GoToDesktop to=7"
 only = ["sway", "i3"]
-why = "openbox and labwc have 4 desktops (their default)"
+why = "openbox and labwc have 4 desktops (rc.xml)"
 
 [[bind]]
 keys = "Super+8"
@@ -216,7 +216,7 @@ de = "Zu Arbeitsfläche 8"
 tiling = "workspace number 8"
 floating = "GoToDesktop to=8"
 only = ["sway", "i3"]
-why = "openbox and labwc have 4 desktops (their default)"
+why = "openbox and labwc have 4 desktops (rc.xml)"
 
 [[bind]]
 keys = "Super+9"
@@ -225,7 +225,7 @@ de = "Zu Arbeitsfläche 9"
 tiling = "workspace number 9"
 floating = "GoToDesktop to=9"
 only = ["sway", "i3"]
-why = "openbox and labwc have 4 desktops (their default)"
+why = "openbox and labwc have 4 desktops (rc.xml)"
 
 [[bind]]
 keys = "Super+0"
@@ -234,7 +234,7 @@ de = "Zu Arbeitsfläche 10"
 tiling = "workspace number 10"
 floating = "GoToDesktop to=10"
 only = ["sway", "i3"]
-why = "openbox and labwc have 4 desktops (their default)"
+why = "openbox and labwc have 4 desktops (rc.xml)"
 
 [[bind]]
 keys = "Super+Shift+1"
@@ -271,7 +271,7 @@ de = "Fenster auf Arbeitsfläche 5 schieben"
 tiling = "move container to workspace number 5"
 floating = "SendToDesktop to=5 follow=no"
 only = ["sway", "i3"]
-why = "openbox and labwc have 4 desktops (their default)"
+why = "openbox and labwc have 4 desktops (rc.xml)"
 
 [[bind]]
 keys = "Super+Shift+6"
@@ -280,7 +280,7 @@ de = "Fenster auf Arbeitsfläche 6 schieben"
 tiling = "move container to workspace number 6"
 floating = "SendToDesktop to=6 follow=no"
 only = ["sway", "i3"]
-why = "openbox and labwc have 4 desktops (their default)"
+why = "openbox and labwc have 4 desktops (rc.xml)"
 
 [[bind]]
 keys = "Super+Shift+7"
@@ -289,7 +289,7 @@ de = "Fenster auf Arbeitsfläche 7 schieben"
 tiling = "move container to workspace number 7"
 floating = "SendToDesktop to=7 follow=no"
 only = ["sway", "i3"]
-why = "openbox and labwc have 4 desktops (their default)"
+why = "openbox and labwc have 4 desktops (rc.xml)"
 
 [[bind]]
 keys = "Super+Shift+8"
@@ -298,7 +298,7 @@ de = "Fenster auf Arbeitsfläche 8 schieben"
 tiling = "move container to workspace number 8"
 floating = "SendToDesktop to=8 follow=no"
 only = ["sway", "i3"]
-why = "openbox and labwc have 4 desktops (their default)"
+why = "openbox and labwc have 4 desktops (rc.xml)"
 
 [[bind]]
 keys = "Super+Shift+9"
@@ -307,7 +307,7 @@ de = "Fenster auf Arbeitsfläche 9 schieben"
 tiling = "move container to workspace number 9"
 floating = "SendToDesktop to=9 follow=no"
 only = ["sway", "i3"]
-why = "openbox and labwc have 4 desktops (their default)"
+why = "openbox and labwc have 4 desktops (rc.xml)"
 
 [[bind]]
 keys = "Super+Shift+0"
@@ -316,7 +316,7 @@ de = "Fenster auf Arbeitsfläche 10 schieben"
 tiling = "move container to workspace number 10"
 floating = "SendToDesktop to=10 follow=no"
 only = ["sway", "i3"]
-why = "openbox and labwc have 4 desktops (their default)"
+why = "openbox and labwc have 4 desktops (rc.xml)"
 
 # --- tiling (sway and i3 only; openbox and labwc place windows freely) -----
 
