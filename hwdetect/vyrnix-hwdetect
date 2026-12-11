@@ -3,22 +3,23 @@
 # SPDX-License-Identifier: MIT
 #
 # vyrnix-hwdetect: detect CPU and GPU and name the VyrnixOS hardware module
-# packages that fit (work order 2026-12-11-vyrnixos-system, part B2).
+# packages that fit (work order 2026-12-11-vyrnixos-system, part B2), plus
+# the one ONNX Runtime build for the strongest GPU (decision 2026-12-11).
 # Needs only what the Arch package "base" brings (bash, coreutils, pacman),
 # so it also runs in the live system. Reads /proc and /sys, never pciutils.
 #
 #   vyrnix-hwdetect                 show hardware and modules
 #   vyrnix-hwdetect --json          the same as JSON (for the installer)
 #   vyrnix-hwdetect --hint          only missing modules (pacman hook)
-#   vyrnix-hwdetect --install       install missing modules (root) and
-#                                   write the ROCm override file
+#   vyrnix-hwdetect --install       install missing modules and ONNX Runtime
+#                                   (root) and write the ROCm override file
 #   vyrnix-hwdetect --firstboot     --install without questions; sets the
 #                                   marker /var/lib/vyrnix/hwdetect-firstboot.done
 #   --root DIR                      read DIR/proc, DIR/sys, DIR/var/lib/pacman
 #                                   and write into DIR/etc (tests, chroot)
 set -uo pipefail
 
-VERSION=0.1.0
+VERSION=0.1.1
 ROOT=""
 MODE=show
 YES=0
@@ -205,6 +206,31 @@ is_installed() {
 MISSING=()
 for m in "${MODULES[@]}"; do is_installed "$m" || MISSING+=("$m"); done
 
+# --- ONNX Runtime ------------------------------------------------------
+# Arch builds ONNX Runtime per accelerator (onnxruntime-cpu, -rocm, -cuda
+# and the AVX2 builds -opt-rocm, -opt-cuda); all provide and conflict with
+# "onnxruntime", so a system can have only one. A package cannot choose by
+# hardware, and machines with two GPUs get two modules, so the choice is
+# made here (decision 2026-12-11): the strongest GPU wins. A supported
+# NVIDIA GPU gets CUDA, else an AMD GPU gets ROCm, else the CPU build.
+if [[ " ${MODULES[*]} " == *" vyrnix-module-nvidia "* ]]; then ONNX=onnxruntime-cuda
+elif [[ " ${MODULES[*]} " == *" vyrnix-module-amd-gpu "* ]]; then ONNX=onnxruntime-rocm
+else ONNX=onnxruntime-cpu
+fi
+# installed build: the wanted one (its -opt- twin counts as the same), or
+# another one that would have to be swapped
+ONNX_STATE=missing ONNX_OTHER=""
+for b in onnxruntime-cpu onnxruntime-rocm onnxruntime-cuda onnxruntime-opt-rocm onnxruntime-opt-cuda; do
+    is_installed "$b" || continue
+    if [ "$b" = "$ONNX" ] || [ "$b" = "${ONNX/onnxruntime-/onnxruntime-opt-}" ]; then
+        ONNX_STATE=installed
+    else
+        ONNX_OTHER=$b
+    fi
+done
+[ $ONNX_STATE = installed ] && ONNX_OTHER=""
+[ -n "$ONNX_OTHER" ] && ONNX_STATE=other
+
 # --- output ------------------------------------------------------------
 json_str() { local s=${1//\\/\\\\}; s=${s//\"/\\\"}; printf '"%s"' "$s"; }
 
@@ -226,8 +252,13 @@ show() {
             if is_installed "$m"; then echo "Module:  $m (installed)"; else echo "Module:  $m (missing)"; fi
         done
     fi
+    case $ONNX_STATE in
+        installed) echo "ONNX:    $ONNX (installed)" ;;
+        missing) echo "ONNX:    $ONNX (missing)" ;;
+        other) echo "ONNX:    $ONNX (installed: $ONNX_OTHER, swap with: sudo vyrnix-hwdetect --install)" ;;
+    esac
     local n; for n in "${NOTES[@]}"; do echo "Note:    $n"; done
-    if [ ${#MISSING[@]} -gt 0 ]; then echo; echo "Install: sudo vyrnix-hwdetect --install"; fi
+    if [ ${#MISSING[@]} -gt 0 ] || [ $ONNX_STATE != installed ]; then echo; echo "Install: sudo vyrnix-hwdetect --install"; fi
 }
 
 json() {
@@ -249,7 +280,8 @@ json() {
         [ $first = 1 ] || printf ','; first=0
         printf '{"name":%s,"installed":%s}' "$(json_str "$m")" "$(is_installed "$m" && echo true || echo false)"
     done
-    printf '],"rocm_override":%s,"notes":[' "$([ -n "$ROCM" ] && json_str "$ROCM" || echo null)"
+    printf '],"onnxruntime":{"package":%s,"state":%s,"other":%s}' "$(json_str $ONNX)" "$(json_str $ONNX_STATE)" "$([ -n "$ONNX_OTHER" ] && json_str $ONNX_OTHER || echo null)"
+    printf ',"rocm_override":%s,"notes":[' "$([ -n "$ROCM" ] && json_str "$ROCM" || echo null)"
     first=1
     for m in "${NOTES[@]}"; do [ $first = 1 ] || printf ','; first=0; json_str "$m"; done
     printf ']}\n'
@@ -280,13 +312,33 @@ case $MODE in
     hint)
         if [ ${#MISSING[@]} -gt 0 ]; then
             echo "VyrnixOS hardware modules missing: ${MISSING[*]}"
-            echo "Install them with: sudo vyrnix-hwdetect --install"
+        fi
+        case $ONNX_STATE in
+            missing) echo "ONNX Runtime for this hardware missing: $ONNX" ;;
+            other) echo "ONNX Runtime: $ONNX_OTHER installed, $ONNX fits this hardware better" ;;
+        esac
+        if [ ${#MISSING[@]} -gt 0 ] || [ $ONNX_STATE != installed ]; then
+            echo "Install with: sudo vyrnix-hwdetect --install"
         fi ;;
     install)
         [ "$(id -u)" = 0 ] || die "--install needs root (sudo vyrnix-hwdetect --install)"
         show
         echo
         rc=0
+        # ONNX Runtime: a missing build is installed with the modules. Swapping
+        # another build makes pacman ask whether to remove it; without
+        # questions (--firstboot, --yes) pacman would answer no and fail, so
+        # then the swap is only named.
+        case $ONNX_STATE in
+            missing) MISSING+=("$ONNX") ;;
+            other)
+                if [ $YES = 1 ]; then
+                    echo "ONNX Runtime: $ONNX_OTHER stays; to swap it for $ONNX run: sudo vyrnix-hwdetect --install"
+                else
+                    echo "ONNX Runtime: $ONNX replaces $ONNX_OTHER; pacman asks whether to remove it."
+                    MISSING+=("$ONNX")
+                fi ;;
+        esac
         if [ ${#MISSING[@]} -gt 0 ]; then
             args=(-S --needed)
             [ $YES = 1 ] && args+=(--noconfirm)

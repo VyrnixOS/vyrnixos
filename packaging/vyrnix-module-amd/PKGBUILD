@@ -6,11 +6,12 @@
 # part B1; decision 2026-12-11 "Hardware-Module und hwdetect"). Split in a
 # CPU, a mobile APU and a GPU part, so that mixed systems (AMD CPU with
 # NVIDIA GPU) get only what they need. vyrnix-hwdetect picks them.
-# Replaces vyrnix-gpu-amd from vyrnix-meta 0.1.0.
+# vyrnix-module-amd-gpu replaces vyrnix-gpu-amd from vyrnix-meta 0.1.0
+# (Ronny 2026-12-11: replaced on update, ROCm included; still experimental).
 
 pkgbase=vyrnix-module-amd
 pkgname=('vyrnix-module-amd-cpu' 'vyrnix-module-amd-mobile' 'vyrnix-module-amd-gpu')
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='VyrnixOS hardware modules for AMD processors and graphics'
 arch=('any')
@@ -53,12 +54,17 @@ package_vyrnix-module-amd-gpu() {
   pkgdesc='VyrnixOS hardware module: AMD graphics (Mesa, Vulkan, video, ROCm, Xorg TearFree)'
   # Video acceleration (VA-API) is part of mesa since libva-mesa-driver was
   # merged into it; Mesa 26 has no VDPAU driver any more. ROCm on every AMD
-  # GPU (decision 2026-12-11): OpenCL, HIP and ONNX Runtime; GPUs that
-  # Arch's ROCm has no code for get HSA_OVERRIDE_GFX_VERSION from
-  # vyrnix-hwdetect. onnxruntime-rocm, not -opt-rocm: the latter needs AVX2.
+  # GPU (decision 2026-12-11): OpenCL and HIP; GPUs that Arch's ROCm has no
+  # code for get HSA_OVERRIDE_GFX_VERSION from vyrnix-hwdetect. ONNX Runtime
+  # is not a dependency: its builds (-cpu, -rocm, -cuda) conflict, and on a
+  # machine with an AMD and an NVIDIA GPU only one fits, so vyrnix-hwdetect
+  # installs it (onnxruntime-rocm here, without AVX2 like the kernel).
+  # the old meta package vyrnix-gpu-amd is swapped for this module on update
+  replaces=('vyrnix-gpu-amd')
+  conflicts=('vyrnix-gpu-amd')
   depends=('linux-firmware-amdgpu' 'mesa' 'vulkan-radeon' 'vulkan-mesa-layers'
            'xf86-video-amdgpu'
-           'rocm-opencl-runtime' 'rocm-hip-runtime' 'onnxruntime-rocm'
+           'rocm-opencl-runtime' 'rocm-hip-runtime'
            'mesa-utils' 'vulkan-tools' 'clinfo' 'libva-utils')
   install -Dm644 "$srcdir/vyrnixos/modules/20-amdgpu.conf" "$pkgdir/usr/share/X11/xorg.conf.d/20-amdgpu.conf"
   _common

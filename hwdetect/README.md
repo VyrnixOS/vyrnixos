@@ -11,9 +11,9 @@ Detects the CPU and the graphics cards of a computer and names the VyrnixOS hard
 
 | Command | What it does |
 |---|---|
-| `vyrnix-hwdetect` | shows CPU, GPUs, ROCm override and the modules (installed or missing) |
+| `vyrnix-hwdetect` | shows CPU, GPUs, ROCm override, the modules and the ONNX Runtime build (installed or missing) |
 | `vyrnix-hwdetect --json` | the same as JSON, for the installer |
-| `sudo vyrnix-hwdetect --install` | installs the missing modules with `pacman -S --needed` and writes the ROCm override file |
+| `sudo vyrnix-hwdetect --install` | installs the missing modules and ONNX Runtime with `pacman -S --needed` and writes the ROCm override file |
 | `vyrnix-hwdetect --hint` | prints only missing modules (used by the pacman hook) |
 | `--root DIR` | reads `DIR/proc`, `DIR/sys` and `DIR/var/lib/pacman`, writes into `DIR/etc` (tests, installer target) |
 
@@ -52,9 +52,21 @@ The gfx target comes from the kernel (`/sys/class/kfd/kfd/topology/nodes/*/prope
 
 The file is generated and not owned by any package. When no override is needed anymore, `--install` removes it again.
 
+## ONNX Runtime
+
+Arch builds ONNX Runtime once per accelerator: `onnxruntime-cpu`, `onnxruntime-rocm`, `onnxruntime-cuda` and the AVX2 builds `-opt-rocm`, `-opt-cuda`. All of them provide and conflict with `onnxruntime`, so a system has exactly one. A package cannot choose by hardware, and a notebook with two GPUs gets two modules, so `vyrnix-hwdetect` chooses (decision 2026-12-11): the strongest GPU wins.
+
+| Hardware | Build |
+|---|---|
+| NVIDIA GPU with `vyrnix-module-nvidia` (also next to an AMD or Intel GPU) | `onnxruntime-cuda` |
+| otherwise an AMD GPU | `onnxruntime-rocm` |
+| everything else | `onnxruntime-cpu` |
+
+An installed `-opt-` build counts as the same as the plain one. If a different build is installed, `sudo vyrnix-hwdetect --install` swaps it: pacman asks whether the old one may be removed. Without questions (`--firstboot`, `--yes`) nothing is swapped, because pacman would answer that question with no and fail; the output says how to swap it by hand.
+
 ## Tests
 
-`tests/run-tests.sh` builds fake computers (`/proc/cpuinfo`, `/sys/bus/pci`, `/sys/class/kfd`, `/sys/class/power_supply`) under a temporary directory and checks the JSON output: Ryzen notebook APU, Renoir notebook (override), Ryzen desktop with AMD GPU, desktop APU with only a mouse battery, AMD CPU with NVIDIA GPU, Intel with Intel GPU, Intel notebook with NVIDIA, old AMD GPU (override 10.3.0), Polaris without ROCm, two different AMD GPUs, Pascal NVIDIA, unknown GPU, empty machine. No root and no real hardware needed.
+`tests/run-tests.sh` builds fake computers (`/proc/cpuinfo`, `/sys/bus/pci`, `/sys/class/kfd`, `/sys/class/power_supply`) under a temporary directory and checks the JSON output: Ryzen notebook APU, Renoir notebook (override), Ryzen desktop with AMD GPU, desktop APU with only a mouse battery, AMD CPU with NVIDIA GPU, Intel with Intel GPU, Intel notebook with NVIDIA, old AMD GPU (override 10.3.0), Polaris without ROCm, two different AMD GPUs, Pascal NVIDIA, unknown GPU, empty machine, Ryzen APU with NVIDIA (one ONNX build: CUDA). Several cases also check the ONNX Runtime choice, including a wrong build that is already installed. No root and no real hardware needed.
 
 ## Undo
 

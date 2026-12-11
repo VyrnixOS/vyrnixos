@@ -11,12 +11,16 @@ Small packages that bring the drivers, firmware and settings for one kind of har
 |---|---|---|
 | `vyrnix-module-amd-cpu` | every AMD processor | `amd-ucode` |
 | `vyrnix-module-amd-mobile` | AMD notebook APUs (Ryzen with Radeon graphics) | `ryzenadj`, `ryzen_smu-dkms` (built against `linux-vyrnix-headers`), the unit `vyrnix-ryzenadj.service` |
-| `vyrnix-module-amd-gpu` | AMD graphics | `linux-firmware-amdgpu`, `mesa` (OpenGL and VA-API video), `vulkan-radeon`, `vulkan-mesa-layers`, `xf86-video-amdgpu`, ROCm (`rocm-opencl-runtime`, `rocm-hip-runtime`, `onnxruntime-rocm`), tools (`mesa-utils`, `vulkan-tools`, `clinfo`, `libva-utils`), Xorg drop-in `20-amdgpu.conf` |
+| `vyrnix-module-amd-gpu` | AMD graphics | `linux-firmware-amdgpu`, `mesa` (OpenGL and VA-API video), `vulkan-radeon`, `vulkan-mesa-layers`, `xf86-video-amdgpu`, ROCm (`rocm-opencl-runtime`, `rocm-hip-runtime`), tools (`mesa-utils`, `vulkan-tools`, `clinfo`, `libva-utils`), Xorg drop-in `20-amdgpu.conf` |
 | `vyrnix-module-intel-cpu` | every Intel processor | `intel-ucode`, `thermald` (enabled) |
 | `vyrnix-module-intel-gpu` | Intel graphics | `linux-firmware-intel`, `mesa`, `vulkan-intel`, `intel-media-driver` |
 | `vyrnix-module-nvidia` | NVIDIA graphics, Turing (GTX 16, RTX 20) and newer | `nvidia-open-dkms`, `nvidia-utils`, `linux-firmware-nvidia`, `linux-vyrnix-headers` |
 
+`vyrnix-module-amd-gpu` replaces the former meta package `vyrnix-gpu-amd` on update.
+
 32-bit drivers for games (`lib32-vulkan-radeon` and so on) come with `vyrnix-gaming`.
+
+ONNX Runtime is in no module. Arch builds it per accelerator (`onnxruntime-cpu`, `-rocm`, `-cuda`), the builds conflict with each other, and a notebook with two GPUs gets two modules. `vyrnix-hwdetect` therefore installs exactly one build, for the strongest GPU: NVIDIA gets `onnxruntime-cuda`, AMD `onnxruntime-rocm`, everything else `onnxruntime-cpu`.
 
 ## Settings
 

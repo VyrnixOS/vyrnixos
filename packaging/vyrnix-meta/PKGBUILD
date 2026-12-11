@@ -2,22 +2,25 @@
 # SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
 # SPDX-License-Identifier: MIT
 #
-# Purpose meta packages (Ronny, 2026-12-10): one package per group of the
-# maintainer's package inventory. They install no files but their license,
-# they only pull packages from the Arch repositories and [vyrnix]. All
-# dependencies are hard (depends), non-free programs included, as Ronny
-# decided. Left out on purpose, see docs/pakete/vyrnix-meta.en.md: kernel,
-# firmware and CPU microcode (vyrnix-kernel / vyrnix-hwdetect), hardware of a
-# single machine (ryzenadj, alsa-scarlett-gui), language packs (-de),
-# unreleased packages (bitwig-studio), plain libraries the programs pull
-# themselves, and personal one-offs.
-# The window managers are in packaging/vyrnix-desktop.
+# Purpose meta packages (Ronny, 2026-12-10; extended 2026-12-11, work order
+# 2026-12-11-vyrnixos-system part G). They install no files but their
+# license, they only pull packages from the Arch repositories and [vyrnix].
+# All dependencies are hard (depends), non-free programs included, as Ronny
+# decided. Every name was checked with pacman -Si (2026-12-11); names that
+# Arch does not have (AUR only) are left out, see docs/pakete/vyrnix-meta.en.md.
+# Also left out on purpose: kernel, firmware, microcode and graphics drivers
+# (linux-vyrnix, vyrnix-hwdetect and the vyrnix-module-* packages; this is
+# why vyrnix-gpu-amd is gone), hardware of a single machine, language packs,
+# unreleased packages and plain libraries the programs pull themselves.
+# What vyrnix-base already pulls is not repeated in vyrnix-system and
+# vyrnix-cli; both depend on vyrnix-base instead.
+# The desktop base for the window managers is vyrnix-desktop-common.
 
 pkgbase=vyrnix-meta
-pkgname=(vyrnix-system vyrnix-cli vyrnix-fonts vyrnix-gpu-amd vyrnix-graphics
+pkgname=(vyrnix-system vyrnix-cli vyrnix-fonts vyrnix-graphics vyrnix-design
          vyrnix-multimedia vyrnix-proaudio vyrnix-proaudio-plugins vyrnix-gaming
-         vyrnix-office vyrnix-internet vyrnix-dev)
-pkgver=0.1.0
+         vyrnix-emulation vyrnix-office vyrnix-internet vyrnix-dev)
+pkgver=0.2.0
 pkgrel=1
 pkgdesc='VyrnixOS meta packages by purpose'
 arch=('any')
@@ -33,59 +36,86 @@ _license() {
 
 package_vyrnix-system() {
   pkgdesc='VyrnixOS meta package: system tools, file systems, hardware and package management'
-  depends=('networkmanager' 'nss-mdns' 'polkit' 'rtkit'
-           'man-db' 'man-pages' 'bash-completion' 'nano' 'vim' 'usbutils' 'wireless-regdb'
+  # man-db, usbutils, smartmontools, nvme-cli, dmidecode and cpupower come with vyrnix-base
+  depends=('vyrnix-base'
+           'networkmanager' 'nss-mdns' 'polkit' 'rtkit'
+           'man-pages' 'bash-completion' 'nano' 'vim' 'wireless-regdb'
            'btrfs-progs' 'dosfstools' 'xfsprogs' 'f2fs-tools' 'exfatprogs' 'ntfs-3g' 'udftools'
-           'fwupd' 'smartmontools' 'nvme-cli' 'dmidecode' 'cpupower' 'libfido2'
+           'mtools' 'gparted'
+           'fwupd' 'libfido2' 'openssh' 'plocate'
            'pacman-contrib' 'pkgfile' 'reflector')
   _license
 }
 
 package_vyrnix-cli() {
   pkgdesc='VyrnixOS meta package: command line tools'
-  depends=('bat' 'eza' 'fd' 'fzf' 'ripgrep' 'tree' 'jq' 'htop' 'btop' 'fastfetch'
-           '7zip' 'zip' 'unzip' 'unrar' 'rsync' 'wget' 'bc' 'yt-dlp' 'hyperfine' 'stress-ng')
+  # bat, fd, ripgrep, tree, archivers, rsync, wget, hyperfine and stress-ng come with vyrnix-base
+  depends=('vyrnix-base'
+           'eza' 'fzf' 'zoxide' 'jq' 'htop' 'btop' 'fastfetch' 'duf' 'dust' 'tealdeer'
+           'tmux' 'trash-cli' 'bc' 'aria2' 'yt-dlp' 'ffmpeg' 'imagemagick')
   _license
 }
 
 package_vyrnix-fonts() {
   pkgdesc='VyrnixOS meta package: fonts for all scripts, emoji, symbols and document compatibility'
+  # powerline-fonts for the shell prompt comes with vyrnix-base
   depends=('inter-font' 'noto-fonts' 'noto-fonts-cjk' 'noto-fonts-emoji' 'noto-fonts-extra'
            'otf-font-awesome' 'ttf-dejavu' 'ttf-jetbrains-mono-nerd' 'ttf-nerd-fonts-symbols'
-           'ttf-nerd-fonts-symbols-mono' 'ttf-roboto'
+           'ttf-nerd-fonts-symbols-mono' 'ttf-roboto' 'cantarell-fonts'
+           'adobe-source-sans-fonts' 'adobe-source-serif-fonts' 'adobe-source-code-pro-fonts'
+           'ttf-ibm-plex' 'ttf-fira-sans' 'ttf-fira-code' 'ttf-opensans' 'ttf-ubuntu-font-family'
+           'otf-libertinus'
            # metric-compatible with Arial/Times/Courier, Calibri and Cambria
            'ttf-liberation' 'ttf-carlito' 'ttf-caladea')
   _license
 }
 
-package_vyrnix-gpu-amd() {
-  pkgdesc='VyrnixOS meta package: AMD graphics (Mesa, Vulkan, OpenCL, video acceleration) and diagnostics'
-  # 32-bit drivers for games are in vyrnix-gaming (multilib)
-  depends=('mesa' 'vulkan-radeon' 'vulkan-mesa-layers' 'opencl-mesa'
-           'mesa-utils' 'vulkan-tools' 'clinfo' 'libva-utils' 'vdpauinfo')
+
+
+package_vyrnix-graphics() {
+  pkgdesc='VyrnixOS meta package: photo development and management, image editing, colour management'
+  # photos and raster images; illustration, 3D, layout and fonts are in vyrnix-design
+  depends=('gimp' 'gimp-plugin-gmic' 'inkscape' 'darktable' 'rawtherapee' 'digikam' 'hugin'
+           'geeqie' 'loupe' 'raw-thumbnailer' 'gphoto2' 'perl-image-exiftool'
+           'argyllcms' 'colord' 'displaycal')
   _license
 }
 
-package_vyrnix-graphics() {
-  pkgdesc='VyrnixOS meta package: image editing, photo development, colour management'
-  depends=('gimp' 'gimp-plugin-gmic' 'inkscape' 'darktable' 'rawtherapee' 'hugin'
-           'geeqie' 'loupe' 'raw-thumbnailer' 'argyllcms' 'colord' 'gphoto2' 'perl-image-exiftool')
+package_vyrnix-design() {
+  pkgdesc='VyrnixOS meta package: illustration, painting, animation, 3D, CAD, layout and fonts'
+  # inkscape also here: vector illustration is the core of design work
+  depends=('inkscape' 'krita' 'mypaint' 'gpick' 'potrace'
+           'synfigstudio' 'pencil2d'
+           'blender' 'freecad' 'librecad' 'openscad'
+           'scribus' 'fontforge')
   _license
 }
 
 package_vyrnix-multimedia() {
-  pkgdesc='VyrnixOS meta package: video player, video editing, screen recording and codecs'
-  depends=('mpv' 'obs-studio' 'kdenlive' 'frei0r-plugins' 'onnxruntime-cpu' 'mediainfo'
+  pkgdesc='VyrnixOS meta package: video players, video editing, screen recording, conversion and codecs'
+  # ONNX Runtime is not here: vyrnix-hwdetect installs the one build that
+  # fits the GPU (-cuda, -rocm or -cpu; they conflict with each other).
+  # v4l2loopback-dkms: the module is not in mainline, DKMS builds it for linux-vyrnix.
+  depends=('mpv' 'vlc' 'vlc-plugins-all' 'obs-studio' 'kdenlive' 'shotcut' 'frei0r-plugins'
+           'handbrake' 'mkvtoolnix-gui' 'mediainfo' 'mediainfo-gui'
+           'audacity' 'easyeffects' 'picard' 'kid3' 'gpu-screen-recorder'
            'gst-libav' 'gst-plugins-base' 'gst-plugins-good' 'gst-plugins-bad' 'gst-plugins-ugly'
-           'gst-plugin-va' 'gst-plugin-pipewire' 'pipewire-v4l2' 'v4l2loopback-utils')
+           'gst-plugin-va' 'gst-plugin-pipewire' 'pipewire-v4l2'
+           'v4l2loopback-dkms' 'v4l2loopback-utils' 'linux-vyrnix-headers'
+           'libdvdcss' 'libbluray')
   _license
 }
 
 package_vyrnix-proaudio() {
-  pkgdesc='VyrnixOS meta package: pro audio programs, JACK via PipeWire, real-time tools'
+  pkgdesc='VyrnixOS meta package: pro audio programs, JACK via PipeWire, FireWire, real-time tools'
   # realtime-privileges: add users to the group realtime (gpasswd -a USER realtime)
-  depends=('pipewire-jack' 'reaper' 'carla' 'qpwgraph' 'jack-example-tools'
-           'realtime-privileges' 'rtirq' 'rt-tests' 'ladspa' 'yabridge' 'yabridgectl')
+  # wine-staging: yabridge runs Windows plugins without the gaming package
+  depends=('pipewire-jack' 'reaper' 'ardour' 'qtractor' 'rosegarden' 'lmms' 'hydrogen'
+           'musescore' 'mixxx' 'audacity' 'sonic-visualiser'
+           'carla' 'qpwgraph' 'jack-example-tools' 'a2jmidid' 'fluidsynth' 'soundfont-fluid'
+           'libffado'
+           'realtime-privileges' 'rtirq' 'rt-tests' 'ladspa'
+           'yabridge' 'yabridgectl' 'wine-staging')
   _license
 }
 
@@ -100,15 +130,37 @@ package_vyrnix-proaudio-plugins() {
            'neural-amp-modeler-lv2'
            'odin2-synthesizer-clap' 'odin2-synthesizer-lv2' 'odin2-synthesizer-vst3'
            'sfizz-lv2' 'sfizz-vst3' 'surge-xt-clap' 'surge-xt-vst3' 'x42-plugins-lv2'
-           'zam-plugins-clap' 'zam-plugins-lv2' 'zam-plugins-vst3')
+           'zam-plugins-clap' 'zam-plugins-lv2' 'zam-plugins-vst3'
+           # cardinal pulls its LV2, VST2, VST3, CLAP and standalone builds
+           'cardinal' 'calf' 'zynaddsubfx' 'distrho-ports'
+           'samplv1' 'synthv1' 'drumkv1' 'padthv1' 'geonkick' 'drumgizmo'
+           'noise-repellent' 'eq10q' 'swh-plugins' 'caps')
   _license
 }
 
 package_vyrnix-gaming() {
-  pkgdesc='VyrnixOS meta package: Steam, Wine, GameMode, Gamescope, MangoHud (needs [multilib])'
-  depends=('steam' 'wine-staging' 'gamemode' 'lib32-gamemode' 'gamescope' 'mangohud' 'lib32-mangohud'
-           'lib32-mesa' 'lib32-vulkan-icd-loader' 'lib32-vulkan-mesa-layers' 'lib32-libva'
-           'lib32-pipewire' 'lib32-libpulse' 'lib32-alsa-plugins')
+  pkgdesc='VyrnixOS meta package: Steam, Wine, Lutris, GameMode, Gamescope, MangoHud (needs [multilib])'
+  # 32-bit Vulkan for AMD and Intel: harmless on other hardware, games need them
+  # steam-devices: udev rules for controllers and VR headsets (not part of steam)
+  depends=('steam' 'steam-devices' 'wine-staging' 'wine-mono' 'wine-gecko' 'winetricks'
+           'lutris' 'umu-launcher' 'prismlauncher' 'antimicrox'
+           'gamemode' 'lib32-gamemode' 'gamescope' 'mangohud' 'lib32-mangohud' 'goverlay'
+           'lib32-mesa' 'lib32-vulkan-icd-loader' 'lib32-vulkan-mesa-layers'
+           'lib32-vulkan-radeon' 'lib32-vulkan-intel' 'lib32-libva'
+           'lib32-pipewire' 'lib32-libpulse' 'lib32-alsa-plugins' 'lib32-gnutls')
+  _license
+}
+
+package_vyrnix-emulation() {
+  pkgdesc='VyrnixOS meta package: game console and computer emulators'
+  # RetroArch with the cores Arch packages, plus standalone emulators
+  depends=('retroarch' 'retroarch-assets-ozone' 'retroarch-assets-xmb' 'libretro-core-info'
+           'libretro-beetle-psx-hw' 'libretro-desmume' 'libretro-dolphin' 'libretro-flycast'
+           'libretro-gambatte' 'libretro-genesis-plus-gx' 'libretro-melonds' 'libretro-mgba'
+           'libretro-mupen64plus-next' 'libretro-nestopia' 'libretro-picodrive'
+           'libretro-ppsspp' 'libretro-scummvm' 'libretro-snes9x'
+           'dolphin-emu' 'ppsspp' 'mgba-qt' 'desmume' 'mupen64plus' 'snes9x-gtk' 'fceux'
+           'mednafen' 'mame' 'scummvm' 'dosbox' 'hatari' 'fs-uae' 'vice' 'stella')
   _license
 }
 
@@ -117,21 +169,24 @@ package_vyrnix-office() {
   # printing: driverless IPP Everywhere via cups and avahi (decision 2026-12-10)
   depends=('libreoffice-fresh' 'okular' 'xournalpp' 'pdfarranger' 'qpdf'
            'cups' 'cups-filters' 'cups-pdf' 'avahi' 'nss-mdns' 'system-config-printer'
-           'sane' 'sane-airscan' 'tesseract' 'tesseract-data-eng')
+           'sane' 'sane-airscan' 'simple-scan' 'tesseract' 'tesseract-data-eng' 'calibre')
   _license
 }
 
 package_vyrnix-internet() {
-  pkgdesc='VyrnixOS meta package: web browser and e-mail'
-  depends=('firefox' 'thunderbird')
+  pkgdesc='VyrnixOS meta package: web browsers, e-mail, messengers, file transfer, remote desktop'
+  depends=('firefox' 'chromium' 'thunderbird'
+           'signal-desktop' 'telegram-desktop' 'element-desktop'
+           'qbittorrent' 'filezilla' 'remmina' 'freerdp')
   _license
 }
 
 package_vyrnix-dev() {
-  pkgdesc='VyrnixOS meta package: programming (Go, Python, C/C++ build tools, Git, packaging)'
+  pkgdesc='VyrnixOS meta package: programming (Go, Python, Rust, JavaScript, C/C++, Git, packaging)'
   depends=('base-devel' 'code' 'git' 'git-delta' 'github-cli' 'lazygit'
            'go' 'gopls' 'delve' 'golangci-lint' 'staticcheck'
-           'cmake' 'meson' 'ninja' 'valgrind' 'strace' 'shellcheck'
+           'cmake' 'meson' 'ninja' 'clang' 'gdb' 'lldb' 'valgrind' 'strace' 'shellcheck'
+           'rustup' 'nodejs' 'npm' 'meld'
            'ruff' 'pyright' 'ipython' 'python-debugpy' 'python-pipx' 'uv'
            'direnv' 'tokei' 'namcap' 'reuse')
   _license

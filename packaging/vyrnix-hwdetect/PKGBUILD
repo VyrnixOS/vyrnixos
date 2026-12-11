@@ -8,7 +8,7 @@
 # and gives hints after kernel updates. Only Bash and pacman from base.
 
 pkgname=vyrnix-hwdetect
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='VyrnixOS hardware detection: picks the CPU and GPU module packages'
 arch=('any')

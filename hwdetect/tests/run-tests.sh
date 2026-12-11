@@ -37,6 +37,7 @@ gpu() {
 installed() { mkdir -p "$R/var/lib/pacman/local/$1-1.0-1"; printf '%%NAME%%\n%s\n' "$1" > "$R/var/lib/pacman/local/$1-1.0-1/desc"; }
 
 # expect <name> <modules, space separated> <rocm override or null> [missing modules]
+# (the environment variable ONNX="<package> <state> [other]" also checks the ONNX Runtime choice)
 expect() {
     N=$((N + 1))
     local out; out=$("$BIN" --root "$R" --json)
@@ -47,12 +48,17 @@ mods = [m["name"] for m in d["modules"]]
 want = sys.argv[2].split()
 rocm = None if sys.argv[3] == "null" else sys.argv[3]
 missing = sorted(m["name"] for m in d["modules"] if not m["installed"])
-want_missing = sorted(sys.argv[4].split()) if len(sys.argv) > 4 else sorted(want)
+args = [a for a in sys.argv[4:] if not a.startswith("onnx=")]
+want_missing = sorted(args[0].split()) if args else sorted(want)
 ok = mods == want and d["rocm_override"] == rocm and missing == want_missing
+o = d["onnxruntime"]
+if sys.argv[-1].startswith("onnx="):
+    w = sys.argv[-1][5:].split()
+    ok = ok and [o["package"], o["state"]] == w[:2] and o["other"] == (w[2] if len(w) > 2 else None)
 if not ok:
-    print("   got modules", mods, "rocm", d["rocm_override"], "missing", missing, "notes", d["notes"])
+    print("   got modules", mods, "rocm", d["rocm_override"], "missing", missing, "onnx", o, "notes", d["notes"])
 sys.exit(0 if ok else 1)
-' "$out" "$2" "$3" "${@:4}"; then
+' "$out" "$2" "$3" "${@:4}" ${ONNX:+"onnx=$ONNX"}; then
         echo "ok   $1"
     else
         echo "FAIL $1"; FAIL=$((FAIL + 1))
@@ -61,7 +67,7 @@ sys.exit(0 if ok else 1)
 
 machine ryzen-notebook AuthenticAMD "AMD Ryzen 7 7840U w/ Radeon 780M Graphics"
 battery; gpu 0000:c4:00.0 1002 15bf 110300
-expect "Ryzen notebook APU (Phoenix, gfx1103 supported)" "vyrnix-module-amd-cpu vyrnix-module-amd-mobile vyrnix-module-amd-gpu" null
+ONNX="onnxruntime-rocm missing" expect "Ryzen notebook APU (Phoenix, gfx1103 supported)" "vyrnix-module-amd-cpu vyrnix-module-amd-mobile vyrnix-module-amd-gpu" null
 
 machine renoir-notebook AuthenticAMD "AMD Ryzen 5 PRO 4650U with Radeon Graphics"
 battery; gpu 0000:06:00.0 1002 1636 90012; installed vyrnix-module-amd-cpu
@@ -77,15 +83,15 @@ expect "Desktop APU, only a mouse battery (not mobile, override 9.0.0)" "vyrnix-
 
 machine amd-nvidia AuthenticAMD "AMD Ryzen 9 7950X 16-Core Processor"
 gpu 0000:01:00.0 10de 2684
-expect "AMD CPU with NVIDIA GPU (RTX 4090)" "vyrnix-module-amd-cpu vyrnix-module-nvidia" null
+ONNX="onnxruntime-cuda missing" expect "AMD CPU with NVIDIA GPU (RTX 4090)" "vyrnix-module-amd-cpu vyrnix-module-nvidia" null
 
 machine intel-intel GenuineIntel "13th Gen Intel(R) Core(TM) i5-1335U"
-battery; gpu 0000:00:02.0 8086 a7a1
-expect "Intel with Intel GPU (notebook)" "vyrnix-module-intel-cpu vyrnix-module-intel-gpu" null
+battery; gpu 0000:00:02.0 8086 a7a1; installed onnxruntime-opt-cuda
+ONNX="onnxruntime-cpu other onnxruntime-opt-cuda" expect "Intel with Intel GPU (notebook), wrong ONNX build installed" "vyrnix-module-intel-cpu vyrnix-module-intel-gpu" null
 
 machine intel-nvidia-optimus GenuineIntel "12th Gen Intel(R) Core(TM) i7-12700H"
 battery; gpu 0000:00:02.0 8086 46a6; gpu 0000:01:00.0 10de 25a0 "" 0x030200
-expect "Intel with NVIDIA, notebook with two GPUs (3D controller)" "vyrnix-module-intel-cpu vyrnix-module-intel-gpu vyrnix-module-nvidia" null
+ONNX="onnxruntime-cuda missing" expect "Intel with NVIDIA, notebook with two GPUs (3D controller)" "vyrnix-module-intel-cpu vyrnix-module-intel-gpu vyrnix-module-nvidia" null
 
 machine old-amd-gpu AuthenticAMD "AMD Ryzen 5 3600 6-Core Processor"
 gpu 0000:0a:00.0 1002 73ff 100302
@@ -101,7 +107,7 @@ expect "Two AMD GPUs, one supported: no override" "vyrnix-module-amd-cpu vyrnix-
 
 machine old-nvidia GenuineIntel "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz"
 gpu 0000:01:00.0 10de 1b80
-expect "Pascal NVIDIA (GTX 1080): no module" "vyrnix-module-intel-cpu" null
+ONNX="onnxruntime-cpu missing" expect "Pascal NVIDIA (GTX 1080): no module, ONNX on the CPU" "vyrnix-module-intel-cpu" null
 
 machine unknown-gpu GenuineIntel "Intel(R) Xeon(R) CPU"
 gpu 0000:00:01.0 1af4 1050
@@ -110,10 +116,14 @@ expect "Unknown GPU (virtio): no GPU module, no error" "vyrnix-module-intel-cpu"
 machine empty other ""
 expect "Nothing known (no CPU vendor, no GPU)" "" null
 
-# --hint prints nothing when all modules are installed
+machine ryzen-nvidia-notebook AuthenticAMD "AMD Ryzen 9 7940HS w/ Radeon 780M Graphics"
+battery; gpu 0000:c4:00.0 1002 15bf 110300; gpu 0000:01:00.0 10de 2820 "" 0x030200; installed onnxruntime-opt-cuda
+ONNX="onnxruntime-cuda installed" expect "Ryzen APU with NVIDIA (two GPU modules, one ONNX build: CUDA, -opt- twin counts)" "vyrnix-module-amd-cpu vyrnix-module-amd-mobile vyrnix-module-nvidia vyrnix-module-amd-gpu" null
+
+# --hint prints nothing when all modules and ONNX Runtime are installed
 N=$((N + 1))
 machine all-installed GenuineIntel "Intel(R) Core(TM) i5"
-gpu 0000:00:02.0 8086 a7a1; installed vyrnix-module-intel-cpu; installed vyrnix-module-intel-gpu
+gpu 0000:00:02.0 8086 a7a1; installed vyrnix-module-intel-cpu; installed vyrnix-module-intel-gpu; installed onnxruntime-cpu
 if [ -z "$("$BIN" --root "$R" --hint)" ]; then echo "ok   --hint silent when nothing is missing"; else echo "FAIL --hint"; FAIL=$((FAIL + 1)); fi
 
 echo "$((N - FAIL))/$N passed"

@@ -427,6 +427,25 @@ for _base in ("vyrnix-meta",):
         _bad += [f"{_n}: ohne _license"] if "_license" not in _body else []
     _bad += [f"package_{x}() fehlt" for x in _names if x not in dict(_funcs)]
     report(f"{_base}: {len(_funcs)} Meta-Pakete, jede Abhängigkeit in den Repos oder bei uns, Lizenzdatei", not _bad, str(_bad))
+# what vyrnix-base pulls is not repeated in vyrnix-system and vyrnix-cli (work order part D)
+_bt = re.sub(r"#.*", "", open("packaging/vyrnix-base/PKGBUILD").read())
+_bdeps = set(re.findall(r"'([^']+)'", re.search(r"^depends=\((.*?)\)\n", _bt, re.S | re.M).group(1)))
+_mt = open("packaging/vyrnix-meta/PKGBUILD").read()
+_dup = []
+for _n, _body in re.findall(r"^package_([\w-]+)\(\) \{\n(.*?)^\}", _mt, re.S | re.M):
+    _d = re.search(r"depends=\((.*?)\)\n", re.sub(r"#.*", "", _body), re.S)
+    _deps = re.findall(r"'([^']+)'", _d.group(1)) if _d else []
+    _dup += [f"{_n}: {x} doppelt" for x in sorted({x for x in _deps if _deps.count(x) > 1})]
+    if _n in ("vyrnix-system", "vyrnix-cli"):
+        _dup += [f"{_n}: {x} schon in vyrnix-base" for x in sorted(set(_deps) & _bdeps)]
+report("vyrnix-meta: nichts doppelt, vyrnix-system/-cli ohne Pakete aus vyrnix-base", not _dup, str(_dup))
+# ONNX Runtime builds conflict with each other: only vyrnix-hwdetect picks one (decision 2026-12-11)
+_onnx = []
+for _pb in ("vyrnix-meta", "vyrnix-module-amd", "vyrnix-module-intel", "vyrnix-module-nvidia",
+            "vyrnix-base", "vyrnix-desktop-common"):
+    _t = re.sub(r"#.*", "", open(f"packaging/{_pb}/PKGBUILD").read())
+    _onnx += [f"{_pb}: {x}" for x in re.findall(r"'(onnxruntime[^']*)'", _t)]
+report("ONNX Runtime in keinem Meta-Paket und keinem Modul (wählt vyrnix-hwdetect)", not _onnx, str(_onnx))
 # vyrnix-desktop-common: jede Abhängigkeit in den Repos oder bei uns; Tests der eigenen Werkzeuge
 _txt = open("packaging/vyrnix-desktop-common/PKGBUILD").read()
 _txt = re.sub(r"#.*", "", _txt)   # comments first: they may hold ")" at a line end
