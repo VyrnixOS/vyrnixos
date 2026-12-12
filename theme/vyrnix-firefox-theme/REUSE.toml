@@ -2,8 +2,15 @@
 # SPDX-License-Identifier: MIT
 version = 1
 
-# JSON has no comments; manifest.json is written by tools/vyrnix_mozilla.py.
+# JSON has no comments; both files are written by tools/vyrnix_mozilla.py.
+# The theme itself carries the license it has on addons.mozilla.org
+# (decision of 2026-12-12).
 [[annotations]]
 path = "manifest.json"
+SPDX-FileCopyrightText = "2026 The VyrnixOS Authors <https://vyrnixos.org>"
+SPDX-License-Identifier = "CC-BY-NC-SA-4.0"
+
+[[annotations]]
+path = "policies.json"
 SPDX-FileCopyrightText = "2026 The VyrnixOS Authors <https://vyrnixos.org>"
 SPDX-License-Identifier = "MIT"

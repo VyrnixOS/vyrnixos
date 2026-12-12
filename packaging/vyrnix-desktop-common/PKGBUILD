@@ -16,7 +16,7 @@
 # 2026-12-11, see the .install file); "systemctl disable UNIT" undoes it.
 
 pkgname=vyrnix-desktop-common
-pkgver=0.3.2
+pkgver=0.3.3
 pkgrel=1
 pkgdesc='VyrnixOS desktop base: themes, audio, devices, Xorg and Wayland, network, printing and helpers for all window manager sessions'
 arch=('any')
@@ -27,7 +27,7 @@ depends=(
   'vyrnix-gtk-theme' 'vyrnix-icon-theme' 'vyrnix-qt-theme' 'vyrnix-kde-theme' 'vyrnix-openbox-theme'
   'vyrnix-libreoffice-theme' 'vyrnix-gimp-theme' 'vyrnix-btop-theme' 'vyrnix-darktable-theme'
   'vyrnix-rawtherapee-theme' 'vyrnix-obs-theme' 'vyrnix-code-theme' 'vyrnix-vim-theme'
-  'vyrnix-mpv-theme' 'vyrnix-fastfetch'
+  'vyrnix-mpv-theme' 'vyrnix-fastfetch' 'vyrnix-firefox-theme'
   'vyrnix-skel' 'vyrnix-greeter' 'vyrnix-backgrounds' 'vyrnix-fonts'
   'adwaita-fonts' 'adwaita-cursors' 'powerline-fonts'
   # audio: PipeWire for ALSA, PulseAudio and JACK programs; realtime group

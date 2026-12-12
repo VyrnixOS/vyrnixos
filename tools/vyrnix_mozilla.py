@@ -4,7 +4,8 @@
 """Make and check the static VyrnixOS themes for Firefox and Thunderbird.
 
   make        write theme/vyrnix-firefox-theme/manifest.json and
-              theme/vyrnix-thunderbird-theme/manifest.json from palette.py
+              theme/vyrnix-thunderbird-theme/manifest.json from palette.py,
+              and the policies.json of each theme that is signed already
   check       the files in the repository are what `make` writes
   zip OUTDIR  write vyrnix-firefox-theme-<version>.zip and
               vyrnix-thunderbird-theme-<version>.zip for the upload to
@@ -17,6 +18,11 @@ that page; all values come from tools/palette.py. Manifest version 2: valid
 for themes in both programs; the add-on ID is set, as MDN recommends
 (manifest.json/browser_specific_settings). Decision 2026-12-11 (order
 "VyrnixOS-System", part F).
+
+policies.json (package vyrnix-<program>-theme, /etc/<program>/policies/):
+only ExtensionSettings for our theme, installation_mode normal_installed
+(installed once, the user can disable it or pick another theme). Written
+only for themes in POLICY, i.e. once Mozilla has signed and listed them.
 """
 import json
 import sys
@@ -87,6 +93,24 @@ THEMES = {
 }
 
 
+# Themes signed and listed by Mozilla (Thunderbird: not yet listed on
+# addons.thunderbird.net, Ronny 2026-12-12). No install_url: since Firefox 153
+# the policy installs an add-on hosted on addons.mozilla.org by its ID, and
+# only when it is missing (firefox-admin-docs.mozilla.org, ExtensionSettings;
+# Policies.sys.mjs of Firefox 162: installAddonFromRepository only without an
+# existing add-on). With an install_url Firefox would download the file again
+# at every start in profiles that got the theme another way, and drop it
+# because the version is the same (PoliciesHelpers.sys.mjs). Updates come
+# through the normal add-on update check of Firefox.
+POLICY = {"vyrnix-firefox-theme"}
+
+
+def policies(name):
+    return {"policies": {"ExtensionSettings": {THEMES[name]["id"]: {
+        "installation_mode": "normal_installed",
+    }}}}
+
+
 def manifest(name):
     t = THEMES[name]
     gecko = {"id": t["id"], **t["gecko_extra"]}
@@ -111,19 +135,30 @@ def text(name):
     return json.dumps(manifest(name), indent=2) + "\n"
 
 
+def files(name):
+    """{path: content} of everything `make` writes for one theme."""
+    d = ROOT / "theme" / name
+    out = {d / "manifest.json": text(name)}
+    if name in POLICY:
+        out[d / "policies.json"] = json.dumps(policies(name), indent=2) + "\n"
+    return out
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     bad = 0
     for name in THEMES:
         p = ROOT / "theme" / name / "manifest.json"
         if cmd == "make":
-            p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(text(name))
-            print(f"wrote {p.relative_to(ROOT)}")
+            for f, content in files(name).items():
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text(content)
+                print(f"wrote {f.relative_to(ROOT)}")
         elif cmd == "check":
-            if not p.exists() or p.read_text() != text(name):
-                print(f"{p.relative_to(ROOT)}: not what `tools/vyrnix_mozilla.py make` writes")
-                bad += 1
+            for f, content in files(name).items():
+                if not f.exists() or f.read_text() != content:
+                    print(f"{f.relative_to(ROOT)}: not what `tools/vyrnix_mozilla.py make` writes")
+                    bad += 1
         elif cmd == "zip" and len(sys.argv) == 3:
             out = Path(sys.argv[2]) / f"{name}-{VERSION}.zip"
             out.parent.mkdir(parents=True, exist_ok=True)
