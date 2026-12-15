@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
 SPDX-License-Identifier: MIT
 -->
 
-# Repository einbinden
+# Unter Arch ausprobieren
 
 Jedes VyrnixOS-Paket lässt sich auf einem normalen Arch Linux aus dem signierten Repository `[vyrnix]` installieren. Arch bleibt Arch: Das Repository ergänzt nur Pakete und ersetzt nie eines von Arch.
 
@@ -52,6 +52,18 @@ Die Stelle ist wichtig: Gibt es einen Paketnamen bei Arch und in `[vyrnix]`, nim
 `sudo pacman -Syu vyrnix-zsh vyrnix-gtk-theme`
 
 `pacman -Sl vyrnix` zeigt alles, was im Repository liegt. Was jedes Paket macht und was es auf deinem System ändert, steht auf seiner eigenen Seite in der [Paketübersicht](/pakete/index.html).
+
+## 5. Der VyrnixOS-Desktop
+
+Für den vollständigen VyrnixOS-Desktop installierst du den Unterbau und einen oder mehrere Fenstermanager:
+
+`sudo pacman -Syu vyrnix-desktop-common sway`
+
+Statt `sway` geht auch `labwc`, `i3` oder `openbox`, oder mehrere davon. Neue Benutzer bekommen alle VyrnixOS-Einstellungen von selbst; für deinen vorhandenen Benutzer übernimmt `vyrnix-skel-update` sie. Dann schaltest du den Anmeldebildschirm ein mit `sudo systemctl enable greetd`: Ab dem nächsten Start zeigt er jeden installierten Fenstermanager. Ohne Anmeldebildschirm startet `vyrnix-session sway` die Sitzung von der Konsole. Mehr: [Vier Fenstermanager, ein Look](/fenstermanager.html).
+
+## 6. Programme für deine Arbeit
+
+Die [Meta-Pakete](/meta-pakete.html) installieren alles für eine Art von Arbeit, zum Beispiel `sudo pacman -Syu vyrnix-proaudio vyrnix-proaudio-plugins`. Welche wozu passen, zeigen die Seiten der Einsatzbereiche, etwa [Pro-Audio](/einsatz/pro-audio.html) oder [Gaming](/einsatz/gaming.html).
 
 ## Gut zu wissen
 

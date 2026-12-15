@@ -1,0 +1,33 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# VyrnixOS theme for Thunderbird (order "VyrnixOS-System", part F; decision
+# 2026-12-15). The theme is listed on addons.thunderbird.net (ID
+# vyrnix-thunderbird-theme@vyrnixos.org); this package holds no theme file,
+# only the system-wide Thunderbird policy that installs it from there:
+# /etc/thunderbird/policies/policies.json with ExtensionSettings,
+# installation mode normal_installed. No package of Arch owns that file.
+# Sources are theme/vyrnix-thunderbird-theme/ of the public repository at the
+# release tag.
+pkgname=vyrnix-thunderbird-theme
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='VyrnixOS theme for Thunderbird, installed from addons.thunderbird.net by a system policy'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+optdepends=('thunderbird: the program this theme is for')
+makedepends=('git')
+# users may add their own policies to this file (Thunderbird reads only one)
+backup=('etc/thunderbird/policies/policies.json')
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=thunderbird-theme-v${pkgver}")
+sha256sums=('SKIP')
+
+package() {
+  local t="$srcdir/vyrnixos/theme/vyrnix-thunderbird-theme"
+  install -Dm644 "$t/policies.json" "$pkgdir/etc/thunderbird/policies/policies.json"
+  install -Dm644 "$t/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$t/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

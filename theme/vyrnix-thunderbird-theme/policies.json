@@ -1,0 +1,9 @@
+{
+  "policies": {
+    "ExtensionSettings": {
+      "vyrnix-thunderbird-theme@vyrnixos.org": {
+        "installation_mode": "normal_installed"
+      }
+    }
+  }
+}

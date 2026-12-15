@@ -5,7 +5,7 @@
 
   make        write theme/vyrnix-firefox-theme/manifest.json and
               theme/vyrnix-thunderbird-theme/manifest.json from palette.py,
-              and the policies.json of each theme that is signed already
+              and the policies.json of each theme that is listed already
   check       the files in the repository are what `make` writes
   zip OUTDIR  write vyrnix-firefox-theme-<version>.zip and
               vyrnix-thunderbird-theme-<version>.zip for the upload to
@@ -22,7 +22,7 @@ for themes in both programs; the add-on ID is set, as MDN recommends
 policies.json (package vyrnix-<program>-theme, /etc/<program>/policies/):
 only ExtensionSettings for our theme, installation_mode normal_installed
 (installed once, the user can disable it or pick another theme). Written
-only for themes in POLICY, i.e. once Mozilla has signed and listed them.
+only for themes in POLICY, i.e. once they are listed on AMO / ATN.
 """
 import json
 import sys
@@ -93,8 +93,12 @@ THEMES = {
 }
 
 
-# Themes signed and listed by Mozilla (Thunderbird: not yet listed on
-# addons.thunderbird.net, Ronny 2026-12-12). No install_url: since Firefox 153
+# Themes listed on addons.mozilla.org (AMO, 2026-12-11, signed) and
+# addons.thunderbird.net (ATN, 2026-12-15). ATN does not sign add-ons and
+# Thunderbird does not ask for a signature (MOZ_REQUIRE_SIGNING false,
+# xpinstall.signatures.required false by default); the file comes over HTTPS.
+# Thunderbird 162 has the same policy code as Firefox and looks the ID up on
+# ATN (extensions.getAddons.get.url). No install_url: since Firefox 153
 # the policy installs an add-on hosted on addons.mozilla.org by its ID, and
 # only when it is missing (firefox-admin-docs.mozilla.org, ExtensionSettings;
 # Policies.sys.mjs of Firefox 162: installAddonFromRepository only without an
@@ -102,7 +106,7 @@ THEMES = {
 # at every start in profiles that got the theme another way, and drop it
 # because the version is the same (PoliciesHelpers.sys.mjs). Updates come
 # through the normal add-on update check of Firefox.
-POLICY = {"vyrnix-firefox-theme"}
+POLICY = {"vyrnix-firefox-theme", "vyrnix-thunderbird-theme"}
 
 
 def policies(name):
