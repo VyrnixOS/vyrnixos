@@ -24,7 +24,7 @@ optdepends=('btrfs-progs: vyrnix-rollback'
             'sbctl: Secure Boot with own keys'
             'efibootmgr: UEFI'
             'os-prober: other systems in the GRUB menu')
-makedepends=('git' 'adwaita-fonts' 'ttf-jetbrains-mono-nerd' 'imagemagick' 'librsvg')
+makedepends=('git' 'grub' 'adwaita-fonts' 'ttf-jetbrains-mono-nerd' 'imagemagick' 'librsvg')
 backup=('etc/default/grub.d/40-vyrnix-boot.cfg'
         'etc/grub.d/01_vyrnix_boot_check'
         'etc/mkinitcpio.conf.d/50-vyrnix-boot.conf')

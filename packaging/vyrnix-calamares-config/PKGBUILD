@@ -8,14 +8,14 @@
 # public repository at the release tag.
 
 pkgname=vyrnix-calamares-config
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='VyrnixOS installer: settings, pages and steps for Calamares (only for the ISO)'
 arch=('any')
 url='https://vyrnixos.org'
 license=('MIT')
 depends=('calamares' 'python' 'arch-install-scripts' 'vyrnix-hwdetect' 'vyrnix-langpacks')
-makedepends=('git' 'imagemagick' 'librsvg')
+makedepends=('git' 'librsvg')
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=installer-v${pkgver}")
 sha256sums=('SKIP')
@@ -24,11 +24,8 @@ build() {
   cd "$srcdir/vyrnixos/installer"
   python make-data.py ../packaging/vyrnix-desktops/desktops.tsv software.tsv branding/vyrnix/data.js
   rsvg-convert -w 128 -h 128 ../base/vyrnixos.svg -o branding/vyrnix/logo.png
-  # screenshots of the website; JPEG, because Qt reads WebP only with a plugin
-  local n
-  for n in sway-terminal-en labwc i3 openbox; do
-    magick "../web/common/img/$n.webp" -resize 960x -quality 82 -strip "branding/vyrnix/${n%%-*}.jpg"
-  done
+  # JPEG, because Qt reads WebP only with a plugin
+  cp screenshots/*.jpg branding/vyrnix/
 }
 
 check() {
