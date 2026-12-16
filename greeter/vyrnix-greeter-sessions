@@ -1,0 +1,97 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-greeter-sessions OUT VYRNIX DIR...: write the session list for the
+# login screen to OUT/{xsessions,wayland-sessions}/ (package vyrnix-greeter,
+# decision 2026-12-16). Run by vyrnix-greeter at every start of the login
+# screen, so it never goes stale and no file of Arch is changed.
+#
+#   OUT     new folder for the list
+#   VYRNIX  folder with the entries of the VyrnixOS window managers; they are
+#           used as they are, only their names count as taken
+#   DIR     data folders to read, e.g. /usr/local/share /usr/share; the first
+#           file of a name wins, as in ReGreet
+#
+# What ReGreet 0.5.0 leaves out and this adds:
+#   1. DesktopNames= becomes XDG_CURRENT_DESKTOP of the session, as GDM does.
+#      Without it Pantheon starts without its wallpaper and welcome window.
+#   2. ReGreet keeps one entry per Name=, so of three "Qtile" only the last is
+#      shown. Entries with the same name get "(X11)" or "(Wayland)", and the
+#      file name if that is taken too. Same name, kind and command: shown once.
+#   3. Window managers that start empty without a configuration: when
+#      /usr/share/vyrnix/first-config/ID exists, the session starts through
+#      vyrnix-first-config, which copies the example of the project first.
+set -euo pipefail
+OUT=${1:?usage: vyrnix-greeter-sessions OUT VYRNIX DIR...}; VYRNIX=${2:?}; shift 2
+FIRST=${VYRNIX_FIRST_CONFIG:-/usr/share/vyrnix/first-config}
+STARTER=/usr/lib/vyrnix-greeter/vyrnix-first-config
+
+declare -A K=()      # keys of the entry read last
+read_entry() {       # read_entry FILE: the keys of its section "Desktop Entry"
+    local line in="" re='^([A-Za-z]+)[[:space:]]*=[[:space:]]*(.*)$'
+    K=()
+    while IFS= read -r line || [ -n "$line" ]; do
+        line=${line%$'\r'}
+        case $line in
+            '[Desktop Entry]'*) in=1 ;;
+            '['*) in="" ;;
+            *) if [ -n "$in" ] && [[ $line =~ $re ]] && [ -z "${K[${BASH_REMATCH[1]}]+x}" ]; then
+                   K[${BASH_REMATCH[1]}]=${BASH_REMATCH[2]}
+               fi ;;
+        esac
+    done < "$1"
+}
+
+declare -A seen=() used=() count=() command=()
+kinds=() ids=() names=() execs=() desktops=() hidden=()
+for kind in xsessions wayland-sessions; do
+    for f in "$VYRNIX/$kind"/*.desktop; do
+        [ -r "$f" ] || continue
+        read_entry "$f"; seen[$kind/${f##*/}]=1
+        [ "${K[NoDisplay]:-}${K[Hidden]:-}" = "" ] && used[${K[Name]:-?}]=1
+    done
+    for dir in "$@"; do
+        for f in "$dir/$kind"/*.desktop; do
+            [ -r "$f" ] || continue
+            id=${f##*/}; [ -z "${seen[$kind/$id]+x}" ] || continue
+            seen[$kind/$id]=1
+            read_entry "$f"
+            name=${K[Name]:-${id%.desktop}}; run=${K[Exec]:-}; hide=""
+            [ -n "$run" ] && [ "${K[Hidden]:-}" != true ] && [ "${K[NoDisplay]:-}" != true ] || hide=1
+            # the same command under the same name: the first one is enough
+            prog=${run%%[[:space:]]*}; key="$kind|$name|${prog##*/}${run#"$prog"}"
+            [ -z "${command[$key]+x}" ] || hide=1
+            if [ -z "$hide" ]; then command[$key]=1; count[$name]=$((${count[$name]:-0} + 1)); fi
+            kinds+=("$kind"); ids+=("${id%.desktop}"); names+=("$name"); execs+=("$run")
+            desktops+=("${K[DesktopNames]:-}"); hidden+=("$hide")
+        done
+    done
+done
+# names that stay as they are, so a new name never takes one of them
+shared() { [ "${count[$1]:-0}" -gt 1 ] || [ -n "${used[$1]+x}" ]; }
+declare -A taken=()
+for n in "${!used[@]}"; do taken[$n]=1; done
+for n in "${!count[@]}"; do shared "$n" || taken[$n]=1; done
+
+mkdir -p "$OUT/xsessions" "$OUT/wayland-sessions"
+for i in "${!ids[@]}"; do
+    out=$OUT/${kinds[i]}/${ids[i]}.desktop
+    if [ -n "${hidden[i]}" ]; then
+        # hides the file of the same name in the folders behind this one
+        printf '[Desktop Entry]\nType=Application\nName=%s\nNoDisplay=true\n' "${names[i]}" > "$out"
+        continue
+    fi
+    name=${names[i]}
+    if shared "$name"; then
+        type=Wayland; [ "${kinds[i]}" = xsessions ] && type=X11
+        new="$name ($type)"
+        [ -z "${taken[$new]+x}" ] || new="$name ($type, ${ids[i]})"
+        name=$new; taken[$name]=1
+    fi
+    run=${execs[i]}
+    [ -f "$FIRST/${ids[i]}" ] && run="$STARTER ${ids[i]} $run"
+    d=${desktops[i]%;}; d=${d//;/:}
+    [[ $d =~ ^[A-Za-z0-9_.:-]+$ ]] && run="env XDG_CURRENT_DESKTOP=$d $run"
+    printf '[Desktop Entry]\nType=Application\nName=%s\nExec=%s\n' "$name" "$run" > "$out"
+done

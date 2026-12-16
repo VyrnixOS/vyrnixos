@@ -414,7 +414,7 @@ for _pb in sorted(__import__("pathlib").Path("packaging").glob("*/PKGBUILD")):
     _m = re.search(r"^pkgname=\(([^)]*)\)", _pb.read_text(), re.M) or re.search(r"^pkgname=(\S+)", _pb.read_text(), re.M)
     if _m:
         _known |= {_n.strip("'\"") for _n in _m.group(1).split()}
-for _base in ("vyrnix-meta",):
+for _base in ("vyrnix-meta", "vyrnix-desktops"):
     _txt = open(f"packaging/{_base}/PKGBUILD").read()
     _funcs = re.findall(r"^package_([\w-]+)\(\) \{\n(.*?)^\}", _txt, re.S | re.M)
     _names = re.search(r"^pkgname=\(([^)]*)\)", _txt, re.M).group(1).split()
@@ -427,6 +427,33 @@ for _base in ("vyrnix-meta",):
         _bad += [f"{_n}: ohne _license"] if "_license" not in _body else []
     _bad += [f"package_{x}() fehlt" for x in _names if x not in dict(_funcs)]
     report(f"{_base}: {len(_funcs)} Meta-Pakete, jede Abhängigkeit in den Repos oder bei uns, Lizenzdatei", not _bad, str(_bad))
+# vyrnix-desktops: desktops.tsv (for the installer) names the same packages, and the packages follow the rules
+# of work order 2026-12-16-desktop-meta-pakete (login manager, language packs, provider order)
+_dt = re.sub(r"#.*", "", open("packaging/vyrnix-desktops/PKGBUILD").read())
+_dd = {n: re.findall(r"'([^']+)'", re.search(r"depends=\((.*?)\)\n", b, re.S).group(1))
+       for n, b in re.findall(r"^package_([\w-]+)\(\) \{\n(.*?)^\}", _dt, re.S | re.M)}
+_rows = [l.split("\t") for l in open("packaging/vyrnix-desktops/desktops.tsv").read().splitlines() if l and l[0] != "#"]
+_bad = [f"Spalten: {r}" for r in _rows if len(r) != 6]
+_rows = [r for r in _rows if len(r) == 6]
+_bad += [f"nur in einer Datei: {x}" for x in sorted(set(_dd) ^ {r[0] for r in _rows})]
+_dm = {"vyrnix-greeter": "vyrnix-greeter", "gdm": "gdm", "plasmalogin": "plasma-login-manager"}
+for _n, _title, _kind, _disp, _login, _sess in _rows:
+    _d = _dd.get(_n, [])
+    _bad += [f"{_n}: {x} doppelt" for x in sorted({x for x in _d if _d.count(x) > 1})]
+    _bad += [f"{_n}: Art {_kind}"] if not _n.startswith(f"vyrnix-{_kind}-") else []
+    _dirs = {x.split("/")[0] for x in _sess.split(",")}
+    _want = {"x11": {"xsessions"}, "wayland": {"wayland-sessions"}, "both": {"xsessions", "wayland-sessions"}}
+    _bad += [f"{_n}: Anzeige {_disp} passt nicht zu {_sess}"] if _want.get(_disp) != _dirs else []
+    # first, because pipewire-jack in it must win over jack2
+    _bad += [f"{_n}: vyrnix-desktop-base steht nicht zuerst"] if _d[:1] != ["vyrnix-desktop-base"] else []
+    if _kind == "wm":       # login screen and language packs come with the desktop base
+        _bad += [f"{_n}: ohne vyrnix-desktop-common"] if "vyrnix-desktop-common" not in _d else []
+    else:
+        _have = [x for x in _dm.values() if x in _d]
+        _bad += [f"{_n}: Login-Manager {_have} statt {_login}"] if _have != [_dm.get(_login)] else []
+        _bad += [f"{_n}: X11 ohne xorg-server und xorg-xinit"] if _disp != "wayland" and not {"xorg-server", "xorg-xinit"} <= set(_d) else []
+    _bad += [f"{_n}: {x} gehört nicht hinein" for x in ("power-profiles-daemon", "packagekit", "sddm", "lightdm", "lxdm", "ddm") if x in _d]
+report(f"vyrnix-desktops: desktops.tsv und PKGBUILD stimmen überein ({len(_rows)} Pakete)", not _bad, str(_bad[:8]))
 # what vyrnix-base pulls is not repeated in vyrnix-system and vyrnix-cli (work order part D)
 _bt = re.sub(r"#.*", "", open("packaging/vyrnix-base/PKGBUILD").read())
 _bdeps = set(re.findall(r"'([^']+)'", re.search(r"^depends=\((.*?)\)\n", _bt, re.S | re.M).group(1)))
@@ -441,18 +468,32 @@ for _n, _body in re.findall(r"^package_([\w-]+)\(\) \{\n(.*?)^\}", _mt, re.S | r
 report("vyrnix-meta: nichts doppelt, vyrnix-system/-cli ohne Pakete aus vyrnix-base", not _dup, str(_dup))
 # ONNX Runtime builds conflict with each other: only vyrnix-hwdetect picks one (decision 2026-12-11)
 _onnx = []
-for _pb in ("vyrnix-meta", "vyrnix-module-amd", "vyrnix-module-intel", "vyrnix-module-nvidia",
-            "vyrnix-base", "vyrnix-desktop-common"):
+for _pb in ("vyrnix-meta", "vyrnix-desktops", "vyrnix-module-amd", "vyrnix-module-intel", "vyrnix-module-nvidia",
+            "vyrnix-base", "vyrnix-desktop-common", "vyrnix-desktop-base"):
     _t = re.sub(r"#.*", "", open(f"packaging/{_pb}/PKGBUILD").read())
     _onnx += [f"{_pb}: {x}" for x in re.findall(r"'(onnxruntime[^']*)'", _t)]
 report("ONNX Runtime in keinem Meta-Paket und keinem Modul (wählt vyrnix-hwdetect)", not _onnx, str(_onnx))
-# vyrnix-desktop-common: jede Abhängigkeit in den Repos oder bei uns; Tests der eigenen Werkzeuge
-_txt = open("packaging/vyrnix-desktop-common/PKGBUILD").read()
-_txt = re.sub(r"#.*", "", _txt)   # comments first: they may hold ")" at a line end
-_deps = re.findall(r"'([^']+)'", re.search(r"^depends=\((.*?)\)\n", _txt, re.S | re.M).group(1))
-_bad = [x for x in _deps if x not in _known] + [x for x in _deps if _deps.count(x) > 1]
-report(f"vyrnix-desktop-common: {len(_deps)} Abhängigkeiten, jede in den Repos oder bei uns, keine doppelt",
-       not _bad, str(sorted(set(_bad))))
+# vyrnix-desktop-common, vyrnix-desktop-base: jede Abhängigkeit in den Repos oder bei uns; Tests der eigenen Werkzeuge
+for _pb in ("vyrnix-desktop-common", "vyrnix-desktop-base"):
+    _txt = open(f"packaging/{_pb}/PKGBUILD").read()
+    _txt = re.sub(r"#.*", "", _txt)   # comments first: they may hold ")" at a line end
+    _deps = re.findall(r"'([^']+)'", re.search(r"^depends=\((.*?)\)\n", _txt, re.S | re.M).group(1))
+    _bad = [x for x in _deps if x not in _known] + [x for x in _deps if _deps.count(x) > 1]
+    _bad += ["pipewire-jack nicht an erster Stelle (sonst wählt pacman jack2)"] if _deps[0] != "pipewire-jack" else []
+    report(f"{_pb}: {len(_deps)} Abhängigkeiten, jede in den Repos oder bei uns, keine doppelt, pipewire-jack zuerst",
+           not _bad, str(sorted(set(_bad))))
+for _n, _t in (("vyrnix-desktop-base: Tests (vyrnix-login)", "packaging/vyrnix-desktop-base/run-tests.sh"),
+               ("vyrnix-greeter: Tests (Sitzungsliste, erste Konfiguration)", "greeter/tests/run-tests.sh")):
+    _r = subprocess.run([_t], capture_output=True, text=True)
+    report(_n, _r.returncode == 0, (_r.stdout.strip().splitlines() or [""])[-1])
+# local source files next to the PKGBUILD: checksums up to date
+_bad = []
+for _pb in ("vyrnix-desktop-base", "vyrnix-desktops"):
+    _txt = open(f"packaging/{_pb}/PKGBUILD").read()
+    _f, _h = (re.findall(r"'([^']+)'", re.search(rf"^{k}=\((.*?)\)", _txt, re.S | re.M).group(1)) for k in ("source", "sha256sums"))
+    _bad += [f"{_pb}/{x}" for x, y in zip(_f, _h, strict=True)
+             if __import__("hashlib").sha256(open(f"packaging/{_pb}/{x}", "rb").read()).hexdigest() != y]
+report("vyrnix-desktop-base, vyrnix-desktops: Prüfsummen der eigenen Dateien stimmen", not _bad, str(_bad))
 _r = subprocess.run(["desktop/tests/run-tests.sh"], capture_output=True, text=True)
 report("vyrnix-desktop-common: Tests (Tastatur, Sitzungsliste, Autostart)", _r.returncode == 0,
        (_r.stdout.strip().splitlines() or [""])[-1])

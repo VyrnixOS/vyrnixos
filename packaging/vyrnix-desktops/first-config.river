@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# River Classic starts empty and without keys when it has no configuration.
+# Before the first start vyrnix-first-config (package vyrnix-greeter) copies
+# the example of the project; an existing file is never changed.
+# MODE SOURCE TARGET (below ~/.config)
+755 /usr/share/river-classic/example/init river/init

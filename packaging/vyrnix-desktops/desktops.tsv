@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# The desktop meta packages of vyrnix-desktops for the installer: what it
+# can offer and which login manager belongs to it. One row per package,
+# columns separated by one tab:
+#
+#   package   meta package
+#   name      name to show
+#   kind      de (desktop environment) or wm (window manager)
+#   display   wayland, x11 or both
+#   login     login manager: vyrnix-greeter (unit greetd.service), gdm
+#             (gdm.service) or plasmalogin (plasmalogin.service)
+#   sessions  session files below /usr/share, separated by commas; the
+#             first one is the usual session
+#
+# tools/check.py compares this table with the PKGBUILD. sway, labwc, i3 and
+# Openbox are not here: they belong to vyrnix-desktop-common.
+vyrnix-de-budgie	Budgie	de	wayland	vyrnix-greeter	wayland-sessions/budgie-desktop.desktop
+vyrnix-de-cinnamon	Cinnamon	de	both	vyrnix-greeter	xsessions/cinnamon.desktop,wayland-sessions/cinnamon-wayland.desktop
+vyrnix-de-cosmic	COSMIC	de	wayland	vyrnix-greeter	wayland-sessions/cosmic.desktop
+vyrnix-de-enlightenment	Enlightenment	de	both	vyrnix-greeter	xsessions/enlightenment.desktop,wayland-sessions/enlightenment-wayland.desktop
+vyrnix-de-gnome	GNOME	de	wayland	gdm	wayland-sessions/gnome.desktop,wayland-sessions/gnome-classic.desktop
+vyrnix-de-gnome-flashback	GNOME Flashback	de	x11	vyrnix-greeter	xsessions/gnome-flashback-metacity.desktop
+vyrnix-de-lxde	LXDE	de	x11	vyrnix-greeter	xsessions/LXDE.desktop
+vyrnix-de-lxqt	LXQt	de	both	vyrnix-greeter	xsessions/lxqt.desktop,wayland-sessions/lxqt-wayland.desktop
+vyrnix-de-mate	MATE	de	x11	vyrnix-greeter	xsessions/mate.desktop
+vyrnix-de-pantheon	Pantheon	de	wayland	vyrnix-greeter	wayland-sessions/pantheon-wayland.desktop
+vyrnix-de-phosh	Phosh	de	wayland	vyrnix-greeter	wayland-sessions/phosh.desktop
+vyrnix-de-plasma	KDE Plasma	de	wayland	plasmalogin	wayland-sessions/plasma.desktop
+vyrnix-de-plasma-mobile	Plasma Mobile	de	wayland	plasmalogin	wayland-sessions/plasma-mobile.desktop
+vyrnix-de-plasma-bigscreen	Plasma Bigscreen	de	wayland	plasmalogin	wayland-sessions/plasma-bigscreen-wayland.desktop
+vyrnix-de-sugar	Sugar	de	x11	vyrnix-greeter	xsessions/sugar.desktop
+vyrnix-de-xfce	Xfce	de	both	vyrnix-greeter	xsessions/xfce.desktop,wayland-sessions/xfce-wayland.desktop
+vyrnix-wm-awesome	awesome	wm	x11	vyrnix-greeter	xsessions/awesome.desktop
+vyrnix-wm-blackbox	Blackbox	wm	x11	vyrnix-greeter	xsessions/blackbox.desktop
+vyrnix-wm-bspwm	bspwm	wm	x11	vyrnix-greeter	xsessions/bspwm.desktop
+vyrnix-wm-ctwm	CTWM	wm	x11	vyrnix-greeter	xsessions/ctwm.desktop
+vyrnix-wm-e16	Enlightenment E16	wm	x11	vyrnix-greeter	xsessions/e16-session.desktop
+vyrnix-wm-fluxbox	Fluxbox	wm	x11	vyrnix-greeter	xsessions/fluxbox.desktop
+vyrnix-wm-fvwm3	FVWM3	wm	x11	vyrnix-greeter	xsessions/fvwm3.desktop
+vyrnix-wm-herbstluftwm	herbstluftwm	wm	x11	vyrnix-greeter	xsessions/herbstluftwm.desktop
+vyrnix-wm-hyprland	Hyprland	wm	wayland	vyrnix-greeter	wayland-sessions/hyprland.desktop,wayland-sessions/hyprland-uwsm.desktop
+vyrnix-wm-icewm	IceWM	wm	x11	vyrnix-greeter	xsessions/icewm.desktop,xsessions/icewm-session.desktop
+vyrnix-wm-jwm	JWM	wm	x11	vyrnix-greeter	xsessions/jwm.desktop
+vyrnix-wm-mango	Mango	wm	wayland	vyrnix-greeter	wayland-sessions/mango.desktop
+vyrnix-wm-niri	niri	wm	wayland	vyrnix-greeter	wayland-sessions/niri.desktop
+vyrnix-wm-notion	Notion	wm	x11	vyrnix-greeter	xsessions/notion.desktop
+vyrnix-wm-pekwm	PekWM	wm	x11	vyrnix-greeter	xsessions/pekwm.desktop
+vyrnix-wm-qtile	Qtile	wm	both	vyrnix-greeter	xsessions/qtile.desktop,xsessions/qtile-generic.desktop,wayland-sessions/qtile-wayland.desktop,wayland-sessions/qtile-generic.desktop
+vyrnix-wm-river-classic	River Classic	wm	wayland	vyrnix-greeter	wayland-sessions/river.desktop
+vyrnix-wm-stumpwm	StumpWM	wm	x11	vyrnix-greeter	xsessions/stumpwm.desktop
+vyrnix-wm-umbriel	Umbriel	wm	wayland	vyrnix-greeter	wayland-sessions/umbriel.desktop
+vyrnix-wm-wayfire	Wayfire	wm	wayland	vyrnix-greeter	wayland-sessions/wayfire.desktop
+vyrnix-wm-weston	Weston	wm	wayland	vyrnix-greeter	wayland-sessions/weston.desktop
+vyrnix-wm-windowmaker	Window Maker	wm	x11	vyrnix-greeter	xsessions/wmaker.desktop
+vyrnix-wm-xmonad	xmonad	wm	x11	vyrnix-greeter	xsessions/xmonad.desktop

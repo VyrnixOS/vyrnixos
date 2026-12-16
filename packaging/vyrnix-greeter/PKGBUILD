@@ -13,9 +13,13 @@
 # Since 0.2.0 the background picture is in vyrnix-backgrounds
 # (/usr/share/backgrounds/vyrnix.jpg), and the session list reads
 # /var/lib/vyrnix/sessions first (vyrnix-desktop-common).
+# Since 0.3.0 the list of all other sessions is written at every start of the
+# login screen (vyrnix-greeter-sessions): it sets XDG_CURRENT_DESKTOP, tells
+# entries with the same name apart and starts window managers that need a
+# configuration through vyrnix-first-config (decision 2026-12-16).
 
 pkgname=vyrnix-greeter
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=1
 pkgdesc='VyrnixOS login screen: greetd and ReGreet in the Vyrnix design, for Wayland and X11 sessions'
 arch=('any')
@@ -39,6 +43,10 @@ install=vyrnix-greeter.install
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=greeter-v${pkgver}")
 sha256sums=('SKIP')
 
+check() {
+  "$srcdir/vyrnixos/greeter/tests/run-tests.sh"
+}
+
 package() {
   local s="$srcdir/vyrnixos/greeter"
   install -Dm644 "$s/10-vyrnix-greeter.conf" "$pkgdir/usr/lib/systemd/system/greetd.service.d/10-vyrnix-greeter.conf"
@@ -47,6 +55,8 @@ package() {
   install -Dm644 "$s/vyrnix-regreet.toml" "$pkgdir/etc/greetd/vyrnix-regreet.toml"
   install -Dm644 "$s/vyrnix-regreet.css" "$pkgdir/etc/greetd/vyrnix-regreet.css"
   install -Dm755 "$s/vyrnix-greeter" "$pkgdir/usr/lib/vyrnix-greeter/vyrnix-greeter"
+  install -Dm755 "$s/vyrnix-greeter-sessions" "$pkgdir/usr/lib/vyrnix-greeter/vyrnix-greeter-sessions"
+  install -Dm755 "$s/vyrnix-first-config" "$pkgdir/usr/lib/vyrnix-greeter/vyrnix-first-config"
   install -Dm644 "$s/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 "$s/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
 }

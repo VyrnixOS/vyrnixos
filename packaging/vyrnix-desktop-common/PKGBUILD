@@ -17,12 +17,15 @@
 
 pkgname=vyrnix-desktop-common
 pkgver=0.3.4
-pkgrel=2
+pkgrel=3
 pkgdesc='VyrnixOS desktop base: themes, audio, devices, Xorg and Wayland, network, printing and helpers for all window manager sessions'
 arch=('any')
 url='https://vyrnixos.org'
 license=('MIT')
 depends=(
+  # first: otherwise pacman picks jack2 for JACK on an empty system, which
+  # conflicts with pipewire-jack, and the installation stops
+  'pipewire-jack'
   # VyrnixOS themes, settings for new users, login screen, background, fonts
   'vyrnix-gtk-theme' 'vyrnix-icon-theme' 'vyrnix-qt-theme' 'vyrnix-kde-theme' 'vyrnix-openbox-theme'
   'vyrnix-libreoffice-theme' 'vyrnix-gimp-theme' 'vyrnix-btop-theme' 'vyrnix-darktable-theme'
@@ -31,7 +34,7 @@ depends=(
   'vyrnix-skel' 'vyrnix-greeter' 'vyrnix-backgrounds' 'vyrnix-fonts'
   'adwaita-fonts' 'adwaita-cursors' 'powerline-fonts'
   # audio: PipeWire for ALSA, PulseAudio and JACK programs; realtime group
-  'pipewire' 'pipewire-alsa' 'pipewire-pulse' 'pipewire-jack' 'wireplumber'
+  'pipewire' 'pipewire-alsa' 'pipewire-pulse' 'wireplumber'
   'alsa-utils' 'alsa-firmware' 'sof-firmware' 'realtime-privileges'
   # video and photo devices, GStreamer
   'v4l-utils' 'libcamera' 'gphoto2' 'gvfs-gphoto2' 'gvfs-mtp'

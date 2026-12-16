@@ -1,0 +1,29 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-first-config ID COMMAND...: copy the example configuration of a
+# window manager into the home folder, then start COMMAND (package
+# vyrnix-greeter, decision 2026-12-16). For window managers that start empty
+# and without keys when there is no configuration.
+#
+# /usr/share/vyrnix/first-config/ID (from the meta package) lists the files,
+# one per line: MODE SOURCE TARGET, TARGET relative to ~/.config. The first
+# line is the main configuration: if it exists, nothing is copied at all.
+# Existing files are never changed, and a failed copy never stops the login.
+[ $# -ge 2 ] || { echo "usage: vyrnix-first-config ID COMMAND..." >&2; exit 2; }
+id=$1; shift
+list=${VYRNIX_FIRST_CONFIG:-/usr/share/vyrnix/first-config}/$id
+conf=${XDG_CONFIG_HOME:-$HOME/.config}
+first=1
+while read -r mode src target; do
+    case $mode in ''|'#'*) continue ;; esac
+    if [ -e "$conf/$target" ] || [ -L "$conf/$target" ]; then
+        [ -z "$first" ] || break
+        continue
+    fi
+    first=""
+    [ -r "$src" ] || { echo "vyrnix-first-config: $src missing" >&2; continue; }
+    install -Dm"$mode" "$src" "$conf/$target" && echo "vyrnix-first-config: $conf/$target from $src" >&2
+done < <(cat "$list" 2>/dev/null)
+exec "$@"

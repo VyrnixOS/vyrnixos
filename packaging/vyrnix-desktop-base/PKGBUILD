@@ -1,0 +1,51 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Common base of all desktop environments and window managers in
+# vyrnix-desktops (decision 2026-12-16): what every desktop needs and Arch's
+# desktop packages leave out. Arch packages only, no theme, no settings, no
+# applets and no autostart, so every desktop stays as its project delivers
+# it. That is the difference to vyrnix-desktop-common, the styled base of the
+# window managers. Network, Bluetooth, Avahi and printing are switched on at
+# the first installation (see the .install file).
+# Own file: vyrnix-login, which shows and switches the login screen.
+
+pkgname=vyrnix-desktop-base
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='VyrnixOS base for every desktop: sound, network, Bluetooth, printing, fonts and language packs, without themes'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+depends=(
+  # sound: PipeWire for ALSA, PulseAudio and JACK programs. pipewire-jack is
+  # first, or pacman picks jack2 for JACK, which conflicts with it
+  'pipewire-jack' 'pipewire' 'pipewire-alsa' 'pipewire-pulse' 'wireplumber'
+  'alsa-utils' 'sof-firmware'
+  # network and Bluetooth
+  'networkmanager' 'bluez' 'bluez-utils'
+  # printing, also without drivers over USB and network
+  'cups' 'cups-filters' 'ipp-usb' 'avahi' 'nss-mdns'
+  # home folders, default programs
+  'xdg-user-dirs' 'xdg-utils'
+  # fonts for all scripts
+  'noto-fonts' 'noto-fonts-cjk' 'noto-fonts-emoji'
+  # language packs of the installed programs (decision 2026-12-16)
+  'vyrnix-langpacks'
+  # vyrnix-login
+  'bash' 'systemd')
+install=vyrnix-desktop-base.install
+source=('LICENSE' 'vyrnix-login' 'run-tests.sh')
+sha256sums=('64f6248201b29ba17e985eaa9ba1c59f6162bd45c58990cee4052928139bb786'
+            'ae6ae6888bbb7a1ede344bd2f903b5067dfc7dc965049cf2a9381802d6e7eac9'
+            '3ec570c651d4b417d2534df27ab372b35676a4ac9e8f63d0d27ad88d49e7ef93')
+
+check() {
+  "$srcdir/run-tests.sh"
+}
+
+package() {
+  install -Dm755 "$srcdir/vyrnix-login" "$pkgdir/usr/bin/vyrnix-login"
+  install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

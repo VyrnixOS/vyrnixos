@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-desktop-base: on first installation enable and start network,
+# Bluetooth, Avahi and printing, like vyrnix-desktop-common (decisions
+# 2026-12-11 and 2026-12-16). Not on updates, and not when
+# vyrnix-desktop-common is there already: it has done so itself, and a
+# service the admin disabled since then stays off. In a chroot (installer)
+# systemctl only enables and skips the start.
+
+_units="NetworkManager.service bluetooth.service avahi-daemon.service cups.socket"
+
+post_install() {
+  if [ ! -e usr/bin/vyrnix-sessions ]; then
+    echo "==> vyrnix-desktop-base: enabling and starting $_units"
+    # shellcheck disable=SC2086  # the list is meant to be split
+    systemctl enable --now $_units || echo "    (systemctl failed; enable them by hand)"
+    echo "    Undo for one of them: systemctl disable --now UNIT"
+  fi
+  cat <<'MSG'
+    Login screen: "vyrnix-login" shows the choice, "sudo vyrnix-login auto"
+    switches on the one that fits (from the next start on).
+MSG
+}

@@ -1,0 +1,73 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-login: show or choose the login screen (package vyrnix-desktop-base,
+# decision 2026-12-16). Only one can run, and no package switches one on.
+#
+#   vyrnix-login               show what is installed, what is on, what "auto"
+#                              would choose; changes nothing
+#   vyrnix-login auto          GNOME's gdm if installed, otherwise Plasma's
+#                              plasmalogin, otherwise greetd (vyrnix-greeter)
+#   vyrnix-login NAME          gdm, plasmalogin or greetd
+#   vyrnix-login off           no login screen, console login on tty1
+#   --root DIR                 work on a system mounted at DIR (installer)
+#
+# The change counts from the next start of the computer; the running login
+# screen and session are not touched. systemd keeps the choice in the link
+# /etc/systemd/system/display-manager.service.
+set -euo pipefail
+die() { echo "vyrnix-login: $*" >&2; exit 1; }
+usage() { echo "usage: vyrnix-login [--root DIR] [auto|gdm|plasmalogin|greetd|off]"; }
+
+ROOT=""
+if [ "${1:-}" = --root ]; then ROOT=${2:?--root needs a folder}; ROOT=${ROOT%/}; shift 2; fi
+[ $# -le 1 ] || { usage >&2; exit 2; }
+WANT=${1:-status}
+LINK=$ROOT/etc/systemd/system/display-manager.service
+sc() { systemctl ${ROOT:+--root="$ROOT"} --quiet "$@"; }
+
+installed() {
+    [ -f "$ROOT/usr/lib/systemd/system/$1.service" ] || return 1
+    # greetd alone has only a text login, the login screen is vyrnix-greeter
+    [ "$1" != greetd ] || [ -x "$ROOT/usr/lib/vyrnix-greeter/vyrnix-greeter" ]
+}
+current() {   # the unit the link names, also one we do not know (sddm ...)
+    local t; t=$(readlink "$LINK") || return 0
+    t=${t##*/}; echo "${t%.service}"
+}
+choose() { local m; for m in gdm plasmalogin greetd; do if installed "$m"; then echo "$m"; return; fi; done; }
+
+case $WANT in
+    -h|--help) usage; exit 0 ;;
+    status)
+        for m in gdm plasmalogin greetd; do
+            s="not installed"; if installed $m; then s=installed; fi
+            [ "$(current)" = $m ] && s="$s, on"
+            printf '%-12s %s\n' $m "$s"
+        done
+        c=$(current); case $c in gdm|plasmalogin|greetd) ;; '') echo "No login screen is on." ;; *) echo "On: $c (not from VyrnixOS)" ;; esac
+        echo "\"vyrnix-login auto\" would choose: $(choose | grep . || echo nothing, none is installed)"
+        exit 0 ;;
+    auto) WANT=$(choose); [ -n "$WANT" ] || die "no login screen is installed" ;;
+    gdm|plasmalogin|greetd) installed "$WANT" || die "$WANT is not installed" ;;
+    off) ;;
+    *) usage >&2; exit 2 ;;
+esac
+
+[ -n "$ROOT" ] || [ "$(id -u)" = 0 ] || die "needs root: sudo vyrnix-login $WANT"
+old=$(current)
+if [ "$old" = "$WANT" ]; then echo "vyrnix-login: $WANT is already on"; exit 0; fi
+if [ -n "$old" ]; then
+    if [ -f "$ROOT/usr/lib/systemd/system/$old.service" ] || [ -f "$ROOT/etc/systemd/system/$old.service" ]; then
+        sc disable "$old.service" || die "could not switch off $old"
+    else
+        rm -f "$LINK"; old=""     # link of a login screen that was uninstalled
+    fi
+fi
+if [ "$WANT" = off ]; then echo "vyrnix-login: no login screen from the next start on"; exit 0; fi
+if ! sc enable "$WANT.service"; then
+    [ -z "$old" ] || sc enable "$old.service" || true
+    die "could not switch on $WANT${old:+, $old is on again}"
+fi
+echo "vyrnix-login: $WANT is the login screen from the next start on${old:+ (was: $old)}"
