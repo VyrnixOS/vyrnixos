@@ -540,7 +540,7 @@ if os.path.isdir("installer"):
     _bad = {}
     for _f in subprocess.run(["git", "ls-files", "iso", "installer", "boot", "welcome", "packaging/vyrnix-boot"],
                              capture_output=True, text=True).stdout.split():
-        if _f.endswith((".png", ".license")):
+        if _f.endswith((".png", ".jpg", ".license")):
             continue
         _t = open(_f, encoding="utf-8").read()
         # syslinux writes #aarrggbb
