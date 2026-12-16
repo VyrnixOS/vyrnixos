@@ -1,0 +1,91 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-secureboot: Secure Boot with your own keys (package vyrnix-boot).
+# Uses sbctl from Arch; no foreign shim and no foreign certificate chain.
+#
+#   vyrnix-secureboot                 show the state and the next step
+#   sudo vyrnix-secureboot prepare    make keys, build GRUB for Secure Boot,
+#                                     sign GRUB and the kernels
+#   sudo vyrnix-secureboot enroll     put the keys into the firmware; it must
+#                                     be in Setup Mode (keys deleted in the
+#                                     firmware settings)
+#   --chroot                          with prepare: inside the installer
+#
+# The secret keys stay on this computer (/var/lib/sbctl, only root). After
+# "prepare" the pacman hook of sbctl signs every new kernel and GRUB. Microsoft's
+# certificates are enrolled too: without them the firmware of many graphics
+# cards does not start and Windows neither.
+# Needs a TPM that is switched on: without shim, GRUB only accepts a kernel
+# under Secure Boot when its TPM module measures it ("verification requested
+# but nobody cares" otherwise). The firmware then checks the kernel's signature
+# when GRUB starts it. Not signed: initramfs and grub.cfg. Only an encrypted
+# installation protects these as well, because /boot is then encrypted.
+# Way back: switch Secure Boot off in the firmware; everything starts as before.
+set -euo pipefail
+die() { echo "vyrnix-secureboot: $*" >&2; exit 1; }
+root() { [ "$(id -u)" = 0 ] || die "needs root: sudo vyrnix-secureboot $1"; }
+CMD=${1:-status}; CHROOT=0; [ "${2:-}" != --chroot ] || CHROOT=1
+ESP=/efi
+ID=VyrnixOS
+# with Secure Boot on, GRUB loads no modules from the disk, so all that a
+# start needs is built into the signed file: file systems, encryption, menu
+MODULES="all_video boot btrfs cat chain configfile cryptodisk echo efifwsetup efinet ext2 fat font fshelp gcry_rijndael gcry_sha256 gcry_sha512 gettext gfxmenu gfxterm gfxterm_background gzio halt help iso9660 jpeg keystatus linux loadenv loopback ls luks luks2 argon2 lvm mdraid09 mdraid1x minicmd normal part_gpt part_msdos password_pbkdf2 pbkdf2 png probe reboot regexp search search_fs_file search_fs_uuid search_label sleep test true tpm video video_bochs video_cirrus xfs zstd"
+
+uefi() { [ -d /sys/firmware/efi ]; }
+var() { od -An -t u1 -j4 -N1 "/sys/firmware/efi/efivars/$1-8be4df61-93ca-11d2-aa0d-00e098032b8c" 2>/dev/null | tr -d ' ' || true; }
+tpm() { [ -e /sys/class/tpm/tpm0 ]; }
+NOTPM="no TPM found. With Secure Boot on, GRUB could not start the kernel. Switch the TPM on in the firmware settings (often called fTPM, PTT, Security Chip or Security Device)"
+prepared() { command -v sbctl >/dev/null && [ -d /var/lib/sbctl/keys ]; }
+
+case $CMD in
+    status)
+        uefi || { echo "This computer started with BIOS: no Secure Boot."; exit 0; }
+        sb=$(var SecureBoot) setup=$(var SetupMode)
+        if [ "$sb" = 1 ]; then echo "Secure Boot: on"; else echo "Secure Boot: off"; fi
+        if prepared; then echo "Own keys: ready on this computer"; else echo "Own keys: none yet"; fi
+        if [ "$sb" = 1 ]; then echo "Nothing to do."
+        elif ! tpm; then echo "Not possible now: $NOTPM."
+        elif ! prepared; then echo "Next step: sudo vyrnix-secureboot prepare"
+        elif [ "$setup" = 1 ]; then echo "Firmware: Setup Mode. Next step: sudo vyrnix-secureboot enroll"
+        else echo "Next step: restart into the firmware settings (systemctl reboot --firmware-setup), delete the Secure Boot keys there (\"Setup Mode\", \"Clear keys\"), start VyrnixOS and run: sudo vyrnix-secureboot enroll"
+        fi ;;
+    prepare)
+        root prepare; uefi || die "this computer started with BIOS, Secure Boot needs UEFI"
+        command -v sbctl >/dev/null || die "sbctl is missing: sudo pacman -S sbctl"
+        mountpoint -q $ESP || die "the EFI partition is not mounted at $ESP"
+        [ -d /var/lib/sbctl/keys ] || sbctl create-keys
+        # The standard path is what firmware starts without an entry. Use it
+        # only when it is free or holds our own copy, never over the loader
+        # of another system.
+        std=$ESP/EFI/BOOT/BOOTX64.EFI own=0
+        if [ ! -e "$std" ] || cmp -s "$std" "$ESP/EFI/$ID/grubx64.efi"; then own=1; fi
+        # encrypted /boot: grub-install looks for this only in the environment
+        # and in /etc/default/grub, not in /etc/default/grub.d
+        if grep -qs '^GRUB_ENABLE_CRYPTODISK=y' /etc/default/grub.d/*.cfg; then export GRUB_ENABLE_CRYPTODISK=y; fi
+        # --disable-shim-lock: we have no shim, GRUB trusts the firmware's check
+        # shellcheck disable=SC2086  # a list of words
+        grub-install --target=x86_64-efi --efi-directory=$ESP --bootloader-id=$ID --modules="$MODULES" \
+            --disable-shim-lock --no-nvram
+        for f in "$ESP/EFI/$ID/grubx64.efi" /boot/vmlinuz-*; do
+            [ ! -f "$f" ] || sbctl sign -s "$f"
+        done
+        if [ $own -eq 1 ]; then
+            install -Dm644 "$ESP/EFI/$ID/grubx64.efi" "$std"
+            sbctl sign -s "$std"
+        else
+            echo "Left as it is (another system): $std"
+        fi
+        [ $CHROOT -eq 1 ] || "$0" status ;;
+    enroll)
+        root enroll; tpm || die "$NOTPM"
+        prepared || die "first: sudo vyrnix-secureboot prepare"
+        [ "$(var SetupMode)" = 1 ] || die "the firmware is not in Setup Mode; see: vyrnix-secureboot"
+        sbctl verify || die "not everything is signed, run: sudo vyrnix-secureboot prepare"
+        sbctl enroll-keys --microsoft
+        echo "The keys are in the firmware. Restart, switch Secure Boot on there if it"
+        echo "is not on by itself, and check with: vyrnix-secureboot" ;;
+    -h|--help) sed -n '/^# vyrnix-secureboot:/,/^set /{/^set /d;s/^# \{0,1\}//;p}' "$0" ;;
+    *) die "unknown command $CMD (see --help)" ;;
+esac

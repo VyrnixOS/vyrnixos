@@ -11,13 +11,13 @@
 # "Skel", 2026-12-11); this package holds the theme only.
 pkgname=vyrnix-obs-theme
 pkgver=0.1.1
-pkgrel=1
+pkgrel=2
 pkgdesc='VyrnixOS theme for OBS Studio'
 arch=('any')
 url='https://vyrnixos.org'
 license=('MIT')
 # the variant extends OBS's base theme Yami
-depends=('obs-studio')
+optdepends=('obs-studio: the program this theme is for')
 makedepends=('git')
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=obs-theme-v${pkgver}")

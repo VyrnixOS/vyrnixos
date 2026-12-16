@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# sway, live system (package vyrnix-live, /etc/sway/config.d/): the
+# installer floats in the middle instead of being tiled.
+for_window [app_id="(?i).*calamares.*"] floating enable, move position center
+for_window [class="(?i)calamares"] floating enable, move position center

@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# snapper template of VyrnixOS (package vyrnix-boot); the installer makes
+# /etc/snapper/configs/root from it. Snapshots only before and after pacman
+# (snap-pac), no hourly ones: an undo for updates, not a backup. /home,
+# /var/log and /var/cache are own subvolumes and never part of it.
+SUBVOLUME="/"
+FSTYPE="btrfs"
+# no quota groups: they slow btrfs down
+QGROUP=""
+SPACE_LIMIT="0.5"
+FREE_LIMIT="0.2"
+# numbers are used once; a number always means the same snapshot
+UNIQUE_NUMBERS="yes"
+# only root (sudo snapper ...): whoever may use it could also delete snapshots
+ALLOW_USERS=""
+ALLOW_GROUPS=""
+SYNC_ACL="no"
+# comparing every pair costs disk time during audio work; snapper does it on demand
+BACKGROUND_COMPARISON="no"
+# keep the last 20 (10 pacman runs), older ones go once a day
+NUMBER_CLEANUP="yes"
+NUMBER_MIN_AGE="3600"
+NUMBER_LIMIT="20"
+NUMBER_LIMIT_IMPORTANT="10"
+# no snapshots by the clock
+TIMELINE_CREATE="no"
+TIMELINE_CLEANUP="no"
+EMPTY_PRE_POST_CLEANUP="yes"
+EMPTY_PRE_POST_MIN_AGE="3600"

@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Services and login screen.
+---
+type: "job"
+name: "vyrnix-services"
+interface: "python"
+script: "main.py"
+

@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Runs vyrnix-boot-ok.service 20 seconds after the login screen or console
+# is ready. A timer, so the service does not delay the start itself.
+[Unit]
+Description=Tell GRUB that the system has started, shortly after the start
+ConditionPathExists=/boot/grub/grubenv
+
+[Timer]
+OnActiveSec=20
+AccuracySec=5
+RemainAfterElapse=no
+
+[Install]
+WantedBy=multi-user.target

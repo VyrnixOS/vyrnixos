@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Shell, sudo rule, locked root account.
+---
+type: "job"
+name: "vyrnix-user"
+interface: "python"
+script: "main.py"
+

@@ -1,0 +1,60 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# GRUB theme of VyrnixOS (package vyrnix-boot). Colours: tools/palette.py
+# (bg0_h, fg1, fg0, red, bg3, gray), checked by tools/check.py.
+title-text: ""
+desktop-color: "#141a1b"
+terminal-box: "terminal_*.png"
+terminal-font: "Vyrnix Mono Regular 16"
+
++ image {
+  top = 12%
+  left = 50%-60
+  file = "logo.png"
+}
++ label {
+  top = 12%+136
+  left = 0
+  width = 100%
+  align = "center"
+  text = "VyrnixOS"
+  font = "Vyrnix Sans Regular 24"
+  color = "#e2e2d6"
+}
++ boot_menu {
+  left = 50%-340
+  width = 680
+  top = 42%
+  height = 38%
+  item_font = "Vyrnix Sans Regular 16"
+  item_color = "#e2e2d6"
+  selected_item_color = "#f0eee2"
+  selected_item_pixmap_style = "select_*.png"
+  item_height = 34
+  item_padding = 14
+  item_spacing = 4
+  scrollbar = true
+  scrollbar_width = 4
+  scrollbar_thumb = "thumb_*.png"
+}
++ progress_bar {
+  id = "__timeout__"
+  left = 50%-340
+  width = 680
+  top = 86%
+  height = 6
+  text = ""
+  fg_color = "#ab2b28"
+  bg_color = "#3d494a"
+  border_color = "#3d494a"
+}
++ label {
+  top = 90%
+  left = 0
+  width = 100%
+  align = "center"
+  text = "Enter: start    e: edit    c: command line"
+  font = "Vyrnix Sans Regular 16"
+  color = "#7a8687"
+}

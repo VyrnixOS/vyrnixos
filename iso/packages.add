@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Packages the VyrnixOS ISO adds to Arch's releng list. No purpose packages
+# and no desktop environments here (work order 2026-12-16-iso-calamares).
+
+# kernel and base
+linux-vyrnix
+vyrnix-base
+vyrnix-settings
+
+# fixed choice where several packages provide the same thing: pacman would
+# take the first one, and jack2 conflicts with pipewire-jack
+pipewire-jack
+noto-fonts
+
+# live session: login screen, sway, labwc, i3, Openbox
+vyrnix-live
+vyrnix-desktop-common
+sway
+labwc
+i3-wm
+openbox
+
+# installer
+calamares
+
+# programs
+firefox
+gparted
+networkmanager
+network-manager-applet
+
+# graphics without a 3D driver (virtual machines, safe graphics) and guests
+vulkan-swrast
+virtualbox-guest-utils
+spice-vdagent
+
+# finds Windows and other systems for "install alongside"
+os-prober

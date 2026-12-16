@@ -1,0 +1,42 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-live-keyboard: follow the system keyboard layout in the running
+# live session (package vyrnix-live, started by XDG autostart). The installer
+# and vyrnix-welcome set the layout through systemd-localed, which writes
+# /etc/X11/xorg.conf.d/00-keyboard.conf; sway, labwc, i3 and Openbox do not
+# watch that file, so this script does and applies every change at once.
+#   --once   apply the current layout and stop
+set -u
+F=${VYRNIX_KEYBOARD_FILE:-/etc/X11/xorg.conf.d/00-keyboard.conf}
+
+opt() { sed -n "s/^[[:space:]]*Option[[:space:]]*\"$1\"[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$F" 2>/dev/null | head -n 1; }
+apply() {
+    local l v m o
+    l=$(opt XkbLayout); v=$(opt XkbVariant); m=$(opt XkbModel); o=$(opt XkbOptions)
+    [ -n "$l" ] || return 0
+    if [ -n "${SWAYSOCK:-}" ]; then
+        # One message, so that layout and variant change together. The old
+        # variant goes first: it may not exist in the new layout. sway
+        # accepts no { } block over its socket.
+        local i='input type:keyboard'
+        swaymsg "$i xkb_variant \"\", $i xkb_layout \"$l\", $i xkb_variant \"$v\", $i xkb_model \"${m:-pc105}\", $i xkb_options \"$o\"" >/dev/null
+    elif [ -n "${LABWC_PID:-}" ]; then
+        # labwc reads its environment folder again on --reconfigure
+        local d=${XDG_CONFIG_HOME:-$HOME/.config}/labwc/environment
+        [ -d "$d" ] || return 0
+        printf 'XKB_DEFAULT_LAYOUT=%s\nXKB_DEFAULT_VARIANT=%s\nXKB_DEFAULT_MODEL=%s\nXKB_DEFAULT_OPTIONS=%s\n' "$l" "$v" "${m:-pc105}" "$o" > "$d/90-vyrnix-live-keyboard.conf"
+        labwc --reconfigure
+    elif [ -n "${DISPLAY:-}" ]; then
+        setxkbmap -model "${m:-pc105}" -layout "$l" -variant "$v" -option "" ${o:+-option "$o"}
+    fi
+}
+
+apply
+[ "${1:-}" != --once ] || exit 0
+last=$(stat -c %Y-%i "$F" 2>/dev/null)
+while sleep 1; do
+    now=$(stat -c %Y-%i "$F" 2>/dev/null)
+    [ "$now" = "$last" ] || { last=$now; apply; }
+done

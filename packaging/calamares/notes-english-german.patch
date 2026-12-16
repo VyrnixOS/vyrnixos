@@ -1,0 +1,82 @@
+SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+SPDX-License-Identifier: GPL-3.0-or-later
+
+First and last page: notes of VyrnixOS in English and German
+
+First page: our own pages only have English and German texts, say so when
+another language is chosen. Last page: when to remove the USB stick, and
+where the log is after a failed installation.
+
+--- a/src/modules/finished/FinishedPage.cpp
++++ b/src/modules/finished/FinishedPage.cpp
+@@ -17,9 +17,11 @@
+ #include "Branding.h"
+ #include "Settings.h"
+ #include "compat/CheckBox.h"
++#include "utils/Logger.h"
+ #include "utils/Retranslator.h"
+ 
+ #include <QFocusEvent>
++#include <QLocale>
+ 
+ 
+ FinishedPage::FinishedPage( Config* config, QWidget* parent )
+@@ -68,6 +70,8 @@
+ {
+ 
+     const auto* branding = Calamares::Branding::instance();
++    // VyrnixOS: notes in English and German
++    const bool german = QLocale().language() == QLocale::German;
+ 
+     ui->retranslateUi( this );
+     if ( !m_failure.has_value() )
+@@ -93,7 +97,11 @@
+                                        "You may now restart into your new system, or continue "
+                                        "using the %2 Live environment.",
+                                        "@info" )
+-                                       .arg( branding->versionedName(), branding->productName() ) );
++                                       .arg( branding->versionedName(), branding->productName() )
++                                   + ( german ? QStringLiteral( "<p>Zieh den USB-Stick beim Neustart ab, "
++                                                                "sobald der Bildschirm schwarz wird.</p>" )
++                                              : QStringLiteral( "<p>Remove the USB stick during the restart, "
++                                                                "as soon as the screen turns black.</p>" ) ) );
+             ui->restartCheckBox->setToolTip( tr( "<html><head/><body>"
+                                                  "<p>When this box is checked, your system will "
+                                                  "restart immediately when you click on "
+@@ -122,7 +130,10 @@
+                                        "The error message was: %2.",
+                                        "@info, %1 is product name with version" )
+                                        .arg( branding->versionedName() )
+-                                       .arg( message ) );
++                                       .arg( message )
++                                   + ( german ? QStringLiteral( "<p>Das Protokoll liegt im Live-System: " )
++                                              : QStringLiteral( "<p>The log is in the live system: " ) )
++                                   + Logger::logFile() + QStringLiteral( "</p>" ) );
+         }
+     }
+ }
+--- a/src/modules/welcome/WelcomePage.cpp
++++ b/src/modules/welcome/WelcomePage.cpp
+@@ -29,6 +29,7 @@
+ #include "utils/Retranslator.h"
+ 
+ #include <QApplication>
++#include <QLocale>
+ #include <QBoxLayout>
+ #include <QComboBox>
+ #include <QDesktopServices>
+@@ -207,7 +208,13 @@
+ {
+     const QString message = m_conf->genericWelcomeMessage();
+ 
+-    ui->mainText->setText( message.arg( Calamares::Branding::instance()->versionedName() ) );
++    // VyrnixOS: our own pages only have English and German texts
++    const auto language = QLocale().language();
++    const QString note = language == QLocale::English || language == QLocale::German || language == QLocale::C
++        ? QString()
++        : QStringLiteral( "<p>Some information is shown in English. "
++                          "The system will be set up in the language you choose.</p>" );
++    ui->mainText->setText( message.arg( Calamares::Branding::instance()->versionedName() ) + note );
+     ui->retranslateUi( this );
+     ui->supportButton->setText(
+         tr( "%1 Support", "@action" ).arg( Calamares::Branding::instance()->shortProductName() ) );

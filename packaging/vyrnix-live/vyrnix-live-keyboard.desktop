@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+[Desktop Entry]
+Type=Application
+Name=VyrnixOS live keyboard layout
+Exec=/usr/lib/vyrnix-live/vyrnix-live-keyboard
+NoDisplay=true

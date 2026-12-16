@@ -1,0 +1,55 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# The live system of the VyrnixOS ISO (work order 2026-12-16-iso-calamares,
+# part 2): live user, preselection in the login screen, rights without a
+# password, installer entry, window rules and the keyboard layout of the
+# running session. ONLY for the ISO: it gives the user "vyrnix" all rights
+# without a password. The installer never installs it.
+
+pkgname=vyrnix-live
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='VyrnixOS live system: live user, login screen preselection and installer entry (only for the ISO)'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+depends=('bash' 'shadow' 'sudo' 'polkit' 'systemd' 'procps-ng'
+         'vyrnix-desktop-common' 'vyrnix-greeter' 'vyrnix-zsh'
+         'vyrnix-calamares-config' 'vyrnix-welcome'
+         'sway' 'labwc' 'i3-wm' 'openbox' 'xorg-setxkbmap')
+source=('vyrnix-live-setup' 'vyrnix-live-setup.service' 'vyrnix-install' 'vyrnix-install.desktop'
+        'vyrnix-live-keyboard' 'vyrnix-live-keyboard.desktop' '10-vyrnix-live.sudoers'
+        '10-vyrnix-live.rules' '50-vyrnix-live.sway' '50-vyrnix-live.i3'
+        '10-vyrnix-live-localed.conf' 'LICENSE')
+sha256sums=('c20423840b2cc1e2b5c525262eefaf1e652f2319049cb1b9c8149e547827b6bc'
+            '3c073dcb8f89498da752146d2b3b23d574ecbe868f6df499bc32a555fd3bf5c9'
+            'bf43fc401951bc3c74a4abf34aa84c0dfd7bc1f85f2a2714b6eba477e5058b40'
+            'e027c89dafc7e88f9f441995599dbb74ac4e8536eb2ef65737f6a81a188e0455'
+            'f74d760a2da467dbeac801ec6507765c5471b94703c681f4b4cf928aea4d00e3'
+            'a99bac30afb97f6ee3f72cd91325a7450a8192f1ff691265778ff8b980a43ef5'
+            'b2eee6e7e62c935eef2f1c17057fa9828819ff74c1fa690f29f53e209d746307'
+            '91e49041fae30434e4e6c6e8d42a382cb99e602852d859d9cfe5c9721278f6b6'
+            '5ef90ec5f5910677d0882136fff0c5aa8bf27a14dcb9add9476c93758c13b5cd'
+            'fb8b6d44f6bdace71d9ceb801a3f4c5be1eddbe5c04561beeb6c0dd6e4bb429b'
+            '9192b8a2e163ebd67d89f10be831d2740dd84f6cd5a050cd6a58e93f2cff0b4e'
+            '64f6248201b29ba17e985eaa9ba1c59f6162bd45c58990cee4052928139bb786')
+
+package() {
+  install -Dm755 -t "$pkgdir/usr/lib/vyrnix-live" vyrnix-live-setup vyrnix-live-keyboard
+  install -Dm755 vyrnix-install "$pkgdir/usr/bin/vyrnix-install"
+  install -Dm644 -t "$pkgdir/usr/lib/systemd/system" vyrnix-live-setup.service
+  install -Dm644 10-vyrnix-live-localed.conf \
+    "$pkgdir/usr/lib/systemd/system/systemd-localed.service.d/10-vyrnix-live.conf"
+  install -dm755 "$pkgdir/usr/lib/systemd/system/multi-user.target.wants"
+  ln -s ../vyrnix-live-setup.service "$pkgdir/usr/lib/systemd/system/multi-user.target.wants/"
+  install -Dm644 -t "$pkgdir/usr/share/applications" vyrnix-install.desktop
+  install -Dm644 -t "$pkgdir/etc/xdg/autostart" vyrnix-live-keyboard.desktop
+  install -Dm440 10-vyrnix-live.sudoers "$pkgdir/etc/sudoers.d/10-vyrnix-live"
+  chmod 750 "$pkgdir/etc/sudoers.d"
+  install -Dm644 10-vyrnix-live.rules "$pkgdir/usr/share/polkit-1/rules.d/10-vyrnix-live.rules"
+  install -Dm644 50-vyrnix-live.sway "$pkgdir/etc/sway/config.d/50-vyrnix-live.conf"
+  install -Dm644 50-vyrnix-live.i3 "$pkgdir/etc/skel/.config/i3/config.d/90-vyrnix-live.conf"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

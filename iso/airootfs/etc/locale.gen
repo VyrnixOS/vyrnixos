@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Ready on the ISO; vyrnix-welcome and the installer add others when needed
+de_DE.UTF-8 UTF-8
+en_US.UTF-8 UTF-8

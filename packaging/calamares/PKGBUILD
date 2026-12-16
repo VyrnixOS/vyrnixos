@@ -1,0 +1,86 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Calamares, the graphical installer of the VyrnixOS ISO (decisions
+# 2026-12-08 and 2026-12-16, work order 2026-12-16-iso-calamares). Not in the
+# Arch repositories; built from the upstream tag with the three patches below. This package is
+# withdrawn if Arch adds Calamares. The VyrnixOS configuration is in
+# vyrnix-calamares-config.
+#
+# Source: Codeberg is the project's home now; the README on GitHub says
+# "Please don't use this repository any more" (checked 2026-12-16). The tag
+# v3.4.3 is signed by Adriaan de Groot, subkey 6D0837841C068A233F24
+# 127B14B6CC381BC256D6 of 00ACD15E25A79FEE028B0EE57FEA3DA6169C77D6, the key
+# the release notes name; checked by hand on 2026-12-16. The checksum below
+# pins the content of that tag.
+#
+# Licences: from the SPDX headers of the source and 3rdparty/ (pybind11:
+# BSD-3-Clause, KDSingleApplication: MIT).
+
+pkgname=calamares
+pkgver=3.4.3
+pkgrel=1
+pkgdesc='Distribution-independent graphical installer framework'
+arch=('x86_64')
+url='https://calamares.codeberg.page/'
+license=('GPL-3.0-or-later' 'LGPL-3.0-or-later' 'LGPL-2.1-only' 'BSD-2-Clause' 'BSD-3-Clause'
+         'MIT' 'CC0-1.0' 'CC-BY-4.0')
+depends=('glibc' 'libgcc' 'libstdc++' 'qt6-base' 'qt6-declarative' 'qt6-svg'
+         'kcoreaddons' 'kpmcore' 'yaml-cpp' 'python' 'icu' 'libpwquality' 'libxcrypt' 'parted'
+         'polkit' 'hicolor-icon-theme'
+         # programs the modules call: mount and fstab (util-linux), unpackfs
+         # (rsync), keyboard (ckbcomp is not needed on systemd), partition
+         'util-linux' 'cryptsetup' 'dosfstools' 'e2fsprogs' 'btrfs-progs' 'rsync')
+makedepends=('git' 'cmake' 'ninja' 'extra-cmake-modules' 'qt6-tools' 'python-yaml' 'python-jsonschema')
+source=("git+https://codeberg.org/Calamares/calamares.git#tag=v$pkgver"
+        # VyrnixOS: time zone suggestion from the language instead of GeoIP
+        'locale-timezone-from-language.patch'
+        # VyrnixOS: partition names readable with dark colours
+        'partition-labels-palette.patch'
+        # VyrnixOS: Btrfs subvolumes in /etc/fstab with KPMcore 26.12
+        'filesystem-names-lower-case.patch'
+        # VyrnixOS: notes on the first and last page
+        'notes-english-german.patch')
+sha256sums=('f18c5bb80cb14c458d20fc61a3c517f30c9df97364679a4eec37103f65820ad2'
+            '20f5fffbc3cd6b31b00744380dfc94747aff53e342225841a45490edfcefa008'
+            '8399c226f4e6d035743d93619b9c41b418df05608741f24035b0e5835d74f752'
+            '0c78e974b38e1dadbb7f31191d01a11566566971ed745a6e9681b5c72c2e29f5'
+            '746281478ba2cb196d6864c0ce418c3b9c96a2b4645ea94fa1c0038782fb986c')
+
+# Modules for other distributions and desktops: init systems and initramfs
+# tools Arch does not use, ZFS, Plasma's look-and-feel chooser, tracking
+# (no telemetry), OEM mode and examples.
+_skip='dracut dracutlukscfg initramfs initramfscfg mkinitfs openrcdmcryptcfg
+  zfs zfshostid plasmalnf tracking oemid interactiveterminal
+  dummycpp dummyprocess dummypython dummypythonqt license'
+
+prepare() {
+  patch -d calamares -Np1 -i "$srcdir/locale-timezone-from-language.patch"
+  patch -d calamares -Np1 -i "$srcdir/partition-labels-palette.patch"
+  patch -d calamares -Np1 -i "$srcdir/filesystem-names-lower-case.patch"
+  patch -d calamares -Np1 -i "$srcdir/notes-english-german.patch"
+}
+
+build() {
+  # BUILD_TESTING off: the tests need a running D-Bus and block devices
+  # shellcheck disable=SC2086  # the list is one argument, newlines removed
+  cmake -S calamares -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DWITH_QT6=ON \
+    -DINSTALL_CONFIG=OFF \
+    -DBUILD_TESTING=OFF \
+    -DBUILD_CRASH_REPORTING=OFF \
+    -DUSE_services=systemd \
+    -DSKIP_MODULES="$(echo $_skip)" \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" calamares/LICENSES/{BSD-2-Clause,MIT}.txt
+  install -Dm644 calamares/3rdparty/pybind11/LICENSE "$pkgdir/usr/share/licenses/$pkgname/pybind11-LICENSE"
+}

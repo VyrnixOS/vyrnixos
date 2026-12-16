@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Files of Arch's releng profile the VyrnixOS ISO leaves out, with the reason.
+# Folders end with /. tools/build-iso.sh stops if one does not exist.
+
+# network: NetworkManager with its applet instead of systemd-networkd and iwd
+etc/systemd/network/
+etc/systemd/networkd.conf.d/
+etc/systemd/system/dbus-org.freedesktop.network1.service
+etc/systemd/system/multi-user.target.wants/systemd-networkd.service
+etc/systemd/system/multi-user.target.wants/iwd.service
+etc/systemd/system/network-online.target.wants/systemd-networkd-wait-online.service
+etc/systemd/system/sockets.target.wants/systemd-networkd.socket
+etc/systemd/system/systemd-networkd-wait-online.service.d/
+
+# no service that accepts logins over the network (live user without password)
+etc/systemd/system/multi-user.target.wants/sshd.service
+etc/ssh/
+
+# login screen instead of root on tty1
+etc/systemd/system/getty@tty1.service.d/
+root/.automated_script.sh
+root/.zlogin
+
+# cloud-init is not on the ISO
+etc/systemd/system/cloud-init.target.wants/
+
+# fixed server list of VyrnixOS instead of Arch's choice of a mirror
+etc/systemd/system/choose-mirror.service
+etc/systemd/system/multi-user.target.wants/choose-mirror.service
+usr/local/bin/choose-mirror
+
+# PipeWire of the session sets the sound card up; Arch's guide is online
+etc/systemd/system/livecd-talk.service
+etc/systemd/system/multi-user.target.wants/livecd-talk.service
+usr/local/bin/Installation_guide

@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Real-time rights for every normal user (package vyrnix-settings, installed
+# as /etc/security/limits.d/60-vyrnix-realtime.conf; decision 2026-12-16).
+# Arch's package realtime-privileges gives them to the group "realtime";
+# here the same values go to all users by number (1000 to 60513: useradd and
+# systemd-homed), so users who are created later have them without joining a
+# group. Counts from the next login. Background: man limits.conf.
+#
+# rtprio: PipeWire, JACK and DAWs may run their audio threads in real time
+# memlock: they may keep audio buffers in RAM (no swapping, no drop-outs)
+# nice: down to -11, the value PipeWire asks for
+#
+# To take the rights back, comment the lines out; pacman keeps your change.
+1000:60513 - rtprio 98
+1000:60513 - memlock unlimited
+1000:60513 - nice -11

@@ -12,13 +12,13 @@
 # "Skel", 2026-12-11); this package holds the theme only.
 pkgname=vyrnix-darktable-theme
 pkgver=0.1.1
-pkgrel=1
+pkgrel=2
 pkgdesc='VyrnixOS theme for darktable'
 arch=('any')
 url='https://vyrnixos.org'
 license=('MIT')
 # the theme imports darktable.css from the same folder
-depends=('darktable')
+optdepends=('darktable: the program this theme is for')
 makedepends=('git')
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=darktable-theme-v${pkgver}")

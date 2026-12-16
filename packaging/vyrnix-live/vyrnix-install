@@ -1,0 +1,26 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-install: start the installer from the live session (package
+# vyrnix-live; menu entry, vyrnix-welcome). Calamares needs root for the
+# disks; sudo keeps only the variables a graphical program needs to reach
+# the screen of the live user. The log stays on this computer:
+# /root/.cache/calamares/session.log
+set -u
+command -v calamares >/dev/null || { echo "vyrnix-install: Calamares is not installed" >&2; exit 1; }
+if pgrep -x calamares >/dev/null; then echo "vyrnix-install: the installer is already running" >&2; exit 0; fi
+sudo install -d -m 755 /run/vyrnix-installer
+# for the page "System"; only shown there, the installation looks itself
+vyrnix-hwdetect --json 2>/dev/null | sudo tee /run/vyrnix-installer/hardware.json >/dev/null || true
+# the language chosen in vyrnix-welcome, also if this session is older
+[ ! -r /etc/locale.conf ] || LANG=$(sed -n 's/^LANG=//p' /etc/locale.conf | tr -d '"') && export LANG
+# The keyboard page talks to systemd-localed, and Qt does not start a service
+# that is not running; 10-vyrnix-live-localed.conf keeps it alive afterwards
+busctl call org.freedesktop.locale1 /org/freedesktop/locale1 org.freedesktop.DBus.Peer Ping || true
+keep=DISPLAY,WAYLAND_DISPLAY,XAUTHORITY,XDG_RUNTIME_DIR,XDG_SESSION_TYPE,XDG_CURRENT_DESKTOP,LANG
+platform=xcb; [ "${XDG_SESSION_TYPE:-}" != wayland ] || platform='wayland;xcb'
+# QML_XHR_ALLOW_FILE_READ: lets our page read hardware.json
+# qt6ct with the template for new users: the VyrnixOS colours, as root too
+exec sudo --preserve-env="$keep" QT_QPA_PLATFORM="$platform" QT_QPA_PLATFORMTHEME=qt6ct \
+    XDG_CONFIG_HOME=/etc/skel/.config QML_XHR_ALLOW_FILE_READ=1 calamares "$@"

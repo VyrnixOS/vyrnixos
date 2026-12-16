@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# remove from airootfs! (Arch's zzzz99 hook deletes this file afterwards)
+#
+# mkarchiso lists the packages with "pacman --sysroot" before it deletes the
+# downloaded databases. The signed database of [vyrnix] cannot be checked
+# there, because the ISO has no keyring before its first start (Arch's
+# pacman-init.service makes a new one in RAM). Delete it a step earlier.
+[Trigger]
+Operation = Install
+Type = Package
+Target = *
+
+[Action]
+Description = Removing the downloaded [vyrnix] database from the ISO...
+When = PostTransaction
+Exec = /bin/sh -c "rm -f /var/lib/pacman/sync/vyrnix*.db*"

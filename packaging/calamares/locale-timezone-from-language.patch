@@ -1,0 +1,79 @@
+SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+SPDX-License-Identifier: GPL-3.0-or-later
+
+locale: new option "languageTimezone"
+
+Start the location page with the main time zone of the language chosen on the
+welcome page (German: Europe/Berlin). Calamares can otherwise only start with
+a fixed zone or ask a GeoIP server, and VyrnixOS does not look up the place by
+IP address. Off by default, so nothing changes without the option.
+
+diff --git a/src/modules/locale/Config.cpp b/src/modules/locale/Config.cpp
+index 3e27a5227..689d5987b 100644
+--- a/src/modules/locale/Config.cpp
++++ b/src/modules/locale/Config.cpp
+@@ -228,9 +228,43 @@ Config::Config( QObject* parent )
+ 
+ Config::~Config() {}
+ 
++/** @brief Main time zone of the country that belongs to the chosen language
++ *
++ * Uses the territory Qt assumes for the language (de -> DE) and the first
++ * zone of that country in zone.tab, which lists the most populous first.
++ * Returns an invalid pair if there is none.
++ */
++static Calamares::GeoIP::RegionZonePair
++timezoneForLanguage()
++{
++    const QByteArray country = QLocale::territoryToCode( QLocale().territory() ).toLatin1();
++    QFile f( QStringLiteral( "/usr/share/zoneinfo/zone.tab" ) );
++    if ( country.isEmpty() || !f.open( QIODevice::ReadOnly | QIODevice::Text ) )
++    {
++        return Calamares::GeoIP::RegionZonePair();
++    }
++    while ( !f.atEnd() )
++    {
++        const auto fields = f.readLine().trimmed().split( '\t' );
++        if ( fields.count() >= 3 && fields[ 0 ] == country )
++        {
++            return Calamares::GeoIP::splitTZString( QString::fromLatin1( fields[ 2 ] ) );
++        }
++    }
++    return Calamares::GeoIP::RegionZonePair();
++}
++
+ void
+ Config::setCurrentLocation()
+ {
++    if ( !m_currentLocation && m_languageTimezone )
++    {
++        const auto tz = timezoneForLanguage();
++        if ( tz.isValid() )
++        {
++            m_startingTimezone = tz;
++        }
++    }
+     if ( !m_currentLocation && m_startingTimezone.isValid() )
+     {
+         setCurrentLocation( m_startingTimezone );
+@@ -518,6 +552,7 @@ Config::setConfigurationMap( const QVariantMap& configurationMap )
+     getLocaleGenLines( configurationMap, m_localeGenLines );
+     getAdjustLiveTimezone( configurationMap, m_adjustLiveTimezone );
+     getStartingTimezone( configurationMap, m_startingTimezone );
++    m_languageTimezone = Calamares::getBool( configurationMap, "languageTimezone", false );
+     getGeoIP( configurationMap, m_geoip );
+ 
+ #ifndef BUILD_AS_TEST
+diff --git a/src/modules/locale/Config.h b/src/modules/locale/Config.h
+index fb1fae862..8aff105c1 100644
+--- a/src/modules/locale/Config.h
++++ b/src/modules/locale/Config.h
+@@ -170,6 +170,8 @@ private:
+      * timezone, and the live system can be made to follow that.
+      */
+     bool m_adjustLiveTimezone;
++    /// Start with the main time zone of the chosen language (VyrnixOS, instead of GeoIP)
++    bool m_languageTimezone = false;
+ 
+     /** @brief The initial timezone (region, zone) specified in the config.
+      *

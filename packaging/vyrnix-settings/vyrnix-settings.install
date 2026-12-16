@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: MIT
 post_install() {
   echo ":: vyrnix-settings: sysctl, udev and tmpfiles values apply at the next boot."
-  echo "   Kernel options (/etc/cmdline.d/50-vyrnix-settings.conf) need"
-  echo "   'mkinitcpio -P' (unified kernel images) or an edited boot entry."
-  echo "   Real-time audio: add users to the group 'realtime'"
-  echo "   (usermod -aG realtime <user>)."
+  echo "   Kernel options need 'mkinitcpio -P' (unified kernel images,"
+  echo "   /etc/cmdline.d/) or 'grub-mkconfig -o /boot/grub/grub.cfg' (GRUB,"
+  echo "   /etc/default/grub.d/); other boot loaders: edit the boot entry."
+  echo "   Real-time audio: every user has the rights from the next login on."
 }
 post_upgrade() { post_install; }

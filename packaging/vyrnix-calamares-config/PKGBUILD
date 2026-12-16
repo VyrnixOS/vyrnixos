@@ -1,0 +1,50 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# The VyrnixOS installer: settings, look, own pages and own steps for
+# Calamares (work order 2026-12-16-iso-calamares, parts 3 to 5). Only on the
+# ISO; nothing of it stays on the installed system. Files: installer/ of the
+# public repository at the release tag.
+
+pkgname=vyrnix-calamares-config
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='VyrnixOS installer: settings, pages and steps for Calamares (only for the ISO)'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+depends=('calamares' 'python' 'arch-install-scripts' 'vyrnix-hwdetect' 'vyrnix-langpacks')
+makedepends=('git' 'imagemagick' 'librsvg')
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=installer-v${pkgver}")
+sha256sums=('SKIP')
+
+build() {
+  cd "$srcdir/vyrnixos/installer"
+  python make-data.py ../packaging/vyrnix-desktops/desktops.tsv software.tsv branding/vyrnix/data.js
+  rsvg-convert -w 128 -h 128 ../base/vyrnixos.svg -o branding/vyrnix/logo.png
+  # screenshots of the website; JPEG, because Qt reads WebP only with a plugin
+  local n
+  for n in sway-terminal-en labwc i3 openbox; do
+    magick "../web/common/img/$n.webp" -resize 960x -quality 82 -strip "branding/vyrnix/${n%%-*}.jpg"
+  done
+}
+
+check() {
+  cd "$srcdir/vyrnixos/installer"
+  python -m unittest -q tests/test_installer.py
+}
+
+package() {
+  cd "$srcdir/vyrnixos/installer"
+  install -Dm644 settings.conf "$pkgdir/etc/calamares/settings.conf"
+  install -Dm644 -t "$pkgdir/etc/calamares/modules" modules/*.conf
+  install -Dm644 -t "$pkgdir/etc/calamares/branding/vyrnix" branding/vyrnix/*
+  install -Dm644 vyrnix_installer.py "$pkgdir/usr/lib/vyrnix-installer/vyrnix_installer.py"
+  local j
+  for j in jobs/*/; do
+    install -Dm644 -t "$pkgdir/usr/lib/calamares/modules/$(basename "$j")" "$j"/*
+  done
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

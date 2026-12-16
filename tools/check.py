@@ -494,6 +494,11 @@ for _pb in ("vyrnix-desktop-base", "vyrnix-desktops"):
     _bad += [f"{_pb}/{x}" for x, y in zip(_f, _h, strict=True)
              if __import__("hashlib").sha256(open(f"packaging/{_pb}/{x}", "rb").read()).hexdigest() != y]
 report("vyrnix-desktop-base, vyrnix-desktops: Prüfsummen der eigenen Dateien stimmen", not _bad, str(_bad))
+# vyrnix-settings: the same kernel options for unified kernel images and GRUB; grub-mkconfig keeps Arch's options
+_uki = [x for x in open("settings/50-vyrnix-settings.cmdline").read().splitlines() if x and not x.startswith("#")]
+_g = subprocess.run(["sh", "-c", 'GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3 quiet"; . ./settings/50-vyrnix-settings.grub; echo "$GRUB_CMDLINE_LINUX_DEFAULT"'],
+                    capture_output=True, text=True).stdout.strip()
+report("vyrnix-settings: Kernel-Optionen für GRUB wie für UKIs, Archs Optionen bleiben", _g == "loglevel=3 quiet " + " ".join(_uki), _g)
 _r = subprocess.run(["desktop/tests/run-tests.sh"], capture_output=True, text=True)
 report("vyrnix-desktop-common: Tests (Tastatur, Sitzungsliste, Autostart)", _r.returncode == 0,
        (_r.stdout.strip().splitlines() or [""])[-1])
@@ -529,6 +534,41 @@ if os.path.isdir("langpacks"):
         r = subprocess.run(["shellcheck", "-S", "warning", "langpacks/vyrnix-langpacks", "langpacks/tests/run-tests.sh"],
                            capture_output=True, text=True)
         report("vyrnix-langpacks: shellcheck ohne Warnungen", r.returncode == 0, r.stdout.strip()[:300])
+print("-- ISO, Installer, Start (iso/, installer/, boot/, welcome/):")
+if os.path.isdir("installer"):
+    _pal = {v.lower() for v in P.values()}
+    _bad = {}
+    for _f in subprocess.run(["git", "ls-files", "iso", "installer", "boot", "welcome", "packaging/vyrnix-boot"],
+                             capture_output=True, text=True).stdout.split():
+        if _f.endswith((".png", ".license")):
+            continue
+        _t = open(_f, encoding="utf-8").read()
+        # syslinux writes #aarrggbb
+        _c = {"#" + c[-6:].lower() for c in re.findall(r"#([0-9a-fA-F]{8}|[0-9a-fA-F]{6})\b", _t) if not c.startswith("00")}
+        if _c - _pal:
+            _bad[_f] = sorted(_c - _pal)
+    report("ISO und Installer: nur Palettenfarben", not _bad, str(_bad))
+    _meta = re.search(r"^pkgname=\((.*?)\)", open("packaging/vyrnix-meta/PKGBUILD").read(), re.S | re.M)[1].split()
+    for _f in ("installer/software.tsv.in", "installer/software.tsv"):
+        _ids = [x.split("\t")[0] for x in open(_f, encoding="utf-8") if x.strip() and not x.startswith("#")]
+        report(f"{_f}: genau die Zweck-Pakete aus vyrnix-meta", sorted(_ids) == sorted(_meta),
+               str(set(_ids) ^ set(_meta)))
+    _opt = re.search(r"\bthreadirqs[^\"]*", open("settings/50-vyrnix-settings.grub").read().split("GRUB_CMDLINE")[-1])[0].split()
+    _entries = [f"iso/efiboot/loader/entries/{x}" for x in os.listdir("iso/efiboot/loader/entries") if "live" in x]
+    _miss = [f for f in _entries if not set(_opt) <= set(open(f).read().split())]
+    _miss += ["iso/syslinux/syslinux.cfg"] if any(not set(_opt) <= set(x.split()) for x in open("iso/syslinux/syslinux.cfg")
+                                                  if x.startswith("APPEND")) else []
+    report("ISO: Kernel-Optionen wie vyrnix-settings in jedem Eintrag", not _miss, str(_miss))
+    r = subprocess.run([sys.executable, "-B", "-m", "unittest", "-q", "tests/test_installer.py"], cwd="installer",
+                       capture_output=True, text=True)
+    report("Installer: Tests der eigenen Schritte", r.returncode == 0, (r.stderr.strip().splitlines() or [""])[-1])
+    if shutil.which("shellcheck"):
+        _sh = [x for x in ("tools/build-iso.sh", "installer/update-sizes.sh", "boot/vyrnix-secureboot", "boot/vyrnix-rollback",
+                           "boot/01_vyrnix_boot_check", "packaging/vyrnix-live/vyrnix-install",
+                           "packaging/vyrnix-live/vyrnix-live-setup", "packaging/vyrnix-live/vyrnix-live-keyboard")
+               if os.path.exists(x)]
+        r = subprocess.run(["shellcheck", "-S", "warning", *_sh], capture_output=True, text=True)
+        report("ISO und Installer: shellcheck ohne Warnungen", r.returncode == 0, r.stdout.strip()[:300])
 print("-- Webseiten (tools/check_web.py):")
 check_web = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_web.py")
 if os.path.isfile(check_web):

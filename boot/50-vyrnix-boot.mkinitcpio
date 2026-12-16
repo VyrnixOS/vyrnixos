@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Adds the hook vyrnix-snapshot to Arch's list (package vyrnix-boot,
+# /etc/mkinitcpio.conf.d/): read-only snapshots start from the GRUB menu.
+# Only useful with Arch's default hook "systemd"; with "udev" the hook
+# grub-btrfs-overlayfs of grub-btrfs does the same job.
+[[ " ${HOOKS[*]} " != *" systemd "* ]] || HOOKS+=(vyrnix-snapshot)

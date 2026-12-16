@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+[Desktop Entry]
+Type=Application
+Name=Welcome to VyrnixOS
+Name[de]=Willkommen bei VyrnixOS
+Comment=Keyboard shortcuts, more programs, Secure Boot, help
+Comment[de]=Tastenkürzel, weitere Programme, Secure Boot, Hilfe
+Exec=vyrnix-welcome
+Icon=vyrnixos
+Terminal=false
+Categories=System;

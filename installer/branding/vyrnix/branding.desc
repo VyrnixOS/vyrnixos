@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Look of the installer. Colours: tools/palette.py (bg0_h, fg1, red, fg0).
+---
+componentName: vyrnix
+welcomeStyleCalamares: false
+welcomeExpandingLogo: false
+windowExpanding: noexpand  # the summary would push the buttons off small screens
+windowSize: 1100px,720px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+    productName: "VyrnixOS"
+    shortProductName: "VyrnixOS"
+    version: ""
+    shortVersion: ""
+    versionedName: "VyrnixOS"
+    shortVersionedName: "VyrnixOS"
+    bootloaderEntryName: "VyrnixOS"
+    productUrl: "https://vyrnixos.org"
+    supportUrl: "https://vyrnixos.org/packages.html"
+    knownIssuesUrl: ""
+    releaseNotesUrl: ""
+images:
+    productIcon: "logo.png"
+    productLogo: "logo.png"
+style:
+    SidebarBackground: "#141a1b"
+    SidebarText: "#a3aba8"
+    SidebarBackgroundCurrent: "#ab2b28"
+    SidebarTextCurrent: "#f0eee2"
+slideshow: "show.qml"
+slideshowAPI: 2
+# no uploadServer: the log never leaves the computer

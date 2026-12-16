@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Install the base system and everything chosen.
+---
+type: "job"
+name: "vyrnix-install"
+interface: "python"
+script: "main.py"
+weight: 60

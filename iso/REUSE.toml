@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+version = 1
+
+[[annotations]]
+path = ["airootfs/etc/hostname", "airootfs/etc/motd", "syslinux/splash.png"]
+SPDX-FileCopyrightText = "2026 The VyrnixOS Authors <https://vyrnixos.org>"
+SPDX-License-Identifier = "MIT"

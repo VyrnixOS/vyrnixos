@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# The ISO has no machine ID, so systemd treats every start as the first one
+# and switches on everything its presets name. The live system uses
+# NetworkManager; without this file systemd-networkd would run beside it and
+# the start would wait two minutes for a network.
+disable systemd-networkd.service
+disable systemd-networkd.socket
+disable systemd-networkd-wait-online.service
+disable systemd-network-generator.service

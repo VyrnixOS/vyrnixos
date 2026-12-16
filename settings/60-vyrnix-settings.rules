@@ -36,3 +36,8 @@ ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="sd[a-z]
 # MIDI keyboards and webcams with a microphone; such a device then stays
 # powered while plugged in (a few hundred mW at most).
 ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ENV{ID_USB_INTERFACES}=="*:01????:*", TEST=="power/control", ATTR{power/control}="on"
+
+# Pro-audio (decision 2026-12-16): whoever is logged in at this computer may
+# use /dev/cpu_dma_latency (DAWs keep the CPU out of deep sleep states with
+# it). Arch's realtime-privileges allows it only for the group "realtime".
+KERNEL=="cpu_dma_latency", TAG+="uaccess"

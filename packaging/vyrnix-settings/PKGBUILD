@@ -3,21 +3,22 @@
 # SPDX-License-Identifier: MIT
 #
 # Run-time settings of VyrnixOS (work order 2026-12-08-linux-vyrnix-patches,
-# part C, grundsystem-02 part C, and 2026-12-11-vyrnixos-system part A): sysctl, udev, tmpfiles, a oneshot
-# unit for the EEVDF start values and kernel options for unified kernel
-# images. Every value is commented in its file. Only drop-ins, no Arch file
+# part C, grundsystem-02 part C, 2026-12-11-vyrnixos-system part A and 2026-12-16-iso-calamares):
+# sysctl, udev, tmpfiles, a oneshot unit for the EEVDF start values, kernel
+# options for unified kernel images and GRUB, real-time rights. Every value is commented in its file. Only drop-ins, no Arch file
 # is changed; removing the package restores Arch's defaults at the next
 # boot. The files live in settings/ of the public repository and are
 # taken from the release tag, like the other packages.
 
 pkgname=vyrnix-settings
-pkgver=0.2.1
+pkgver=0.3.0
 pkgrel=1
 pkgdesc='VyrnixOS run-time settings: CPU performance, scheduler, memory and I/O tuning'
 arch=('any')
 url='https://vyrnixos.org'
 license=('MIT')
-depends=('systemd')
+# realtime-privileges: real-time rights for every user (decision 2026-12-16)
+depends=('systemd' 'realtime-privileges')
 # These daemons change the governor or the energy preference and would
 # undo the performance settings (decision 2026-12-11). No Arch package
 # needs power-profiles-daemon hard (pactree -rs, 2026-12-11: only optional
@@ -25,7 +26,9 @@ depends=('systemd')
 # front ends. auto-cpufreq is not in the Arch repositories.
 conflicts=('power-profiles-daemon' 'tlp' 'auto-cpufreq')
 makedepends=('git')
-backup=('etc/cmdline.d/50-vyrnix-settings.conf')
+backup=('etc/cmdline.d/50-vyrnix-settings.conf'
+        'etc/default/grub.d/50-vyrnix-settings.cfg'
+        'etc/security/limits.d/60-vyrnix-realtime.conf')
 install=vyrnix-settings.install
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=settings-v${pkgver}")
@@ -40,6 +43,8 @@ package() {
   install -dm755 "$pkgdir/usr/lib/systemd/system/sysinit.target.wants"
   ln -s ../vyrnix-sched-tunables.service "$pkgdir/usr/lib/systemd/system/sysinit.target.wants/vyrnix-sched-tunables.service"
   install -Dm644 "$s/50-vyrnix-settings.cmdline" "$pkgdir/etc/cmdline.d/50-vyrnix-settings.conf"
+  install -Dm644 "$s/50-vyrnix-settings.grub" "$pkgdir/etc/default/grub.d/50-vyrnix-settings.cfg"
+  install -Dm644 "$s/60-vyrnix-realtime.limits" "$pkgdir/etc/security/limits.d/60-vyrnix-realtime.conf"
   install -Dm644 "$s/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 "$s/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
 }

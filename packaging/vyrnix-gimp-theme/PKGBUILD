@@ -11,13 +11,13 @@
 
 pkgname=vyrnix-gimp-theme
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc='VyrnixOS look for GIMP: theme Vyrnix and splash image'
 arch=('any')
 url='https://vyrnixos.org'
 license=('MIT')
 # the theme loads GIMP's Default dark styles from the gimp package
-depends=('gimp')
+optdepends=('gimp: the program this theme is for')
 makedepends=('git')
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=gimp-theme-v${pkgver}")

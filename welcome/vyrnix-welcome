@@ -1,0 +1,355 @@
+#!/usr/bin/python3 -I
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+"""vyrnix-welcome: first window of VyrnixOS (package vyrnix-welcome).
+
+  vyrnix-welcome               open the window
+  vyrnix-welcome --autostart   open it unless "do not show again" is set
+  vyrnix-welcome --shortcuts   print the key table (for tests)
+
+Live system: install VyrnixOS, switch language and keyboard. Installed
+system: key table (only with sway, labwc, i3 or Openbox), more programs,
+Secure Boot, help. Works without a network and sends nothing.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tomllib
+
+APP_ID = "org.vyrnixos.Welcome"
+LIVE = "archisobasedir=" in open("/proc/cmdline", encoding="utf-8").read() or os.environ.get("VYRNIX_WELCOME_LIVE") == "1"
+OFF = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "vyrnix", "welcome-off")
+KEYS = "/usr/share/doc/vyrnix-desktop-common/keys.toml"
+SOFTWARE = "/usr/share/vyrnix-welcome/software.json"
+LANG = (os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or "C")
+DE = LANG.startswith("de")
+OTHER = not DE and not re.match(r"(en_|en$|C$|C\.|POSIX$)", LANG)
+
+
+def t(de, en):
+    return de if DE else en
+
+
+def keyboard_wms():
+    """The four sessions our key table is for, as far as installed."""
+    return [w for w, b in (("sway", "sway"), ("labwc", "labwc"), ("i3", "i3"), ("openbox", "openbox")) if shutil.which(b)]
+
+
+KEYNAMES = {"Return": t("Eingabe", "Enter"), "Escape": "Esc", "space": t("Leertaste", "Space"), "Print": t("Druck", "Print"),
+            "Shift": t("Umschalt", "Shift"), "Ctrl": t("Strg", "Ctrl"), "Left": "←", "Right": "→", "Up": "↑", "Down": "↓",
+            "Tab": "Tab", "minus": "-", "plus": "+"}
+
+
+def shortcuts():
+    """[(keys, text)] for the installed window managers, without media keys."""
+    wms = keyboard_wms()
+    if not wms or not os.path.exists(KEYS):
+        return []
+    with open(KEYS, "rb") as f:
+        binds = tomllib.load(f).get("bind", [])
+    rows = []
+    for b in binds:
+        if "XF86" in b["keys"] or ("only" in b and not set(b["only"]) & set(wms)):
+            continue
+        text = b["de" if DE else "en"]
+        if "only" in b and set(b["only"]) & set(wms) != set(wms):
+            text += f" ({', '.join(w for w in b['only'] if w in wms)})"
+        rows.append((" + ".join(KEYNAMES.get(k, k) for k in b["keys"].split("+")), text))
+    return rows
+
+
+if "--shortcuts" in sys.argv:
+    for r in shortcuts():
+        print("\t".join(r))
+    sys.exit(0)
+if "--autostart" in sys.argv and os.path.exists(OFF):
+    sys.exit(0)
+
+import gi  # noqa: E402
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gio, GLib, Gtk, Pango  # noqa: E402
+
+
+# --- language and keyboard of the live system --------------------------------
+def languages():
+    """[(locale, name)] of every UTF-8 locale glibc knows, own names first."""
+    folder, result = "/usr/share/i18n/locales", []
+    for name in sorted(os.listdir(folder)):
+        if not re.fullmatch(r"[a-z]{2,3}_[A-Z]{2}", name):
+            continue
+        with open(f"{folder}/{name}", encoding="utf-8", errors="replace") as f:
+            text = f.read()
+        lang = re.search(r'^lang_name\s+"([^"]+)"', text, re.M)
+        land = re.search(r'^country_name\s+"([^"]+)"', text, re.M)
+        if lang and land:
+            result.append((f"{name}.UTF-8", f"{lang[1][0].upper()}{lang[1][1:]} ({land[1]})"))
+    return sorted(result, key=lambda r: r[1].casefold())
+
+
+def layouts():
+    """[(layout, variant, name)] from xkeyboard-config."""
+    result, part, names = [], "", {}
+    with open("/usr/share/X11/xkb/rules/evdev.lst", encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("!"):
+                part = line[1:].strip()
+            elif part == "layout" and line.strip():
+                code, name = line.split(None, 1)
+                names[code] = name.strip()
+                if code != "custom":
+                    result.append((code, "", name.strip()))
+            elif part == "variant" and (m := re.match(r"\s*(\S+)\s+(\S+):\s+(.*)", line)):
+                result.append((m[2], m[1], m[3].strip()))
+    return sorted(result, key=lambda r: r[2].casefold())
+
+
+def current_layout():
+    out = subprocess.run(["localectl", "status"], capture_output=True, text=True, check=False).stdout
+    get = lambda k: (re.search(rf"{k}: (\S+)", out) or [0, ""])[1]  # noqa: E731
+    return get("X11 Layout") or "us", get("X11 Variant")
+
+
+# the usual layout of a language where the code of the country is not the layout
+LAYOUT = {"en_US": "us", "en_GB": "gb", "en_AU": "us", "en_CA": "us", "de_CH": "ch", "fr_CH": "ch", "pt_BR": "br",
+          "pt_PT": "pt", "ja_JP": "jp", "ko_KR": "kr", "zh_CN": "cn", "zh_TW": "tw", "es_ES": "es", "sv_SE": "se",
+          "da_DK": "dk", "cs_CZ": "cz", "uk_UA": "ua", "el_GR": "gr", "he_IL": "il", "ar_EG": "ara", "fr_CA": "ca"}
+
+
+class Window(Gtk.ApplicationWindow):
+    def __init__(self, app):
+        super().__init__(application=app, title=t("Willkommen bei VyrnixOS", "Welcome to VyrnixOS"),
+                         default_width=780, default_height=600)
+        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, hexpand=True, vexpand=True)
+        side = Gtk.StackSidebar(stack=self.stack)
+        side.set_size_request(190, -1)
+        box = Gtk.Box()
+        box.append(side)
+        box.append(Gtk.Separator())
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+        right.append(self.stack)
+        box.append(right)
+        self.set_child(box)
+        self.add_page("start", t("Willkommen", "Welcome"), self.page_start)
+        if LIVE:
+            self.add_page("locale", t("Sprache und Tastatur", "Language and keyboard"), self.page_locale)
+        if shortcuts():
+            self.add_page("keys", t("Tastenkürzel", "Keyboard shortcuts"), self.page_keys)
+        if not LIVE:
+            self.add_page("software", t("Weitere Programme", "More programs"), self.page_software)
+            if shutil.which("vyrnix-secureboot") and os.path.isdir("/sys/firmware/efi"):
+                self.add_page("secureboot", "Secure Boot", self.page_secureboot)
+        self.add_page("help", t("Hilfe", "Help"), self.page_help)
+        if not LIVE:
+            off = Gtk.CheckButton(label=t("Nicht mehr anzeigen", "Do not show again"), active=os.path.exists(OFF),
+                                  margin_start=24, margin_top=8, margin_bottom=12)
+            off.connect("toggled", self.on_off)
+            right.append(off)
+
+    # -- building blocks --
+    def add_page(self, name, title, build):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=24, margin_bottom=24, margin_start=24, margin_end=24)
+        build(box)
+        scroll = Gtk.ScrolledWindow(child=box, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        self.stack.add_titled(scroll, name, title)
+
+    def label(self, box, text, *css, **kw):
+        w = Gtk.Label(label=text, xalign=0, wrap=True, natural_wrap_mode=Gtk.NaturalWrapMode.WORD, **kw)
+        for c in css:
+            w.add_css_class(c)
+        box.append(w)
+        return w
+
+    def button(self, box, text, action, suggested=False):
+        b = Gtk.Button(label=text, halign=Gtk.Align.START)
+        if suggested:
+            b.add_css_class("suggested-action")
+        b.connect("clicked", lambda *_: action())
+        box.append(b)
+        return b
+
+    def run(self, *cmd):
+        try:
+            subprocess.Popen(cmd, start_new_session=True)
+        except OSError as e:
+            Gtk.AlertDialog(message=t("Das Programm startet nicht", "The program does not start"), detail=str(e)).show(self)
+
+    def terminal(self, command):
+        """A command that asks for a password or a confirmation."""
+        end = t("Fertig. Eingabe schließt das Fenster.", "Done. Enter closes the window.")
+        script = f'{command}; echo; read -rp "{end}" _'
+        for term, args in (("alacritty", ["-e"]), ("kgx", ["--"]), ("ptyxis", ["--"]), ("konsole", ["-e"]),
+                           ("gnome-terminal", ["--"]), ("xfce4-terminal", ["-x"]), ("foot", []), ("xterm", ["-e"])):
+            if shutil.which(term):
+                return self.run(term, *args, "bash", "-c", script)
+        Gtk.AlertDialog(message=t("Kein Terminal gefunden", "No terminal found"), detail=command).show(self)
+
+    # -- pages --
+    def page_start(self, box):
+        logo = Gtk.Image.new_from_file("/usr/share/pixmaps/vyrnixos.svg")
+        logo.set_pixel_size(96)
+        logo.set_halign(Gtk.Align.START)
+        box.append(logo)
+        self.label(box, t("Willkommen bei VyrnixOS", "Welcome to VyrnixOS"), "title-1")
+        if OTHER:
+            self.label(box, "This window is shown in English. The system uses the language you chose.", "dim-label")
+        if LIVE:
+            self.label(box, t("Du kannst alles ausprobieren. Dieses System läuft im Arbeitsspeicher und ändert nichts an deinem Rechner, bis du die Installation bestätigst.",
+                              "Try everything. This system runs in memory and changes nothing on your computer until you confirm the installation."))
+            self.button(box, t("VyrnixOS installieren", "Install VyrnixOS"), lambda: self.run("vyrnix-install"), True)
+            self.label(box, t("Für die Installation brauchst du Internet. WLAN: Netzwerksymbol in der Leiste.",
+                              "The installation needs the internet. Wi-Fi: network icon in the bar."), "dim-label")
+        self.label(box, t("Was ist VyrnixOS?", "What is VyrnixOS?"), "title-3", margin_top=12)
+        self.label(box, t("Ein unverändertes Arch Linux, dazu eigene Pakete für Pro-Audio, Spiele, Multimedia, Videoschnitt und Programmieren. Leistung steht im Vordergrund: ein eigener Echtzeit-Kernel und gemessene, dokumentierte Einstellungen. Keine Telemetrie.",
+                          "An unchanged Arch Linux plus our own packages for pro audio, gaming, multimedia, video editing and programming. Performance comes first: our own real-time kernel and settings that are measured and documented. No telemetry."))
+        if not LIVE:
+            self.label(box, t("Updates", "Updates"), "title-3", margin_top=12)
+            self.label(box, t("Am besten einmal pro Woche, vorher kurz die Arch-Nachrichten lesen.", "Best once a week; have a look at the Arch news before."))
+            self.button(box, t("System jetzt aktualisieren", "Update the system now"), lambda: self.terminal("sudo pacman -Syu"))
+
+    def page_locale(self, box):
+        self.label(box, t("Sprache und Tastatur", "Language and keyboard"), "title-2")
+        self.label(box, t("Gilt für dieses Live-System und ist dein Vorschlag im Installer.", "For this live system, and the suggestion in the installer."))
+        langs, lays = languages(), layouts()
+        self.label(box, t("Sprache", "Language"), "heading", margin_top=8)
+        lang = self.dropdown(box, [n for _, n in langs], next((i for i, (c, _) in enumerate(langs) if LANG.startswith(c.split(".")[0])), 0))
+        self.label(box, t("Tastatur", "Keyboard"), "heading")
+        cur = current_layout()
+        keyb = self.dropdown(box, [n for *_, n in lays], next((i for i, x in enumerate(lays) if x[:2] == cur), 0))
+
+        def suggest(*_):     # the keyboard follows the language, can be changed
+            code = langs[lang.get_selected()][0].split(".")[0]
+            want = LAYOUT.get(code, code.split("_")[1].lower())
+            i = next((i for i, x in enumerate(lays) if x[:2] == (want, "")), None)
+            if i is not None:
+                keyb.set_selected(i)
+        lang.connect("notify::selected", suggest)
+
+        keyb.connect("notify::selected", lambda *_: self.set_keyboard(*lays[keyb.get_selected()][:2]))
+        self.label(box, t("Hier tippen zum Testen:", "Type here to test:"), margin_top=4)
+        box.append(Gtk.Entry(placeholder_text="y z ä ö ü ß @ € # ' \" / \\ | < >"))
+        self.state = self.label(box, "", "dim-label")
+        self.button(box, t("Sprache übernehmen", "Use this language"), lambda: self.set_language(langs[lang.get_selected()][0]), True)
+
+    def dropdown(self, box, names, selected):
+        d = Gtk.DropDown.new_from_strings(names)
+        d.set_expression(Gtk.PropertyExpression.new(Gtk.StringObject, None, "string"))
+        d.set_enable_search(True)
+        d.set_search_match_mode(Gtk.StringFilterMatchMode.SUBSTRING)
+        d.set_selected(selected)
+        box.append(d)
+        return d
+
+    def set_keyboard(self, layout, variant):
+        # localed writes the files, vyrnix-live-keyboard switches the session
+        r = subprocess.run(["localectl", "set-x11-keymap", layout, "pc105", variant], capture_output=True, text=True, check=False)
+        self.state.set_label(r.stderr.strip() or t("Tastatur umgestellt.", "Keyboard switched."))
+
+    def set_language(self, code):
+        self.state.set_label(t("Einen Moment …", "One moment …"))
+        # only English and German are ready on the ISO; others take seconds
+        script = ('grep -qxF "$1 UTF-8" /etc/locale.gen || { echo "$1 UTF-8" >> /etc/locale.gen; locale-gen >/dev/null; }; '
+                  'localectl set-locale "LANG=$1"')
+        p = Gio.Subprocess.new(["sudo", "-n", "bash", "-c", script, "_", code], Gio.SubprocessFlags.STDERR_PIPE)
+
+        def done(proc, res):
+            _, _, err = proc.communicate_utf8_finish(res)
+            if proc.get_exit_status() != 0:
+                self.state.set_label(err or "error")
+                return
+            # programs started from now on, and this window again
+            env = dict(os.environ, LANG=code)
+            for k in ("LC_ALL", "LC_MESSAGES", "LANGUAGE"):
+                env.pop(k, None)
+            subprocess.run(["systemctl", "--user", "set-environment", f"LANG={code}"], check=False)
+            os.execve(sys.argv[0], [sys.argv[0]], env)
+        p.communicate_utf8_async(None, None, done)
+
+    def page_keys(self, box):
+        self.label(box, t("Tastenkürzel", "Keyboard shortcuts"), "title-2")
+        self.label(box, t("Gleich in sway, labwc, i3 und Openbox. Super ist die Taste mit dem Windows-Logo.",
+                          "The same in sway, labwc, i3 and Openbox. Super is the key with the Windows logo."))
+        grid = Gtk.Grid(column_spacing=24, row_spacing=6)
+        for i, (keys, text) in enumerate(shortcuts()):
+            k = Gtk.Label(label=keys, xalign=0)
+            k.set_attributes(Pango.AttrList.from_string("0 -1 weight bold"))
+            grid.attach(k, 0, i, 1, 1)
+            grid.attach(Gtk.Label(label=text, xalign=0, wrap=True, hexpand=True), 1, i, 1, 1)
+        box.append(grid)
+
+    def page_software(self, box):
+        self.label(box, t("Weitere Programme", "More programs"), "title-2")
+        self.label(box, t("Pakete mit Programmen für einen Zweck. Was schon installiert ist, hat ein Häkchen.",
+                          "Packages of programs for one purpose. Installed ones are ticked."))
+        have = set(subprocess.run(["pacman", "-Qq"], capture_output=True, text=True, check=False).stdout.split())
+        self.checks = {}
+        try:
+            with open(SOFTWARE, encoding="utf-8") as f:
+                packages = json.load(f)
+        except OSError:
+            packages = []
+        lang = "de" if DE else "en"
+        for p in packages:
+            text = p["name"][lang] + (f"  ({t('unfrei', 'not free')}: {p['unfree']})" if p["unfree"] else "")
+            c = Gtk.CheckButton(label=text, active=p["id"] in have, sensitive=p["id"] not in have)
+            box.append(c)
+            self.label(box, p["text"][lang], "dim-label", margin_start=28, margin_top=0)
+            if p["id"] not in have:
+                self.checks[p["id"]] = c
+        self.button(box, t("Gewählte installieren", "Install selected"), self.install, True)
+        if shutil.which("vyrnix-fetch"):
+            self.label(box, "Claude Desktop, Claude Code", "heading", margin_top=12)
+            self.label(box, t("Unfreie Programme von Anthropic, werden direkt beim Hersteller geholt.", "Programs of Anthropic that are not free, fetched directly from the maker."), "dim-label")
+            self.button(box, t("Installieren", "Install"), lambda: self.terminal("vyrnix-fetch claude"))
+
+    def install(self):
+        chosen = [p for p, c in self.checks.items() if c.get_active()]
+        if chosen:
+            self.terminal("sudo pacman -Syu --needed " + " ".join(chosen))
+
+    def page_secureboot(self, box):
+        self.label(box, "Secure Boot", "title-2")
+        self.label(box, t("Mit eigenen Schlüsseln startet nur, was du signiert hast. Das System läuft auch ohne.",
+                          "With your own keys only what you signed will start. The system works without it as well."))
+        out = subprocess.run(["vyrnix-secureboot"], capture_output=True, text=True, check=False).stdout.strip()
+        self.label(box, out, "monospace", selectable=True)
+        if "prepare" in out:
+            self.button(box, t("Vorbereiten", "Prepare"), lambda: self.terminal("sudo pacman -Syu --needed sbctl && sudo vyrnix-secureboot prepare"), True)
+        elif "enroll" in out and "Setup Mode. Next" in out:
+            self.button(box, t("Schlüssel eintragen", "Enrol the keys"), lambda: self.terminal("sudo vyrnix-secureboot enroll"), True)
+        elif "firmware-setup" in out:
+            self.label(box, t("Windows auf demselben Rechner: vorher den BitLocker-Wiederherstellungsschlüssel bereitlegen.",
+                              "Windows on the same computer: have the BitLocker recovery key ready first."))
+            self.button(box, t("Neu starten in die Firmware-Einstellungen", "Restart into the firmware settings"), lambda: self.terminal("systemctl reboot --firmware-setup"))
+
+    def page_help(self, box):
+        self.label(box, t("Hilfe", "Help"), "title-2")
+        site = "https://vyrnixos.de" if DE else "https://vyrnixos.org"
+        for uri, text in ((site, t("Webseite von VyrnixOS", "VyrnixOS website")),
+                          ("https://wiki.archlinux.org", t("Arch-Wiki: fast alles gilt auch hier", "Arch wiki: nearly all of it applies here")),
+                          ("https://archlinux.org/news/", t("Arch-Nachrichten: vor großen Updates lesen", "Arch news: read before large updates"))):
+            box.append(Gtk.LinkButton(uri=uri, label=text, halign=Gtk.Align.START))
+        if not LIVE:
+            self.label(box, t("Ein Update ging schief?", "An update went wrong?"), "title-3", margin_top=12)
+            self.label(box, t("Beim Start Esc drücken, „VyrnixOS Snapshots“ öffnen und den Stand vor dem Update starten. Wenn er passt: sudo vyrnix-rollback (nur mit btrfs).",
+                              "Press Esc at start, open “VyrnixOS Snapshots” and start the state before the update. If it is fine: sudo vyrnix-rollback (only with btrfs)."))
+
+    def on_off(self, check):
+        if check.get_active():
+            os.makedirs(os.path.dirname(OFF), exist_ok=True)
+            with open(OFF, "w", encoding="utf-8"):
+                pass
+        elif os.path.exists(OFF):
+            os.unlink(OFF)
+
+
+GLib.set_prgname(APP_ID)
+# libadwaita: takes the VyrnixOS colours from ~/.config/gtk-4.0/gtk.css
+app = Adw.Application(application_id=APP_ID)
+app.get_style_manager().set_color_scheme(Adw.ColorScheme.PREFER_DARK)
+app.connect("activate", lambda a: (a.get_active_window() or Window(a)).present())
+sys.exit(app.run([]))

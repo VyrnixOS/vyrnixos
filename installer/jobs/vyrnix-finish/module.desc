@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# First snapshot, clean up, keep the log.
+---
+type: "job"
+name: "vyrnix-finish"
+interface: "python"
+script: "main.py"
+

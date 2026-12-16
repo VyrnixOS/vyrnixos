@@ -1,0 +1,33 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Part of grub-mkconfig (package vyrnix-boot): show the hidden menu after a
+# failed start. GRUB writes "pending" before every start, the running system
+# deletes it (vyrnix-boot-ok.service). If GRUB still finds it, the last start
+# never got that far (or was switched off early): then the menu appears.
+# 00_header has already loaded the environment block; on btrfs GRUB 2.16
+# keeps it in the reserved area of the file system (env_block).
+set -e
+. /usr/share/grub/grub-mkconfig_lib
+
+# GRUB cannot write into an encrypted file system: show the menu shortly
+# every time instead of hiding it.
+# shellcheck disable=SC2154  # set by grub-mkconfig_lib
+if uses_abstraction "$(${grub_probe} --target=device /boot/grub)" cryptodisk 2>/dev/null; then
+    printf 'set timeout_style=menu\nset timeout=3\n'
+    exit 0
+fi
+
+cat <<'EOF'
+if [ "${vyrnix_boot}" = "pending" ]; then
+  set timeout_style=menu
+  set timeout=30
+fi
+set vyrnix_boot=pending
+if [ "${env_block}" ]; then
+  save_env -f "${env_block}" vyrnix_boot
+else
+  save_env vyrnix_boot
+fi
+EOF

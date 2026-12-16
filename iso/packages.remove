@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Packages of Arch's releng list that the VyrnixOS ISO leaves out, with the
+# reason. One per line; tools/build-iso.sh stops if one is not in the list.
+linux                         # linux-vyrnix instead
+archinstall                   # Calamares is the installer
+cloud-init                    # for servers in a cloud; waits for a network at every start
+grml-zsh-config               # vyrnix-zsh instead
+virtualbox-guest-utils-nox    # virtualbox-guest-utils: the live system has a screen

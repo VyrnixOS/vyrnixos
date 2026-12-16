@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Snapshots, encryption, GRUB.
+---
+type: "job"
+name: "vyrnix-bootloader"
+interface: "python"
+script: "main.py"
+

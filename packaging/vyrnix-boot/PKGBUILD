@@ -1,0 +1,68 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Start-up of an installed VyrnixOS (work order 2026-12-16-iso-calamares,
+# part 4): GRUB look and hidden menu, btrfs snapshots in the menu, zram swap,
+# Secure Boot with own keys. Own package, so that installed systems get
+# corrections by update; the installer alone could not do that. Only
+# drop-ins; GRUB, grub-btrfs, snapper, snap-pac and sbctl come from Arch.
+
+pkgname=vyrnix-boot
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='VyrnixOS start-up: GRUB theme and menu, btrfs snapshots in the menu, zram swap, Secure Boot helper'
+arch=('any')
+url='https://vyrnixos.org'
+# OFL-1.1: the fonts of the GRUB theme
+license=('MIT' 'OFL-1.1')
+depends=('bash' 'grub' 'zram-generator' 'mkinitcpio' 'systemd' 'util-linux')
+optdepends=('btrfs-progs: vyrnix-rollback'
+            'grub-btrfs: snapshots in the GRUB menu'
+            'snapper: snapshots'
+            'snap-pac: snapshots before and after pacman'
+            'sbctl: Secure Boot with own keys'
+            'efibootmgr: UEFI'
+            'os-prober: other systems in the GRUB menu')
+makedepends=('git' 'adwaita-fonts' 'ttf-jetbrains-mono-nerd' 'imagemagick' 'librsvg')
+backup=('etc/default/grub.d/40-vyrnix-boot.cfg'
+        'etc/grub.d/01_vyrnix_boot_check'
+        'etc/mkinitcpio.conf.d/50-vyrnix-boot.conf')
+install=vyrnix-boot.install
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=boot-v${pkgver}")
+sha256sums=('SKIP')
+
+build() {
+  cd "$srcdir/vyrnixos/boot/theme"
+  # fonts in GRUB's own format: Latin letters and box drawing for the console
+  grub-mkfont -s 16 -r 0x20-0x17f,0x2010-0x2026 -n 'Vyrnix Sans' -o sans16.pf2 /usr/share/fonts/Adwaita/AdwaitaSans-Regular.ttf
+  grub-mkfont -s 24 -r 0x20-0x17f -n 'Vyrnix Sans' -o sans24.pf2 /usr/share/fonts/Adwaita/AdwaitaSans-Regular.ttf
+  grub-mkfont -s 16 -r 0x20-0x17f,0x2010-0x2026,0x2190-0x2193,0x2500-0x257f -n 'Vyrnix Mono' -o mono16.pf2 \
+    /usr/share/fonts/TTF/JetBrainsMonoNerdFontMono-Regular.ttf
+  rsvg-convert -w 120 -h 120 ../../base/vyrnixos.svg -o logo.png
+  # plain colour tiles: selection (red), scroll bar (gray), console (bg0)
+  magick -size 8x8 xc:'#ab2b28' -strip PNG32:select_c.png
+  magick -size 4x4 xc:'#7a8687' -strip PNG32:thumb_c.png
+  magick -size 8x8 xc:'#1a2122' -strip PNG32:terminal_c.png
+}
+
+package() {
+  local s="$srcdir/vyrnixos/boot"
+  install -Dm644 "$s/40-vyrnix-boot.grub" "$pkgdir/etc/default/grub.d/40-vyrnix-boot.cfg"
+  install -Dm755 "$s/01_vyrnix_boot_check" "$pkgdir/etc/grub.d/01_vyrnix_boot_check"
+  install -Dm644 -t "$pkgdir/usr/lib/systemd/system" "$s"/vyrnix-boot-ok.{service,timer}
+  install -dm755 "$pkgdir/usr/lib/systemd/system/multi-user.target.wants"
+  ln -s ../vyrnix-boot-ok.timer "$pkgdir/usr/lib/systemd/system/multi-user.target.wants/"
+  install -Dm644 "$s/systemd-remount-fs.conf" "$pkgdir/usr/lib/systemd/system/systemd-remount-fs.service.d/10-vyrnix-snapshot.conf"
+  install -Dm644 "$s/50-vyrnix-zram.conf" "$pkgdir/usr/lib/systemd/zram-generator.conf.d/50-vyrnix.conf"
+  install -Dm644 "$s/vyrnix-snapshot.install" "$pkgdir/usr/lib/initcpio/install/vyrnix-snapshot"
+  install -Dm644 "$s/50-vyrnix-boot.mkinitcpio" "$pkgdir/etc/mkinitcpio.conf.d/50-vyrnix-boot.conf"
+  install -Dm644 "$s/snapper-vyrnix" "$pkgdir/usr/share/snapper/config-templates/vyrnix"
+  install -Dm755 -t "$pkgdir/usr/bin" "$s"/vyrnix-{secureboot,rollback}
+  install -Dm644 -t "$pkgdir/usr/share/grub/themes/vyrnix" "$s"/theme/*.{txt,pf2,png}
+  install -Dm644 "$s/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 /usr/share/licenses/adwaita-fonts/LICENSE "$pkgdir/usr/share/licenses/$pkgname/adwaita-fonts-OFL.txt"
+  install -Dm644 /usr/share/licenses/ttf-jetbrains-mono-nerd/OFL.txt "$pkgdir/usr/share/licenses/$pkgname/jetbrains-mono-OFL.txt"
+  install -Dm644 "$s/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

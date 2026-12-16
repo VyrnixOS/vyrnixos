@@ -1,0 +1,16 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# mkinitcpio hook "vyrnix-snapshot" (package vyrnix-boot): everything the
+# option systemd.volatile=overlay needs in the initramfs. Arch's hook
+# "systemd" does not contain this unit, and the read-only snapshots in the
+# GRUB menu would not start without it.
+build() {
+    add_module overlay
+    add_systemd_unit systemd-volatile-root.service
+}
+
+help() {
+    echo "Starts read-only btrfs snapshots from the GRUB menu: systemd.volatile=overlay."
+}

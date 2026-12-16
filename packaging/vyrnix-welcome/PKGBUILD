@@ -1,0 +1,39 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Welcome window of the live system and of a new installation (work order
+# 2026-12-16-iso-calamares, part 5). Files: welcome/ of the public
+# repository at the release tag.
+
+pkgname=vyrnix-welcome
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='VyrnixOS welcome window: first steps, keyboard shortcuts, more programs, Secure Boot'
+arch=('any')
+url='https://vyrnixos.org'
+license=('MIT')
+depends=('python' 'python-gobject' 'gtk4' 'libadwaita' 'systemd' 'xkeyboard-config' 'vyrnix-base' 'sudo')
+optdepends=('vyrnix-desktop-common: key table of sway, labwc, i3 and Openbox'
+            'vyrnix-boot: Secure Boot and rollback')
+makedepends=('git')
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=welcome-v${pkgver}")
+sha256sums=('SKIP')
+
+build() {
+  # the same list of purpose packages as in the installer
+  cd "$srcdir/vyrnixos/installer"
+  python make-data.py --software-json software.tsv ../welcome/software.json
+}
+
+package() {
+  cd "$srcdir/vyrnixos/welcome"
+  install -Dm755 vyrnix-welcome "$pkgdir/usr/bin/vyrnix-welcome"
+  install -Dm644 org.vyrnixos.Welcome.desktop "$pkgdir/usr/share/applications/org.vyrnixos.Welcome.desktop"
+  install -Dm644 autostart.desktop "$pkgdir/etc/xdg/autostart/org.vyrnixos.Welcome.desktop"
+  install -Dm644 welcome.sway "$pkgdir/etc/sway/config.d/50-vyrnix-welcome.conf"
+  install -Dm644 welcome.i3 "$pkgdir/etc/skel/.config/i3/config.d/50-vyrnix-welcome.conf"
+  install -Dm644 software.json "$pkgdir/usr/share/vyrnix-welcome/software.json"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -1,0 +1,56 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-rollback: make a snapshot the system again (package vyrnix-boot).
+#
+#   sudo vyrnix-rollback            the snapshot that is running right now
+#                                   (started from "VyrnixOS Snapshots" in GRUB)
+#   sudo vyrnix-rollback NUMBER     another one, numbers: sudo snapper list
+#   --yes                           do not ask
+#
+# The system is the btrfs subvolume @. It is not deleted but renamed to
+# @old-DATE, and a writable copy of the snapshot becomes the new @. /home,
+# /var/log and /var/cache are own subvolumes and stay as they are. Kernel and
+# initramfs are in /boot on the same subvolume and go back as well.
+# (snapper's own "rollback" needs another subvolume layout.)
+set -euo pipefail
+die() { echo "vyrnix-rollback: $*" >&2; exit 1; }
+YES=0 NR=""
+for a in "$@"; do
+    case $a in
+        --yes) YES=1 ;;
+        -h|--help) sed -n '/^# vyrnix-rollback:/,/^set /{/^set /d;s/^# \{0,1\}//;p}' "$0"; exit 0 ;;
+        *[!0-9]*|'') die "not a snapshot number: $a" ;;
+        *) NR=$a ;;
+    esac
+done
+[ "$(id -u)" = 0 ] || die "needs root: sudo vyrnix-rollback"
+if [ -z "$NR" ]; then
+    NR=$(sed -n 's/.*subvol="\{0,1\}\/\{0,1\}@snapshots\/\([0-9]*\)\/snapshot.*/\1/p' /proc/cmdline)
+    [ -n "$NR" ] || die "no snapshot is running; name a number (sudo snapper list)"
+fi
+# /home is a normal mount of the same file system, also when a snapshot runs
+dev=$(findmnt -n -v -o SOURCE /.snapshots) || die "/.snapshots is not mounted (not a btrfs system of VyrnixOS)"
+top=$(mktemp -d /run/vyrnix-rollback.XXXXXX)
+cleanup() { umount "$top" 2>/dev/null || true; rmdir "$top" 2>/dev/null || true; }
+trap cleanup EXIT
+mount -t btrfs -o subvolid=5 "$dev" "$top"
+snap=$top/@snapshots/$NR/snapshot
+[ -d "$snap" ] || die "snapshot $NR does not exist"
+[ -d "$top/@" ] || die "subvolume @ not found"
+echo "Snapshot $NR: $(sed -n 's/.*<date>\(.*\)<\/date>.*/\1 UTC/p' "$top/@snapshots/$NR/info.xml") $(sed -n 's/.*<description>\(.*\)<\/description>.*/\1/p' "$top/@snapshots/$NR/info.xml")"
+if [ $YES -eq 0 ]; then
+    read -rp "Make it the system again? The present one is kept under another name. [y/N] " a
+    [[ $a = [yYjJ]* ]] || { echo "Nothing changed."; exit 0; }
+fi
+old=@old-$(date +%Y%m%d-%H%M%S)
+# copy first: if it fails, nothing has changed yet
+btrfs -q subvolume snapshot "$snap" "$top/@new"
+mv "$top/@" "$top/$old"
+mv "$top/@new" "$top/@" || { mv "$top/$old" "$top/@"; die "renaming failed, nothing changed"; }
+rm -f "$top/@/var/lib/pacman/db.lck"     # the snapshot was made by a running pacman
+sync
+echo "Done. Restart now: systemctl reboot"
+echo "The former system is kept as $old. When everything works, delete it:"
+echo "  sudo mount -o subvolid=5 $dev /mnt && sudo btrfs subvolume delete /mnt/$old; sudo umount /mnt"

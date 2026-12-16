@@ -1,0 +1,10 @@
+// SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+// SPDX-License-Identifier: MIT
+//
+// polkit: no password dialogs for the live user (package vyrnix-live, only
+// on the ISO), e.g. for GParted, disks and the network. Only for someone
+// sitting at this computer, not for remote logins.
+polkit.addRule(function(action, subject) {
+    if (subject.user == "vyrnix" && subject.local && subject.active)
+        return polkit.Result.YES;
+});

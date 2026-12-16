@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# remove from airootfs! (Arch's zzzz99 hook deletes this file afterwards)
+#
+# Some packages make random keys and names for "this computer" when they are
+# installed. On an ISO everybody would share them, and two builds would never
+# be equal. brlapi.key: key for programs that talk to a Braille display;
+# iscsi-init.service makes a new iSCSI name at the start when it is missing;
+# NVMe over a network is the only use of the other two. aux-cache is only a
+# cache of ldconfig with time stamps of the build.
+# Installed systems are not affected, the installer fetches fresh packages.
+[Trigger]
+Operation = Install
+Type = Package
+Target = *
+
+[Action]
+Description = Removing keys and names that must be unique from the ISO...
+When = PostTransaction
+Exec = /bin/sh -c "rm -f /etc/brlapi.key /etc/iscsi/initiatorname.iscsi /etc/nvme/hostid /etc/nvme/hostnqn /var/cache/ldconfig/aux-cache"

@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# GRUB settings of VyrnixOS (package vyrnix-boot, /etc/default/grub.d/).
+# grub-mkconfig reads this after Arch's /etc/default/grub, which stays
+# unchanged. After a change: sudo grub-mkconfig -o /boot/grub/grub.cfg
+
+# Name in the menu instead of "Arch"
+GRUB_DISTRIBUTOR="VyrnixOS"
+
+# Hidden menu: the computer starts at once, Esc or Shift during the two
+# seconds shows it. After a failed start it appears by itself
+# (/etc/grub.d/01_vyrnix_boot_check).
+GRUB_TIMEOUT_STYLE=hidden
+GRUB_TIMEOUT=2
+
+# Look in the VyrnixOS palette
+GRUB_THEME=/usr/share/grub/themes/vyrnix/theme.txt
+GRUB_GFXMODE=auto
+
+# Other systems on this computer (Windows) belong into the menu; GRUB
+# switches os-prober off by default. Without os-prober nothing happens.
+GRUB_DISABLE_OS_PROBER=false
+
+# GRUB 2.16 lists every entry of the firmware a second time ("EFI BootNext":
+# DVD drive, boot manager, ...). Other systems are found by os-prober, the
+# rest is in the firmware's own menu; here it pushed the snapshots off the
+# screen.
+export GRUB_DISABLE_BOOTNEXT=true
+
+# Snapshot menu of grub-btrfs. Exported, because grub-mkconfig only hands
+# its own variables to the scripts in /etc/grub.d.
+export GRUB_BTRFS_SUBMENUNAME="VyrnixOS Snapshots"
+# Snapshots of snapper are read-only: systemd puts a layer in RAM on top, so
+# the system starts completely. Changes made there are gone after a restart.
+export GRUB_BTRFS_SNAPSHOT_KERNEL_PARAMETERS="systemd.volatile=overlay"

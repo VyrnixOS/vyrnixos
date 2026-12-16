@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Live user and preselection for the login screen (package vyrnix-live).
+[Unit]
+Description=VyrnixOS live user and login screen
+# only when started from the ISO, never on an installed system
+ConditionKernelCommandLine=archisobasedir
+After=local-fs.target systemd-sysusers.service systemd-tmpfiles-setup.service
+Before=greetd.service display-manager.service systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/vyrnix-live/vyrnix-live-setup
+
+[Install]
+WantedBy=multi-user.target

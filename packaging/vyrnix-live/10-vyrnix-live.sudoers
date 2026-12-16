@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# The live user may do everything without a password (package vyrnix-live,
+# only on the ISO): the system runs in RAM and is there to install and
+# repair. The installed system gets its own rule with a password.
+vyrnix ALL=(ALL:ALL) NOPASSWD: ALL

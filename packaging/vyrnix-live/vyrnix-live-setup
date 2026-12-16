@@ -1,0 +1,25 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-live-setup: prepare the live system before the login screen starts
+# (package vyrnix-live, only on the ISO; unit vyrnix-live-setup.service).
+#   1. create the live user "vyrnix" without a password, from /etc/skel, so
+#      the session is exactly what a new user of an installed system gets
+#   2. preselect this user and the sway session in the login screen
+# An empty password works because Arch's system-auth has "nullok". The user
+# exists only in RAM; no network service accepts logins (sshd is off).
+set -euo pipefail
+ROOT=${1:-}        # tests: a fake system
+USER_NAME=vyrnix
+
+if [ -z "$ROOT" ] && ! id "$USER_NAME" >/dev/null 2>&1; then
+    useradd --create-home --comment "VyrnixOS Live" --shell /usr/bin/zsh --groups wheel "$USER_NAME"
+    passwd --delete "$USER_NAME" >/dev/null
+fi
+
+# ReGreet remembers the last user and session here; "Sway" is the Name= of
+# the entry in /usr/share/vyrnix/sessions/wayland-sessions/sway.desktop
+install -d -m 755 "$ROOT/var/lib/regreet"
+printf 'last_user = "%s"\n\n[user_to_last_sess]\n%s = "Sway"\n' "$USER_NAME" "$USER_NAME" > "$ROOT/var/lib/regreet/state.toml"
+[ -n "$ROOT" ] || chown -R greeter:greeter /var/lib/regreet

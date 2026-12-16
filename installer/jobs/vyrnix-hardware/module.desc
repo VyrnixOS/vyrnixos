@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Drivers for this computer and language packs.
+---
+type: "job"
+name: "vyrnix-hardware"
+interface: "python"
+script: "main.py"
+weight: 10

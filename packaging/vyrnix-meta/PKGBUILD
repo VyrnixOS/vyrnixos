@@ -113,7 +113,8 @@ package_vyrnix-multimedia() {
 
 package_vyrnix-proaudio() {
   pkgdesc='VyrnixOS meta package: pro audio programs, JACK via PipeWire, FireWire, real-time tools'
-  # realtime-privileges: add users to the group realtime (gpasswd -a USER realtime)
+  # realtime-privileges: also comes with vyrnix-settings, which gives the
+  # rights to every user; kept here for systems with another kernel
   # wine-staging: yabridge runs Windows plugins without the gaming package
   depends=('vyrnix-langpacks' 'pipewire-jack' 'reaper' 'ardour' 'qtractor' 'rosegarden' 'lmms' 'hydrogen'
            'musescore' 'mixxx' 'audacity' 'sonic-visualiser'

@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+[Desktop Entry]
+Type=Application
+Name=Install VyrnixOS
+Name[de]=VyrnixOS installieren
+Comment=Install VyrnixOS on this computer
+Comment[de]=VyrnixOS auf diesem Rechner installieren
+Exec=vyrnix-install
+Icon=vyrnixos
+Terminal=false
+Categories=System;
+Keywords=install;installer;calamares;

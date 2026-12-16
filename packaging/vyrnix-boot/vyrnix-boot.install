@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+post_install() {
+  systemd-detect-virt -q --chroot && return 0   # the installer does the rest itself
+  cat <<'MSG'
+==> vyrnix-boot: GRUB look, snapshot menu, zram, Secure Boot helper
+    The new menu and initramfs: sudo mkinitcpio -P
+                                sudo grub-mkconfig -o /boot/grub/grub.cfg
+    zram swap starts with the next start of the computer.
+    Way back: /usr/share/doc/vyrnix-boot/README.md
+MSG
+}
