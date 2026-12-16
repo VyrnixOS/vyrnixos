@@ -10,8 +10,11 @@
 # Arch does not have (AUR only) are left out, see docs/pakete/vyrnix-meta.en.md.
 # Also left out on purpose: kernel, firmware, microcode and graphics drivers
 # (linux-vyrnix, vyrnix-hwdetect and the vyrnix-module-* packages; this is
-# why vyrnix-gpu-amd is gone), hardware of a single machine, language packs,
-# unreleased packages and plain libraries the programs pull themselves.
+# why vyrnix-gpu-amd is gone), hardware of a single machine, unreleased
+# packages and plain libraries the programs pull themselves.
+# Language packs: a PKGBUILD cannot know the language of the computer, so no
+# pack is listed here. Every meta package pulls vyrnix-langpacks, which
+# installs the packs for the system language (decision 2026-12-16).
 # What vyrnix-base already pulls is not repeated in vyrnix-system and
 # vyrnix-cli; both depend on vyrnix-base instead.
 # The desktop base for the window managers is vyrnix-desktop-common.
@@ -20,7 +23,7 @@ pkgbase=vyrnix-meta
 pkgname=(vyrnix-system vyrnix-cli vyrnix-fonts vyrnix-graphics vyrnix-design
          vyrnix-multimedia vyrnix-proaudio vyrnix-proaudio-plugins vyrnix-gaming
          vyrnix-emulation vyrnix-office vyrnix-internet vyrnix-dev)
-pkgver=0.3.0
+pkgver=0.4.0
 pkgrel=1
 pkgdesc='VyrnixOS meta packages by purpose'
 arch=('any')
@@ -37,7 +40,7 @@ _license() {
 package_vyrnix-system() {
   pkgdesc='VyrnixOS meta package: system tools, file systems, hardware and package management'
   # man-db, usbutils, smartmontools, nvme-cli, dmidecode and cpupower come with vyrnix-base
-  depends=('vyrnix-base'
+  depends=('vyrnix-langpacks' 'vyrnix-base'
            'networkmanager' 'nss-mdns' 'polkit' 'rtkit'
            'man-pages' 'bash-completion' 'nano' 'vim' 'wireless-regdb'
            'btrfs-progs' 'dosfstools' 'xfsprogs' 'f2fs-tools' 'exfatprogs' 'ntfs-3g' 'udftools'
@@ -50,7 +53,7 @@ package_vyrnix-system() {
 package_vyrnix-cli() {
   pkgdesc='VyrnixOS meta package: command line tools'
   # bat, fd, ripgrep, tree, archivers, rsync, wget, hyperfine and stress-ng come with vyrnix-base
-  depends=('vyrnix-base'
+  depends=('vyrnix-langpacks' 'vyrnix-base'
            'eza' 'fzf' 'zoxide' 'jq' 'htop' 'btop' 'fastfetch' 'duf' 'dust' 'tealdeer'
            'tmux' 'trash-cli' 'bc' 'aria2' 'yt-dlp' 'ffmpeg' 'imagemagick')
   _license
@@ -59,7 +62,7 @@ package_vyrnix-cli() {
 package_vyrnix-fonts() {
   pkgdesc='VyrnixOS meta package: fonts for all scripts, emoji, symbols and document compatibility'
   # powerline-fonts for the shell prompt comes with vyrnix-base
-  depends=('inter-font' 'noto-fonts' 'noto-fonts-cjk' 'noto-fonts-emoji' 'noto-fonts-extra'
+  depends=('vyrnix-langpacks' 'inter-font' 'noto-fonts' 'noto-fonts-cjk' 'noto-fonts-emoji' 'noto-fonts-extra'
            'otf-font-awesome' 'ttf-dejavu' 'ttf-jetbrains-mono-nerd' 'ttf-nerd-fonts-symbols'
            'ttf-nerd-fonts-symbols-mono' 'ttf-roboto' 'cantarell-fonts'
            'adobe-source-sans-fonts' 'adobe-source-serif-fonts' 'adobe-source-code-pro-fonts'
@@ -75,7 +78,7 @@ package_vyrnix-fonts() {
 package_vyrnix-graphics() {
   pkgdesc='VyrnixOS meta package: photo development and management, image editing, colour management'
   # photos and raster images; illustration, 3D, layout and fonts are in vyrnix-design
-  depends=('gimp' 'gimp-plugin-gmic' 'inkscape' 'darktable' 'rawtherapee' 'digikam' 'hugin'
+  depends=('vyrnix-langpacks' 'gimp' 'gimp-plugin-gmic' 'inkscape' 'darktable' 'rawtherapee' 'digikam' 'hugin'
            'geeqie' 'loupe' 'raw-thumbnailer' 'gphoto2' 'perl-image-exiftool'
            'argyllcms' 'colord' 'displaycal')
   _license
@@ -84,7 +87,7 @@ package_vyrnix-graphics() {
 package_vyrnix-design() {
   pkgdesc='VyrnixOS meta package: illustration, painting, animation, 3D, CAD, layout and fonts'
   # inkscape also here: vector illustration is the core of design work
-  depends=('inkscape' 'krita' 'mypaint' 'gpick' 'potrace'
+  depends=('vyrnix-langpacks' 'inkscape' 'krita' 'mypaint' 'gpick' 'potrace'
            'synfigstudio' 'pencil2d'
            'blender' 'freecad' 'librecad' 'openscad'
            'scribus' 'fontforge')
@@ -96,7 +99,7 @@ package_vyrnix-multimedia() {
   # ONNX Runtime is not here: vyrnix-hwdetect installs the one build that
   # fits the GPU (-cuda, -rocm or -cpu; they conflict with each other).
   # v4l2loopback-dkms: the module is not in mainline, DKMS builds it for linux-vyrnix.
-  depends=('mpv' 'vlc' 'vlc-plugins-all' 'obs-studio' 'kdenlive' 'shotcut' 'frei0r-plugins'
+  depends=('vyrnix-langpacks' 'mpv' 'vlc' 'vlc-plugins-all' 'obs-studio' 'kdenlive' 'shotcut' 'frei0r-plugins'
            'handbrake' 'mkvtoolnix-gui' 'mediainfo' 'mediainfo-gui'
            'audacity' 'easyeffects' 'picard' 'kid3' 'gpu-screen-recorder'
            'gst-libav' 'gst-plugins-base' 'gst-plugins-good' 'gst-plugins-bad' 'gst-plugins-ugly'
@@ -112,7 +115,7 @@ package_vyrnix-proaudio() {
   pkgdesc='VyrnixOS meta package: pro audio programs, JACK via PipeWire, FireWire, real-time tools'
   # realtime-privileges: add users to the group realtime (gpasswd -a USER realtime)
   # wine-staging: yabridge runs Windows plugins without the gaming package
-  depends=('pipewire-jack' 'reaper' 'ardour' 'qtractor' 'rosegarden' 'lmms' 'hydrogen'
+  depends=('vyrnix-langpacks' 'pipewire-jack' 'reaper' 'ardour' 'qtractor' 'rosegarden' 'lmms' 'hydrogen'
            'musescore' 'mixxx' 'audacity' 'sonic-visualiser'
            'carla' 'qpwgraph' 'jack-example-tools' 'a2jmidid' 'fluidsynth' 'soundfont-fluid'
            'libffado'
@@ -125,7 +128,7 @@ package_vyrnix-proaudio() {
 
 package_vyrnix-proaudio-plugins() {
   pkgdesc='VyrnixOS meta package: audio plugins (LV2, VST3, CLAP)'
-  depends=('aida-x-clap' 'aida-x-lv2' 'aida-x-vst3' 'aida-x-standalone'
+  depends=('vyrnix-langpacks' 'aida-x-clap' 'aida-x-lv2' 'aida-x-vst3' 'aida-x-standalone'
            'dexed-clap' 'dexed-vst3'
            'dragonfly-reverb-clap' 'dragonfly-reverb-lv2' 'dragonfly-reverb-vst3'
            'guitarix' 'gxplugins.lv2'
@@ -148,7 +151,7 @@ package_vyrnix-gaming() {
   pkgdesc='VyrnixOS meta package: Steam, Wine, Lutris, GameMode, Gamescope, MangoHud (needs [multilib])'
   # 32-bit Vulkan for AMD and Intel: harmless on other hardware, games need them
   # steam-devices: udev rules for controllers and VR headsets (not part of steam)
-  depends=('steam' 'steam-devices' 'wine-staging' 'wine-mono' 'wine-gecko' 'winetricks'
+  depends=('vyrnix-langpacks' 'steam' 'steam-devices' 'wine-staging' 'wine-mono' 'wine-gecko' 'winetricks'
            'lutris' 'umu-launcher' 'prismlauncher' 'antimicrox'
            'gamemode' 'lib32-gamemode' 'gamescope' 'mangohud' 'lib32-mangohud' 'goverlay'
            'lib32-mesa' 'lib32-vulkan-icd-loader' 'lib32-vulkan-mesa-layers'
@@ -163,7 +166,7 @@ package_vyrnix-gaming() {
 package_vyrnix-emulation() {
   pkgdesc='VyrnixOS meta package: game console and computer emulators'
   # RetroArch with the cores Arch packages, plus standalone emulators
-  depends=('retroarch' 'retroarch-assets-ozone' 'retroarch-assets-xmb' 'libretro-core-info'
+  depends=('vyrnix-langpacks' 'retroarch' 'retroarch-assets-ozone' 'retroarch-assets-xmb' 'libretro-core-info'
            'libretro-beetle-psx-hw' 'libretro-desmume' 'libretro-dolphin' 'libretro-flycast'
            'libretro-gambatte' 'libretro-genesis-plus-gx' 'libretro-melonds' 'libretro-mgba'
            'libretro-mupen64plus-next' 'libretro-nestopia' 'libretro-picodrive'
@@ -179,7 +182,7 @@ package_vyrnix-emulation() {
 package_vyrnix-office() {
   pkgdesc='VyrnixOS meta package: office, PDF, driverless printing and scanning, text recognition'
   # printing: driverless IPP Everywhere via cups and avahi (decision 2026-12-10)
-  depends=('libreoffice-fresh' 'okular' 'xournalpp' 'pdfarranger' 'qpdf'
+  depends=('vyrnix-langpacks' 'libreoffice-fresh' 'okular' 'xournalpp' 'pdfarranger' 'qpdf'
            'cups' 'cups-filters' 'cups-pdf' 'avahi' 'nss-mdns' 'system-config-printer'
            'sane' 'sane-airscan' 'simple-scan' 'tesseract' 'tesseract-data-eng' 'calibre')
   _license
@@ -187,7 +190,7 @@ package_vyrnix-office() {
 
 package_vyrnix-internet() {
   pkgdesc='VyrnixOS meta package: web browsers, e-mail, messengers, file transfer, remote desktop'
-  depends=('firefox' 'chromium' 'thunderbird'
+  depends=('vyrnix-langpacks' 'firefox' 'chromium' 'thunderbird'
            'signal-desktop' 'telegram-desktop' 'element-desktop'
            'qbittorrent' 'filezilla' 'remmina' 'freerdp')
   _license
@@ -195,7 +198,7 @@ package_vyrnix-internet() {
 
 package_vyrnix-dev() {
   pkgdesc='VyrnixOS meta package: programming (Go, Python, Rust, JavaScript, C/C++, Git, packaging)'
-  depends=('base-devel' 'code' 'git' 'git-delta' 'github-cli' 'lazygit'
+  depends=('vyrnix-langpacks' 'base-devel' 'code' 'git' 'git-delta' 'github-cli' 'lazygit'
            'go' 'gopls' 'delve' 'golangci-lint' 'staticcheck'
            'cmake' 'meson' 'ninja' 'clang' 'gdb' 'lldb' 'valgrind' 'strace' 'shellcheck'
            'rustup' 'nodejs' 'npm' 'meld'

@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Which program gets which family of Arch language packs (read by
+# vyrnix-langpacks). One row per family, columns separated by one tab:
+#
+#   prefix    package name without the language code
+#   programs  the family is wanted when one of these packages is installed
+#   sep       sign between language and region in the package names
+#             (firefox-i18n-pt-br, gimp-help-pt_br)
+#   rule      block of exceptions in codes.tsv
+#   with      packages the family needs to work and does not pull itself, or -
+#   purpose   what the packs contain
+#
+# Checked with pacman -Sl, -Si, -Qi and ldd on 2026-12-16.
+# The pacman hook names the same programs (the tests compare both).
+firefox-i18n-	firefox	-	mozilla	-	user interface
+firefox-developer-edition-i18n-	firefox-developer-edition	-	mozilla	-	user interface
+thunderbird-i18n-	thunderbird	-	mozilla	-	user interface
+libreoffice-fresh-	libreoffice-fresh	-	libreoffice	-	user interface and help (one package)
+libreoffice-still-	libreoffice-still	-	libreoffice	-	user interface and help (one package)
+gimp-help-	gimp	_	gimp-help	-	manual, opened with F1; GIMP itself contains all translations, but no manual, not even the English one
+hunspell-	hunspell,firefox,firefox-developer-edition	_	hunspell	-	spell checking; the library is used by LibreOffice, Thunderbird, Scribus, calibre, Telegram; Firefox has its own copy and reads the same folder
+hyphen-	hyphen	_	plain	-	hyphenation; the library is used by LibreOffice, calibre, WebKitGTK
+mythes-	libreoffice-fresh,libreoffice-still	_	plain	libmythes	thesaurus; LibreOffice links libmythes, which Arch lists only as an optional dependency
+aspell-	aspell	_	plain	-	spell checking for programs that use aspell
+tesseract-data-	tesseract	_	tesseract	-	text recognition
+man-pages-	man-db	_	plain	-	translated manual pages
+vim-spell-	vim,gvim	_	vim-spell	-	spell checking in Vim (:set spell); English is part of vim-runtime

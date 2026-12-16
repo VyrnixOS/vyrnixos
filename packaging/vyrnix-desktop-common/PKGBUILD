@@ -17,7 +17,7 @@
 
 pkgname=vyrnix-desktop-common
 pkgver=0.3.4
-pkgrel=1
+pkgrel=2
 pkgdesc='VyrnixOS desktop base: themes, audio, devices, Xorg and Wayland, network, printing and helpers for all window manager sessions'
 arch=('any')
 url='https://vyrnixos.org'
@@ -62,6 +62,8 @@ depends=(
   'webp-pixbuf-loader' 'gnome-calculator' 'gnome-disk-utility' 'baobab'
   # look of GTK and Qt programs outside a desktop environment
   'gnome-themes-extra' 'papirus-icon-theme' 'breeze-icons' 'qt5ct' 'qt6ct'
+  # language packs of the installed programs (decision 2026-12-16)
+  'vyrnix-langpacks'
   # own scripts
   'bash' 'systemd')
 optdepends=('sway: tiling Wayland session'

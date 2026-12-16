@@ -1,0 +1,289 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-langpacks: find the Arch language packs (translations, manuals,
+# dictionaries, text recognition, manual pages) for the installed programs
+# in the language of the system, and install the missing ones (work order
+# 2026-12-16-meta-sprachpakete). Needs only bash, coreutils, sed and pacman
+# from "base", so it also runs in the live system and in a chroot.
+#
+#   vyrnix-langpacks                show languages and packs (installed/missing)
+#   vyrnix-langpacks --json         the same as JSON (for the installer)
+#   vyrnix-langpacks --hint         only missing packs (pacman hook)
+#   vyrnix-langpacks --orphans      installed packs whose program is gone or
+#                                   whose language is not set; removes nothing
+#   vyrnix-langpacks --install      install missing packs (root)
+#   --dry-run                       with --install: only print the pacman command
+#   --yes                           pacman does not ask (--noconfirm)
+#   --wait                          wait up to 10 minutes for a running pacman
+#   --verbose                       also name languages without a pack
+#   --root DIR                      work on the system mounted at DIR
+#   --tables DIR                    other folder with families.tsv and codes.tsv
+#
+# The language comes from /etc/locale.conf: LANGUAGE (a list such as de:en),
+# otherwise LC_MESSAGES, otherwise LANG. Packs that should never be
+# installed or named go into /etc/vyrnix/langpacks.ignore, one shell
+# pattern per line (for example gimp-help-*).
+set -uo pipefail
+
+VERSION=0.1.0
+PROG=vyrnix-langpacks
+ROOT="" MODE=show YES=0 DRY=0 WAIT=0 VERBOSE=0
+TABLES=/usr/share/vyrnix-langpacks
+
+usage() { sed -n '/^#   vyrnix-langpacks /,/^set /p' "$0" | sed '$d; s/^# \{0,1\}//'; }
+die() { echo "$PROG: $*" >&2; exit 1; }
+
+while [ $# -gt 0 ]; do
+    case $1 in
+        --json) MODE=json ;;
+        --hint) MODE=hint ;;
+        --orphans) MODE=orphans ;;
+        --install) MODE=install ;;
+        --yes|--noconfirm) YES=1 ;;
+        --wait) WAIT=1 ;;
+        -n|--dry-run) DRY=1 ;;
+        -v|--verbose) VERBOSE=1 ;;
+        --root) ROOT=${2:?--root needs a directory}; ROOT=${ROOT%/}; shift ;;
+        --tables) TABLES=${2:?--tables needs a directory}; shift ;;
+        --version) echo "$PROG $VERSION"; exit 0 ;;
+        -h|--help) usage; exit 0 ;;
+        *) die "unknown option $1 (see --help)" ;;
+    esac
+    shift
+done
+[ -z "$ROOT" ] || [ -d "$ROOT" ] || die "--root $ROOT is not a directory"
+for f in families.tsv codes.tsv; do [ -r "$TABLES/$f" ] || die "$TABLES/$f missing"; done
+if [ $MODE = install ] && [ $DRY = 0 ] && [ "$(id -u)" != 0 ]; then
+    die "--install needs root (sudo vyrnix-langpacks --install)"
+fi
+
+DB=$ROOT/var/lib/pacman
+if [ $WAIT = 1 ]; then
+    # before anything is read: the running transaction may change the answer
+    for ((i = 0; i < 120; i++)); do [ -e "$DB/db.lck" ] || break; sleep 5; done
+    [ ! -e "$DB/db.lck" ] || die "pacman is still locked after 10 minutes ($DB/db.lck), giving up"
+fi
+
+# --- language ----------------------------------------------------------
+conf() {   # conf KEY -> value in locale.conf, quotes removed, last one wins
+    [ -r "$ROOT/etc/locale.conf" ] || return 0
+    sed -n "s/^[[:space:]]*$1=[\"']\{0,1\}\([^\"'#]*\)[\"']\{0,1\}[[:space:]]*\$/\1/p" "$ROOT/etc/locale.conf" | tail -n 1
+}
+# "de_DE.UTF-8@euro" -> "de_DE@euro"; nothing for C, POSIX and the like
+clean() {
+    local l=$1 mod=""
+    [[ $l == *@* ]] && mod=@${l#*@}
+    l=${l%%@*}; l=${l%%.*}
+    [[ $l =~ ^[a-z]{2,3}(_[A-Z]{2}|_[0-9]{3})?$ ]] && printf '%s' "$l$mod"
+}
+LOCALES=() SOURCE=""
+v_language=$(conf LANGUAGE) v_messages=$(conf LC_MESSAGES) v_lang=$(conf LANG)
+if [ -n "$v_messages" ]; then locale=$v_messages SOURCE=LC_MESSAGES; else locale=$v_lang SOURCE=LANG; fi
+list=$locale
+# gettext ignores LANGUAGE when the locale itself is C or POSIX
+case ${locale%%.*} in
+    C|POSIX) ;;
+    *) [ -n "$v_language" ] && list=$v_language SOURCE=LANGUAGE ;;
+esac
+IFS=: read -ra parts <<< "$list"
+for p in "${parts[@]}"; do
+    c=$(clean "$p")
+    [ -n "$c" ] && [[ " ${LOCALES[*]} " != *" $c "* ]] && LOCALES+=("$c")
+done
+if [ ${#LOCALES[@]} -eq 0 ]; then
+    SOURCE=none
+    NOLANG="No language set in $ROOT/etc/locale.conf (${list:-empty}): no language packs. Set one with: localectl set-locale LANG=..."
+fi
+
+# --- pacman ------------------------------------------------------------
+PACMAN=(pacman --dbpath "$DB")
+[ -r "$ROOT/etc/pacman.conf" ] && PACMAN+=(--config "$ROOT/etc/pacman.conf")
+declare -A INSTALLED=() AVAILABLE=()
+while IFS= read -r p; do INSTALLED[$p]=1; done < <("${PACMAN[@]}" -Qq 2>/dev/null)
+[ ${#INSTALLED[@]} -gt 0 ] || die "cannot read installed packages in $DB"
+while IFS= read -r p; do AVAILABLE[$p]=1; done < <("${PACMAN[@]}" -Slq 2>/dev/null)
+NOTES=()
+[ ${#AVAILABLE[@]} -gt 0 ] || NOTES+=("no package lists in $DB/sync (a system update with pacman -Syu loads them)")
+
+IGNORE=()
+if [ -r "$ROOT/etc/vyrnix/langpacks.ignore" ]; then
+    while read -r p _; do
+        [[ -z $p || $p == \#* ]] || IGNORE+=("$p")
+    done < "$ROOT/etc/vyrnix/langpacks.ignore"
+fi
+ignored() {
+    local i
+    # shellcheck disable=SC2053  # the lines are patterns on purpose
+    for i in "${IGNORE[@]}"; do [[ $1 == $i ]] && return 0; done
+    return 1
+}
+
+# --- tables ------------------------------------------------------------
+declare -A CODE=()
+while IFS=$'\t' read -r rule key code; do
+    [[ -z $rule || $rule == \#* ]] || CODE[$rule/$key]=$code
+done < "$TABLES/codes.tsv"
+
+# lookup PREFIX SEP RULE LOCALE -> CODES (comma list, "-" or empty)
+lookup() {
+    local prefix=$1 sep=$2 rule=$3 loc=$4 mod="" base lang k n
+    local keys=()
+    [[ $loc == *@* ]] && mod=@${loc#*@}
+    base=${loc%%@*}; lang=${base%%_*}
+    [ -n "$mod" ] && keys+=("$base$mod" "$lang$mod")
+    keys+=("$base" "$lang")
+    CODES=""
+    for k in "${keys[@]}"; do
+        if [ -n "${CODE[$rule/$k]:-}" ]; then CODES=${CODE[$rule/$k]}; return; fi
+        [[ $k == *@* ]] && continue
+        n=${k,,}; n=${n//_/$sep}
+        if [ -n "${AVAILABLE[$prefix$n]:-}" ] || [ -n "${INSTALLED[$prefix$n]:-}" ]; then CODES=$n; return; fi
+    done
+}
+
+PACKS=()       # "package state program locale", state installed|missing|ignored
+NONE=()        # "no pack" lines for --verbose
+declare -A SEEN=() WANTED=()
+add() {        # add PACKAGE PROGRAM LOCALE
+    local state=missing
+    WANTED[$1]=1
+    [ -z "${SEEN[$1]:-}" ] || return 0
+    SEEN[$1]=1
+    if [ -n "${INSTALLED[$1]:-}" ]; then state=installed
+    elif ignored "$1"; then state=ignored
+    elif [ -z "${AVAILABLE[$1]:-}" ]; then NONE+=("$1 ($2, $3): not in the repositories"); return 0
+    fi
+    PACKS+=("$1 $state $2 $3")
+}
+
+FAMILIES=()    # "prefix program", program "-" when none is installed
+while IFS=$'\t' read -r prefix programs sep rule with _; do
+    [[ -z $prefix || $prefix == \#* ]] && continue
+    prog=-
+    IFS=, read -ra parts <<< "$programs"
+    for p in "${parts[@]}"; do [ -n "${INSTALLED[$p]:-}" ] && { prog=$p; break; }; done
+    FAMILIES+=("$prefix $prog")
+    [ "$prog" != - ] || continue
+    for loc in "${LOCALES[@]}"; do
+        lookup "$prefix" "$sep" "$rule" "$loc"
+        case $CODES in
+            -) NONE+=("$prefix* ($prog, $loc): nothing needed or nothing that fits"); continue ;;
+            "") NONE+=("$prefix* ($prog, $loc): Arch has no pack for this language"); continue ;;
+        esac
+        IFS=, read -ra parts <<< "$CODES"
+        pkg=$prefix${parts[0]}
+        for p in "${parts[@]}"; do [ -n "${INSTALLED[$prefix$p]:-}" ] && { pkg=$prefix$p; break; }; done
+        add "$pkg" "$prog" "$loc"
+        # the library only matters when the pack itself is there or will be
+        if [ "$with" != - ] && [[ " ${PACKS[*]} " == *" $pkg installed "* || " ${PACKS[*]} " == *" $pkg missing "* ]]; then
+            add "$with" "$prog" "$loc"
+        fi
+    done
+done < "$TABLES/families.tsv"
+
+MISSING=()
+for p in "${PACKS[@]}"; do
+    read -r name state _ <<< "$p"
+    [ "$state" = missing ] && MISSING+=("$name")
+done
+
+# --- output ------------------------------------------------------------
+json_str() { local s=${1//\\/\\\\}; s=${s//\"/\\\"}; printf '"%s"' "$s"; }
+json_list() { local first=1 x; for x in "$@"; do [ $first = 1 ] || printf ','; first=0; json_str "$x"; done; }
+hintline() { echo "Install with: sudo vyrnix-langpacks --install"; }
+
+show() {
+    local p name state prog loc n
+    if [ ${#LOCALES[@]} -eq 0 ]; then
+        echo "$NOLANG"
+    else
+        echo "Language: ${LOCALES[*]} ($SOURCE in $ROOT/etc/locale.conf)"
+        for p in "${PACKS[@]}"; do
+            read -r name state prog loc <<< "$p"
+            printf 'Pack:     %-36s %-10s for %s (%s)\n' "$name" "$state" "$prog" "$loc"
+        done
+        [ ${#PACKS[@]} -gt 0 ] || echo "Pack:     none needed"
+    fi
+    if [ $VERBOSE = 1 ]; then for n in "${NONE[@]}"; do echo "No pack:  $n"; done; fi
+    for n in "${NOTES[@]}"; do echo "Note:     $n"; done
+}
+
+json() {
+    local first=1 p name state prog loc
+    printf '{"version":%s,"source":%s,"locales":[' "$(json_str "$VERSION")" "$(json_str "$SOURCE")"
+    json_list "${LOCALES[@]}"
+    printf '],"packs":['
+    for p in "${PACKS[@]}"; do
+        read -r name state prog loc <<< "$p"
+        [ $first = 1 ] || printf ','; first=0
+        printf '{"name":%s,"state":%s,"program":%s,"locale":%s}' \
+            "$(json_str "$name")" "$(json_str "$state")" "$(json_str "$prog")" "$(json_str "$loc")"
+    done
+    printf '],"missing":['; json_list "${MISSING[@]}"
+    printf '],"without_pack":['; json_list "${NONE[@]}"
+    printf '],"notes":['; json_list "${NOTES[@]}"
+    printf ']}\n'
+}
+
+# Installed packs of a family that this run did not ask for. Packs that
+# another package needs (pacman -Qqt leaves them out) are not named.
+orphans() {
+    local f prefix prog p found=0
+    declare -A free=()
+    while IFS= read -r p; do free[$p]=1; done < <("${PACMAN[@]}" -Qqt 2>/dev/null)
+    for f in "${FAMILIES[@]}"; do
+        read -r prefix prog <<< "$f"
+        for p in $(printf '%s\n' "${!INSTALLED[@]}" | sort); do
+            [[ $p == "$prefix"* ]] && [ -n "${free[$p]:-}" ] && [ -z "${WANTED[$p]:-}" ] || continue
+            # programs and tools that only look like a pack
+            case $p in man-pages-utils|tesseract-data-osd|tesseract-data-equ) continue ;; esac
+            found=1
+            if [ "$prog" = - ]; then echo "$p: no program installed that uses it"
+            else echo "$p: not a language of this system (${LOCALES[*]:-none})"; fi
+        done
+    done
+    if [ $found = 1 ]; then echo "Nothing is removed automatically. Remove with: sudo pacman -R PACKAGE"
+    else echo "No leftover language packs."; fi
+}
+
+case $MODE in
+    show) show
+        if [ ${#MISSING[@]} -gt 0 ]; then echo; hintline; fi ;;
+    json) json ;;
+    orphans) orphans ;;
+    hint)
+        if [ ${#MISSING[@]} -gt 0 ]; then
+            echo "Language packs missing (${LOCALES[*]}): ${MISSING[*]}"
+            hintline
+        fi ;;
+    install)
+        show
+        echo
+        rc=0
+        if [ ${#MISSING[@]} -gt 0 ]; then
+            # Installed explicitly, not with --asdeps: no package depends on
+            # a language pack, so pacman -Qdtq would list it as an orphan and
+            # the usual clean-up would remove it. Never -Sy: loading new
+            # package lists without a full update breaks an Arch system.
+            args=(-S --needed)
+            [ $YES = 1 ] && args+=(--noconfirm)
+            [ -n "$ROOT" ] && args+=(--sysroot "$ROOT")
+            if [ $DRY = 1 ]; then
+                echo "would run: pacman ${args[*]} ${MISSING[*]}"
+            else
+                echo "pacman ${args[*]} ${MISSING[*]}"
+                pacman "${args[@]}" "${MISSING[@]}" || rc=$?
+            fi
+        elif [ ${#AVAILABLE[@]} -eq 0 ] && [ ${#LOCALES[@]} -gt 0 ]; then
+            rc=1   # without package lists nothing can be decided: try again later
+        else
+            echo "Nothing to install."
+        fi
+        if [ $rc -ne 0 ]; then
+            echo "$PROG: not everything was installed (exit $rc). If packages were not found on the server, run a full update first: sudo pacman -Syu" >&2
+            exit $rc
+        fi ;;
+esac
+exit 0

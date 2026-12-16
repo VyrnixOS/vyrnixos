@@ -43,6 +43,10 @@ Vyrnix packages are signed and delivered over encrypted HTTPS connections only. 
 
 **Vyrnix collects no data. No telemetry, no statistics, no phoning home.**
 
+## Your language, everywhere
+
+You set the language once for the whole system. Every program for which Arch has language packs then gets the matching ones: translation, help, dictionaries, text recognition and manual pages. They come unchanged from the Arch repositories.
+
 ## Open and transparent
 
 Everything Vyrnix sets up on your system is documented, and every setting comes with a reason. All source code is open for anyone to read. You should always be able to understand what happens on your machine, and to change it.

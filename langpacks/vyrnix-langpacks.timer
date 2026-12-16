@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Check the language packs once after every boot (package vyrnix-langpacks,
+# decision 2026-12-16: hint at once, installation at the next boot). Two
+# minutes after the start, so that it neither delays the boot nor waits for
+# the network during it. With nothing missing the check takes half a second.
+# Switch it off: systemctl mask --now vyrnix-langpacks.timer
+# Started through the package's link in timers.target.wants.
+[Unit]
+Description=Check VyrnixOS language packs after the boot
+Documentation=file:///usr/share/doc/vyrnix-langpacks/README.md
+
+[Timer]
+OnBootSec=2min

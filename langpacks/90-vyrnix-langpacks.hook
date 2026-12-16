@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# After installing or updating a program that has Arch language packs, name
+# the packs that are missing for the system language (package
+# vyrnix-langpacks). Read only: the pacman database is locked while hooks
+# run, so a hook cannot install packages itself; vyrnix-langpacks.timer does
+# it after the next boot. The targets are the
+# programs of families.tsv (tests/run-tests.sh compares them).
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = aspell
+Target = firefox
+Target = firefox-developer-edition
+Target = gimp
+Target = gvim
+Target = hunspell
+Target = hyphen
+Target = libreoffice-fresh
+Target = libreoffice-still
+Target = man-db
+Target = tesseract
+Target = thunderbird
+Target = vim
+Target = vyrnix-langpacks
+
+[Action]
+Description = Checking language packs for the system language...
+When = PostTransaction
+Exec = /usr/bin/vyrnix-langpacks --hint

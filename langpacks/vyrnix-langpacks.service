@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Install missing language packs without questions (package
+# vyrnix-langpacks). Started by vyrnix-langpacks.timer after every boot and by
+# vyrnix-langpacks.path when the system language changes; waits for a running
+# pacman. Without network or when pacman fails, the next boot tries again.
+# Log: journalctl -u vyrnix-langpacks
+[Unit]
+Description=VyrnixOS language packs
+Documentation=file:///usr/share/doc/vyrnix-langpacks/README.md
+Wants=network-online.target
+# the hardware modules first: only one pacman can run at a time
+After=network-online.target vyrnix-hwdetect-firstboot.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/vyrnix-langpacks --install --yes --wait
+TimeoutStartSec=45min
+# On shutdown let pacman finish the current package instead of killing it
+KillSignal=SIGINT
+TimeoutStopSec=5min

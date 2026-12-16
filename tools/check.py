@@ -479,6 +479,15 @@ if os.path.isdir("hwdetect"):
         r = subprocess.run(["shellcheck", "-S", "warning", "hwdetect/vyrnix-hwdetect", "hwdetect/tests/run-tests.sh"],
                            capture_output=True, text=True)
         report("vyrnix-hwdetect: shellcheck ohne Warnungen", r.returncode == 0, r.stdout.strip()[:300])
+print("-- Sprachpakete (langpacks/):")
+if os.path.isdir("langpacks"):
+    r = subprocess.run(["langpacks/tests/run-tests.sh"], capture_output=True, text=True)
+    report("vyrnix-langpacks: Tests mit nachgebauten Systemen", r.returncode == 0,
+           (r.stdout.strip().splitlines() or [""])[-1])
+    if shutil.which("shellcheck"):
+        r = subprocess.run(["shellcheck", "-S", "warning", "langpacks/vyrnix-langpacks", "langpacks/tests/run-tests.sh"],
+                           capture_output=True, text=True)
+        report("vyrnix-langpacks: shellcheck ohne Warnungen", r.returncode == 0, r.stdout.strip()[:300])
 print("-- Webseiten (tools/check_web.py):")
 check_web = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_web.py")
 if os.path.isfile(check_web):

@@ -43,6 +43,10 @@ Vyrnix-Pakete werden signiert und ausschließlich verschlüsselt über HTTPS aus
 
 **Vyrnix sammelt keine Daten. Keine Telemetrie, keine Statistiken, kein „Nach-Hause-Telefonieren“.**
 
+## Deine Sprache, überall
+
+Du stellst die Sprache einmal für das ganze System ein. Zu jedem Programm, für das Arch Sprachpakete hat, gehören dann auch die passenden: Übersetzung, Hilfe, Wörterbücher, Texterkennung und Handbuchseiten. Sie kommen unverändert aus den Arch-Repositories.
+
 ## Offen und nachvollziehbar
 
 Alles, was Vyrnix an deinem System einstellt, ist dokumentiert, und zu jeder Einstellung findest du die Begründung. Der gesamte Quelltext ist frei einsehbar. Du sollst jederzeit verstehen können, was auf deinem Rechner passiert, und es ändern können.

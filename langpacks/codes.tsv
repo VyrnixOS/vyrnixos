@@ -1,0 +1,198 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Language codes for which the package name is not simply the language or
+# language and region of the locale (read by vyrnix-langpacks). Columns
+# separated by one tab:
+#
+#   rule    block name, column "rule" of families.tsv
+#   locale  ll_RR@modifier, ll@modifier, ll_RR or ll
+#   code    end of the package name; "-" = no pack needed or none fits;
+#           a,b,c = packages that exclude each other: an installed one
+#           counts, otherwise the first is installed
+#
+# For a locale such as de_AT the keys ll_RR@modifier, ll@modifier, ll_RR, ll
+# are tried in this order. For each key a row here wins, otherwise the plain
+# name (de-at, then de) if the package exists. The rule "plain" has no rows.
+# Mozilla: some languages exist only with a region. The programs are written in
+# US English (the packs -en-us exist, but add nothing), so English gets a pack
+# only for en_GB and en_CA.
+mozilla	en	-
+mozilla	en_US	-
+mozilla	es	es-es
+mozilla	fy	fy-nl
+mozilla	ga	ga-ie
+mozilla	gu	gu-in
+mozilla	hi	hi-in
+mozilla	hy	hy-am
+mozilla	nb	nb-no
+mozilla	ne	ne-np
+mozilla	nn	nn-no
+mozilla	pa	pa-in
+mozilla	pt	pt-pt
+mozilla	sv	sv-se
+mozilla	zh	zh-cn
+mozilla	zh_HK	zh-tw
+mozilla	zh_MO	zh-tw
+mozilla	ca@valencia	ca-valencia
+#
+# LibreOffice: US English is built in; Portuguese of Portugal is "pt".
+libreoffice	en	-
+libreoffice	ca@valencia	ca-valencia
+libreoffice	ku	kmr-latn
+libreoffice	pa	pa-in
+libreoffice	sa	sa-in
+libreoffice	sr@latin	sr-latn
+libreoffice	sw	sw-tz
+libreoffice	zh	zh-cn
+libreoffice	zh_HK	zh-tw
+libreoffice	zh_MO	zh-tw
+#
+# GIMP manual: only simplified Chinese; readers of traditional Chinese get nothing.
+gimp-help	zh	zh_cn
+gimp-help	zh_TW	-
+gimp-help	zh_HK	-
+gimp-help	zh_MO	-
+#
+# Hunspell: the three French dictionaries exclude each other. "classical" is the
+# one its authors recommend (README_dict_fr.txt); an installed other one stays.
+# es_any is the dictionary for Spanish without a country. hunspell-en_gb contains
+# the dictionaries of the countries listed here.
+hunspell	fr	fr-classical,fr-comprehensive,fr-revised
+hunspell	es	es_any
+hunspell	en	en_us
+hunspell	en_AG	en_gb
+hunspell	en_BS	en_gb
+hunspell	en_BW	en_gb
+hunspell	en_BZ	en_gb
+hunspell	en_DK	en_gb
+hunspell	en_GH	en_gb
+hunspell	en_HK	en_gb
+hunspell	en_IE	en_gb
+hunspell	en_IN	en_gb
+hunspell	en_JM	en_gb
+hunspell	en_NA	en_gb
+hunspell	en_NG	en_gb
+hunspell	en_NZ	en_gb
+hunspell	en_SG	en_gb
+hunspell	en_TT	en_gb
+hunspell	en_ZA	en_gb
+hunspell	en_ZW	en_gb
+#
+# Vim: English is part of vim-runtime.
+vim-spell	en	-
+#
+# Tesseract: three-letter codes, ISO 639-2 (terminology codes, table of Arch's iso-codes);
+# Chinese and Serbian by script.
+tesseract	af	afr
+tesseract	am	amh
+tesseract	ar	ara
+tesseract	as	asm
+tesseract	az	aze
+tesseract	be	bel
+tesseract	bg	bul
+tesseract	bn	ben
+tesseract	bo	bod
+tesseract	br	bre
+tesseract	bs	bos
+tesseract	ca	cat
+tesseract	co	cos
+tesseract	cs	ces
+tesseract	cy	cym
+tesseract	da	dan
+tesseract	de	deu
+tesseract	dv	div
+tesseract	dz	dzo
+tesseract	el	ell
+tesseract	en	eng
+tesseract	eo	epo
+tesseract	es	spa
+tesseract	et	est
+tesseract	eu	eus
+tesseract	fa	fas
+tesseract	fi	fin
+tesseract	fo	fao
+tesseract	fr	fra
+tesseract	fy	fry
+tesseract	ga	gle
+tesseract	gd	gla
+tesseract	gl	glg
+tesseract	gu	guj
+tesseract	he	heb
+tesseract	hi	hin
+tesseract	hr	hrv
+tesseract	ht	hat
+tesseract	hu	hun
+tesseract	hy	hye
+tesseract	id	ind
+tesseract	is	isl
+tesseract	it	ita
+tesseract	iu	iku
+tesseract	ja	jpn
+tesseract	jv	jav
+tesseract	ka	kat
+tesseract	kk	kaz
+tesseract	km	khm
+tesseract	kn	kan
+tesseract	ko	kor
+tesseract	ku	kmr
+tesseract	ky	kir
+tesseract	la	lat
+tesseract	lb	ltz
+tesseract	lo	lao
+tesseract	lt	lit
+tesseract	lv	lav
+tesseract	mi	mri
+tesseract	mk	mkd
+tesseract	ml	mal
+tesseract	mn	mon
+tesseract	mr	mar
+tesseract	ms	msa
+tesseract	mt	mlt
+tesseract	my	mya
+tesseract	nb	nor
+tesseract	ne	nep
+tesseract	nl	nld
+tesseract	nn	nor
+tesseract	no	nor
+tesseract	oc	oci
+tesseract	or	ori
+tesseract	pa	pan
+tesseract	pl	pol
+tesseract	ps	pus
+tesseract	pt	por
+tesseract	qu	que
+tesseract	ro	ron
+tesseract	ru	rus
+tesseract	sa	san
+tesseract	sd	snd
+tesseract	si	sin
+tesseract	sk	slk
+tesseract	sl	slv
+tesseract	sq	sqi
+tesseract	sr	srp
+tesseract	sr@latin	srp_latn
+tesseract	su	sun
+tesseract	sv	swe
+tesseract	sw	swa
+tesseract	ta	tam
+tesseract	te	tel
+tesseract	tg	tgk
+tesseract	th	tha
+tesseract	ti	tir
+tesseract	tl	tgl
+tesseract	to	ton
+tesseract	tr	tur
+tesseract	tt	tat
+tesseract	ug	uig
+tesseract	uk	ukr
+tesseract	ur	urd
+tesseract	uz	uzb
+tesseract	uz@cyrillic	uzb_cyrl
+tesseract	vi	vie
+tesseract	yi	yid
+tesseract	yo	yor
+tesseract	zh	chi_sim
+tesseract	zh_HK	chi_tra
+tesseract	zh_MO	chi_tra
+tesseract	zh_TW	chi_tra
