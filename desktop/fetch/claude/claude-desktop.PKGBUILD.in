@@ -1,0 +1,60 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Claude Desktop, the unchanged Linux package (beta) from Anthropic's signed
+# apt repository. Depends on claude-code, so one command installs both.
+# Proprietary; built only on the user's computer, never in [vyrnix].
+#
+# Template of vyrnix-fetch: @VERSION@, @FILE@ and @SHA256@ come from
+# Anthropic's package index, after its signature was checked.
+#
+# Debian's postinst does not run here. Of its steps we keep the MIME types
+# and the GNOME search provider, as package files. Left out: the apt source
+# and key, and the AppArmor profile, which only lifts Ubuntu's restriction
+# on user namespaces; Arch and linux-vyrnix do not have that restriction.
+# Dependencies: libraries its ELF files load (readelf NEEDED) plus those
+# Debian's control file names.
+#
+# Cowork (tasks in a QEMU machine) will probably not start: the app looks for the
+# UEFI firmware in /usr/share/OVMF/OVMF_CODE*.fd, Arch has it in
+# /usr/share/edk2/x64/. Anthropic supports only Debian and Ubuntu.
+
+pkgname=claude-desktop
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc="Anthropic's desktop app for Claude, installs Claude Code too (proprietary, unchanged upstream binary)"
+arch=('x86_64')
+url='https://claude.ai/download'
+# Anthropic's terms; bundled: Electron (MIT), Chromium and its parts
+# (LICENSES.chromium.html), virtiofsd (Apache-2.0 AND BSD-3-Clause)
+license=('LicenseRef-Anthropic-Terms' 'MIT' 'Apache-2.0' 'BSD-3-Clause' 'LicenseRef-Chromium-bundled')
+depends=('claude-code'
+         'glibc' 'libgcc' 'libstdc++' 'alsa-lib' 'at-spi2-core' 'cairo' 'dbus' 'expat' 'glib2'
+         'gtk3' 'libcap-ng' 'libcups' 'libnotify' 'libpipewire' 'libseccomp' 'libsecret'
+         'libx11' 'libxcb' 'libxcomposite' 'libxdamage' 'libxext' 'libxfixes' 'libxkbcommon'
+         'libxrandr' 'libxtst' 'libdrm' 'mesa' 'nspr' 'nss' 'pango' 'systemd-libs' 'util-linux-libs'
+         'xdg-desktop-portal' 'xdg-utils' 'hicolor-icon-theme' 'shared-mime-info' 'desktop-file-utils')
+optdepends=('org.freedesktop.secrets: store the login safely (gnome-keyring, kwallet)'
+            'gjs: GNOME Shell search provider'
+            'openssh: sessions on other machines')
+options=('!strip' '!debug')
+source=('@FILE@')
+sha256sums=('@SHA256@')
+noextract=('@FILE@')
+
+package() {
+  bsdtar -xOf "$srcdir/@FILE@" 'data.tar.*' | bsdtar -xf - -C "$pkgdir"
+  rm -r "$pkgdir/usr/share/lintian"      # only for Debian's package checker
+  local r="$pkgdir/usr/lib/claude-desktop/resources" l="$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm644 "$r/linux-mime/com.anthropic.Claude.xml" \
+    "$pkgdir/usr/share/mime/packages/com.anthropic.Claude.xml"
+  install -Dm644 "$r/gnome-search-provider/com.anthropic.Claude.search-provider.ini" \
+    "$pkgdir/usr/share/gnome-shell/search-providers/com.anthropic.Claude.search-provider.ini"
+  install -Dm644 "$r/gnome-search-provider/com.anthropic.Claude.SearchProvider.service" \
+    "$pkgdir/usr/share/dbus-1/services/com.anthropic.Claude.SearchProvider.service"
+  install -dm755 "$l"
+  ln -s "/usr/share/doc/$pkgname/copyright" "$l/copyright"
+  ln -s /usr/lib/claude-desktop/LICENSES.chromium.html "$l/LICENSES.chromium.html"
+  ln -s /usr/lib/claude-desktop/resources/virtiofsd.LICENSE-{APACHE,BSD-3-Clause} "$l/"
+}

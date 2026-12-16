@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+[Desktop Entry]
+Type=Application
+Name=Install or update Claude Desktop and Claude Code
+Name[de]=Claude Desktop und Claude Code installieren oder aktualisieren
+Comment=Download Anthropic's proprietary programs from Anthropic and install them
+Comment[de]=Die proprietären Programme von Anthropic dort herunterladen und installieren
+Exec=vyrnix-fetch --wait claude
+Icon=system-software-install
+Terminal=true
+Categories=System;PackageManager;
+Keywords=AI;KI;Claude;

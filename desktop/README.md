@@ -15,9 +15,12 @@ SPDX-License-Identifier: MIT
 | `bin/vyrnix-idle-guard` | runs a command only if no audio is playing or recording (screen lock) | `/usr/bin/` |
 | `bin/vyrnix-keyboard` | writes `/etc/X11/xorg.conf.d/00-keyboard.conf` from `/etc/vconsole.conf` (fallback `/etc/locale.conf`) through systemd's `kbd-model-map`; `--dry-run`, `--if-missing` | `/usr/bin/` |
 | `bin/vyrnix-sessions` | writes the login screen entries of the installed window managers to `/var/lib/vyrnix/sessions/` | `/usr/bin/` |
+| `bin/vyrnix-fetch` | `vyrnix-fetch claude` installs or updates Claude Desktop and Claude Code from Anthropic's signed source; `--check` only shows versions | `/usr/bin/` |
+| `fetch/claude/` | PKGBUILD templates for it; version, file and checksum come from the signed index | `/usr/share/vyrnix/fetch/claude/` |
+| `applications/` | menu entry for it | `/usr/share/applications/` |
 | `sessions/` | templates of those entries, with the file names of Arch's entries | `/usr/share/vyrnix/sessions/` |
 | `hooks/` | pacman hooks for the keyboard layout and the session list | `/usr/share/libalpm/hooks/` |
-| `tests/run-tests.sh` | tests with fake systems (keyboard, session list, autostart) | (`check()`) |
+| `tests/run-tests.sh` | tests with fake systems (keyboard, session list, autostart) and a fake signed source (vyrnix-fetch) | (`check()`) |
 
 ## Login screen: each window manager once
 

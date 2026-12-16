@@ -2,8 +2,8 @@
 # SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
 # SPDX-License-Identifier: MIT
 #
-# Tests for vyrnix-keyboard, vyrnix-sessions and vyrnix-autostart with fake
-# systems (--root, HOME). No root needed. Run by tools/check.py and check()
+# Tests for vyrnix-keyboard, vyrnix-sessions, vyrnix-autostart (fake systems:
+# --root, HOME) and vyrnix-fetch (a fake package source with its own key). No root needed. Run by tools/check.py and check()
 # of vyrnix-desktop-common.
 set -euo pipefail
 D=$(cd "$(dirname "$0")/.." && pwd)
@@ -63,6 +63,72 @@ for n in 20-b 10-a 30-c.off; do echo "echo $n >> \"$T/order\"" > "$H/.config/swa
 echo 'exit 3' > "$H/.config/sway/autostart/15-fail"
 HOME=$H XDG_CONFIG_HOME="" "$D/bin/vyrnix-autostart" sway 2>/dev/null
 ok "autostart: name order, .off skipped, a failing script does not stop the rest" '[ "$(tr "\n" " " < "$T/order")" = "10-a 20-b " ]'
+
+# --- vyrnix-fetch: a fake source, signed with a key made here; sudo and
+# "pacman -Q" are replaced, makepkg is the real one
+if [ "$(id -u)" -ne 0 ]; then
+G=$T/gpg; mkdir -m700 "$G"; mkdir -p "$T/stub" "$T/fh"
+key() { gpg --batch --quiet --homedir "$G" --passphrase '' --quick-gen-key "$1" ed25519 sign never 2>/dev/null; gpg --homedir "$G" --with-colons --list-keys "$1" 2>/dev/null | awk -F: '$1 == "fpr" { print $10; exit }'; }
+GOOD=$(key good@example.org) EVIL=$(key evil@example.org)
+deb() {   # deb NAME VERSION: a package with the files the templates expect
+    local b=$T/deb/$1 r=usr/lib/claude-desktop/resources p=$SRC/$1/apt/stable/pool/main/c/$1
+    rm -rf "$b"; mkdir -p "$b/usr/bin" "$b/usr/share/doc/$1" "$p"; echo c > "$b/usr/share/doc/$1/copyright"
+    if [ "$1" = claude-code ]; then echo "$2" > "$b/usr/bin/claude"; else
+        mkdir -p "$b/usr/share/lintian" "$b/$r/linux-mime" "$b/$r/gnome-search-provider"; echo "$2" > "$b/usr/bin/claude-desktop"
+        touch "$b/$r/linux-mime/com.anthropic.Claude.xml" "$b/$r/gnome-search-provider/com.anthropic.Claude.search-provider.ini" "$b/$r/gnome-search-provider/com.anthropic.Claude.SearchProvider.service"
+    fi
+    bsdtar -cJf "$T/deb/data.tar.xz" -C "$b" usr
+    bsdtar -cf "$p/$1_$2_amd64.deb" --format ar -C "$T/deb" data.tar.xz
+    printf 'Package: %s\nVersion: %s\nFilename: pool/main/c/%s/%s_%s_amd64.deb\nSHA256: %s\n\n' "$1" "$2" "$1" "$1" "$2" "$(sha256sum < "$p/$1_$2_amd64.deb" | cut -d' ' -f1)" >> "$SRC/$1/apt/stable/dists/stable/main/binary-amd64/Packages"
+}
+sign() {  # sign NAME KEY
+    local d=$SRC/$1/apt/stable/dists/stable
+    printf 'Date: x\nSHA256:\n %s 1 main/binary-amd64/Packages\n' "$(sha256sum < "$d/main/binary-amd64/Packages" | cut -d' ' -f1)" > "$d/Release"
+    gpg --batch --yes --quiet --homedir "$G" -u "$2" -abo "$d/Release.gpg" "$d/Release"
+}
+source_() {  # source_ NAME: fresh, valid source
+    SRC=$T/src-$1; mkdir -p "$SRC/keys" "$SRC"/claude-{code,desktop}/apt/stable/dists/stable/main/binary-amd64
+    gpg --homedir "$G" --armor --export "$GOOD" "$EVIL" > "$SRC/keys/claude-code.asc" 2>/dev/null
+    deb claude-code 2.1.9-1; deb claude-code 2.1.10-1; deb claude-code 2.1.2-1; deb claude-desktop 1.2.3
+    sign claude-code "$GOOD"; sign claude-desktop "$GOOD"
+}
+cat > "$T/stub/sudo" <<'S'
+#!/bin/bash
+echo "$*" >> "$OUT/sudo"; for a; do case $a in *.zst) cp "$a" "$OUT/" ;; esac; done
+S
+cat > "$T/stub/pacman" <<'S'
+#!/bin/bash
+if [ "$1" = -Q ] && [ $# -eq 2 ]; then grep "^$2 " "$OUT/installed" 2>/dev/null; exit; fi
+exec /usr/bin/pacman "$@"
+S
+chmod +x "$T"/stub/*
+fetch() {  # fetch ANSWER [ARGS]: run it against $SRC, results in $OUT
+    local a=$1; shift; mkdir -p "$OUT"
+    sed -e "s|^TEMPLATES=.*|TEMPLATES=$D/fetch|" -e "s|^PROTO=.*|PROTO='=file'|" -e "s|^CLAUDE_URL=.*|CLAUDE_URL=file://$SRC|" -e "s|^CLAUDE_KEY=.*|CLAUDE_KEY=$GOOD|" "$D/bin/vyrnix-fetch" > "$T/vf"
+    echo "$a" | OUT=$OUT HOME=$T/fh XDG_CACHE_HOME=$T/fh/cache LC_ALL=C PATH=$T/stub:$PATH bash "$T/vf" "$@" claude > "$OUT/log" 2>&1
+}
+export OUT
+source_ good; OUT=$T/o1
+ok "fetch: both packages built and given to pacman" 'fetch y && [ "$(grep -c "^pacman -U" "$OUT/sudo")" = 1 ] && [ "$(ls "$OUT"/*.zst | wc -l)" = 2 ]'
+ok "fetch: newest version by number (2.1.10 over 2.1.9), program unchanged" '[ "$(bsdtar -xOf "$OUT"/claude-code-2.1.10-1-*.zst usr/bin/claude)" = 2.1.10-1 ]'
+ok "fetch: claude-desktop depends on claude-code" 'bsdtar -xOf "$OUT"/claude-desktop-*.zst .PKGINFO | grep -qx "depend = claude-code"'
+OUT=$T/o2
+ok "fetch: answer no changes nothing" 'fetch n && [ ! -e "$OUT/sudo" ]'
+OUT=$T/o3; mkdir -p "$OUT"; printf 'claude-code 2.1.10-1\nclaude-desktop 1.2.2-1\n' > "$OUT/installed"
+ok "fetch: only the outdated package is updated" 'fetch y && [ "$(ls "$OUT"/*.zst | wc -l)" = 1 ] && ls "$OUT"/claude-desktop-1.2.3-1-*.zst >/dev/null'
+OUT=$T/o4; mkdir -p "$OUT"; printf 'claude-code 2.1.11-1\nclaude-desktop 1.2.3-1\n' > "$OUT/installed"
+ok "fetch: never a downgrade" 'fetch y && [ ! -e "$OUT/sudo" ]'
+OUT=$T/o5
+ok "fetch: --check installs nothing" 'fetch y --check && [ ! -e "$OUT/sudo" ] && grep -q "available 2.1.10" "$OUT/log"'
+source_ evil; sign claude-desktop "$EVIL"; OUT=$T/o6
+ok "fetch: index signed by another key is refused" '! fetch y && [ ! -e "$OUT/sudo" ] && grep -q "no valid signature" "$OUT/log"'
+source_ index; echo >> "$SRC/claude-code/apt/stable/dists/stable/main/binary-amd64/Packages"; OUT=$T/o7
+ok "fetch: changed package list is refused" '! fetch y && [ ! -e "$OUT/sudo" ] && grep -q "does not match" "$OUT/log"'
+source_ deb; echo x >> "$SRC/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_1.2.3_amd64.deb"; OUT=$T/o8
+ok "fetch: changed package is refused, nothing installed" '! fetch y && [ ! -e "$OUT/sudo" ] && grep -q "wrong checksum" "$OUT/log"'
+ok "fetch: no temporary files left" '[ -z "$(ls -A "$T/fh/cache")" ]'
+gpgconf --homedir "$G" --kill all
+fi
 
 echo "$((N - FAIL))/$N passed"
 [ $FAIL -eq 0 ]

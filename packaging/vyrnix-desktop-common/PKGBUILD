@@ -16,8 +16,8 @@
 # 2026-12-11, see the .install file); "systemctl disable UNIT" undoes it.
 
 pkgname=vyrnix-desktop-common
-pkgver=0.3.4
-pkgrel=3
+pkgver=0.3.5
+pkgrel=1
 pkgdesc='VyrnixOS desktop base: themes, audio, devices, Xorg and Wayland, network, printing and helpers for all window manager sessions'
 arch=('any')
 url='https://vyrnixos.org'
@@ -67,8 +67,8 @@ depends=(
   'gnome-themes-extra' 'papirus-icon-theme' 'breeze-icons' 'qt5ct' 'qt6ct'
   # language packs of the installed programs (decision 2026-12-16)
   'vyrnix-langpacks'
-  # own scripts
-  'bash' 'systemd')
+  # own scripts; from curl on: vyrnix-fetch (builds packages with makepkg)
+  'bash' 'systemd' 'curl' 'gnupg' 'libarchive' 'fakeroot' 'sudo')
 optdepends=('sway: tiling Wayland session'
             'labwc: stacking Wayland session'
             'i3-wm: tiling X11 session'
@@ -90,12 +90,16 @@ check() {
 
 package() {
   local s="$srcdir/vyrnixos/desktop" f
-  for f in vyrnix-session vyrnix-autostart vyrnix-screenshot vyrnix-idle-guard vyrnix-keyboard vyrnix-sessions; do
+  for f in vyrnix-session vyrnix-autostart vyrnix-screenshot vyrnix-idle-guard vyrnix-keyboard vyrnix-sessions vyrnix-fetch; do
     install -Dm755 "$s/bin/$f" "$pkgdir/usr/bin/$f"
   done
   install -Dm644 -t "$pkgdir/usr/share/vyrnix/sessions/wayland-sessions" "$s"/sessions/wayland-sessions/*.desktop
   install -Dm644 -t "$pkgdir/usr/share/vyrnix/sessions/xsessions" "$s"/sessions/xsessions/*.desktop
   install -Dm644 -t "$pkgdir/usr/share/libalpm/hooks" "$s"/hooks/*.hook
+  # vyrnix-fetch: build templates and menu entry (decision 2026-12-16). The
+  # proprietary programs themselves are not in this package.
+  install -Dm644 -t "$pkgdir/usr/share/vyrnix/fetch/claude" "$s"/fetch/claude/*.PKGBUILD.in
+  install -Dm644 -t "$pkgdir/usr/share/applications" "$s"/applications/*.desktop
   # the key table all four window managers are written from, for reference
   install -Dm644 "$s/keys.toml" "$pkgdir/usr/share/doc/$pkgname/keys.toml"
   install -Dm644 "$s/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"

@@ -1,0 +1,32 @@
+# Maintainer: Ronny Bins / VyrnixOS <vyrnixos@gmail.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Claude Code, the unchanged program from Anthropic's signed apt repository
+# (channel "stable"). Proprietary; built only on the user's computer, never in [vyrnix].
+#
+# Template of vyrnix-fetch: @VERSION@, @FILE@ and @SHA256@ come from
+# Anthropic's package index, after its signature was checked.
+# Anthropic's terms require the binary to stay as published: no strip.
+
+pkgname=claude-code
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc="Anthropic's coding assistant for the terminal (proprietary, unchanged upstream binary)"
+arch=('x86_64')
+url='https://claude.com/product/claude-code'
+license=('LicenseRef-Anthropic-Terms')
+depends=('glibc')
+optdepends=('git: work with repositories'
+            'bubblewrap: sandbox for shell commands'
+            'socat: network proxy of the sandbox')
+options=('!strip' '!debug')
+source=('@FILE@')
+sha256sums=('@SHA256@')
+noextract=('@FILE@')
+
+package() {
+  bsdtar -xOf "$srcdir/@FILE@" 'data.tar.*' | bsdtar -xf - -C "$pkgdir"
+  install -dm755 "$pkgdir/usr/share/licenses/$pkgname"
+  ln -s "/usr/share/doc/$pkgname/copyright" "$pkgdir/usr/share/licenses/$pkgname/copyright"
+}

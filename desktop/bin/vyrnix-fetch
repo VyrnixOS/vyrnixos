@@ -1,0 +1,142 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# vyrnix-fetch: install or update proprietary programs that VyrnixOS may not
+# distribute (package vyrnix-desktop-common; decision 2026-12-16).
+#
+#   vyrnix-fetch claude           Claude Desktop and Claude Code; run it again
+#                                 for updates (pacman -Syu does not bring them)
+#   vyrnix-fetch --check claude   only show installed and available versions
+#   --wait                        wait for Enter at the end (menu entry)
+#
+# Start it as your user; only pacman runs with sudo. What it does:
+#   1. gets the maker's signing key and package index; the key must have the
+#      fingerprint below, the index a valid signature by it
+#   2. downloads the packages and compares their sha256 with the index
+#   3. turns them into pacman packages (programs unchanged) with makepkg and
+#      the templates in /usr/share/vyrnix/fetch/
+#   4. installs them with "sudo pacman -U"
+# Nothing is installed if one check fails.
+# Way back: sudo pacman -Rs claude-desktop claude-code
+set -euo pipefail
+PROG=vyrnix-fetch
+TEMPLATES=/usr/share/vyrnix/fetch
+PROTO='=https'
+CLAUDE_URL=https://downloads.claude.ai
+# https://code.claude.com/docs/en/setup#binary-integrity-and-code-signing
+CLAUDE_KEY=31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE
+
+LC=${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}
+t() { if [[ $LC == de* ]]; then printf '%s\n' "$2"; else printf '%s\n' "$1"; fi; }   # t ENGLISH GERMAN
+die() { echo "$PROG: $(t "$1" "${2:-$1}")" >&2; exit 1; }
+
+CHECK=0 WAIT=0 WHAT="" W=""
+# shellcheck disable=SC2329  # called by the trap
+finish() {
+    local rc=$?
+    [ -z "$W" ] || rm -rf -- "$W"
+    if [ $WAIT -eq 1 ]; then t "Press Enter to close." "Zum Schließen Enter drücken."; read -r || true; fi
+    exit $rc
+}
+trap finish EXIT
+while [ $# -gt 0 ]; do
+    case $1 in
+        --check) CHECK=1 ;;
+        --wait) WAIT=1 ;;
+        -h|--help) sed -n '/^# vyrnix-fetch:/,/^set -euo/{/^set -euo/d;s/^# \{0,1\}//;p}' "$0"; exit 0 ;;
+        claude) WHAT=$1 ;;
+        *) die "unknown argument $1 (see --help)" "unbekannte Angabe $1 (siehe --help)" ;;
+    esac
+    shift
+done
+[ -n "$WHAT" ] || die "what to fetch? See --help" "Was soll geholt werden? Siehe --help"
+[ "$(id -u)" -ne 0 ] || die "start it as your user, not as root" "bitte als Benutzer starten, nicht als root"
+[ "$(uname -m)" = x86_64 ] || die "only for x86_64" "nur für x86_64"
+
+get() { curl -fsSL --proto "$PROTO" --proto-redir "$PROTO" --retry 2 -o "$2" "$1" || die "download failed: $1" "Download fehlgeschlagen: $1"; }
+
+# index NAME: check the signature, set VERSION FILE SHA256 POOL of the newest package
+index() {
+    local base=$CLAUDE_URL/$1/apt/stable d=$W/$1 sum status v f s
+    mkdir -p "$d"
+    get "$base/dists/stable/Release" "$d/Release"
+    get "$base/dists/stable/Release.gpg" "$d/Release.gpg"
+    get "$base/dists/stable/main/binary-amd64/Packages" "$d/Packages"
+    # GOODSIG: neither the signature nor the key is expired or revoked
+    status=$(gpgv --homedir "$W" --keyring "$W/key.gpg" --status-fd 1 "$d/Release.gpg" "$d/Release" 2>/dev/null) || status=""
+    if ! grep -q '^\[GNUPG:\] GOODSIG ' <<<"$status" || ! grep -q "^\[GNUPG:\] VALIDSIG .* $CLAUDE_KEY\$" <<<"$status"; then
+        die "$1: the index has no valid signature, nothing installed" "$1: Der Index hat keine gültige Signatur, nichts installiert"
+    fi
+    sum=$(sha256sum < "$d/Packages"); sum=${sum%% *}
+    awk -v s="$sum" '/^[^ ]/ { in256 = ($1 == "SHA256:") } in256 && $1 == s && $3 == "main/binary-amd64/Packages" { ok = 1 } END { exit !ok }' "$d/Release" ||
+        die "$1: the package list does not match the signed index" "$1: Die Paketliste passt nicht zum signierten Index"
+    VERSION="" FILE="" SHA256="" POOL=""
+    while read -r v f s; do
+        v=${v%-*}
+        [[ $v =~ ^[0-9]+(\.[0-9]+)*$ && $f =~ ^pool/[A-Za-z0-9/._+-]+\.deb$ && $f != *..* && $s =~ ^[0-9a-f]{64}$ ]] || continue
+        if [ -z "$VERSION" ] || [ "$(vercmp "$v" "$VERSION")" -gt 0 ]; then VERSION=$v POOL=$f SHA256=$s FILE=${f##*/}; fi
+    done < <(awk -v n="$1" 'BEGIN { RS = ""; FS = "\n" } {
+        p = v = f = s = ""
+        for (i = 1; i <= NF; i++) { split($i, a, ": "); if (a[1] == "Package") p = a[2]; if (a[1] == "Version") v = a[2]; if (a[1] == "Filename") f = a[2]; if (a[1] == "SHA256") s = a[2] }
+        if (p == n) print v, f, s }' "$d/Packages")
+    [ -n "$VERSION" ] || die "$1: no package found in the index" "$1: Kein Paket im Index gefunden"
+}
+
+umask 022
+CACHE=${XDG_CACHE_HOME:-$HOME/.cache}
+mkdir -p "$CACHE"
+W=$(mktemp -d "$CACHE/vyrnix-fetch.XXXXXX")     # not /tmp: needs about 2 GB
+get "$CLAUDE_URL/keys/claude-code.asc" "$W/key.asc"
+gpg --batch --quiet --homedir "$W" --dearmor -o "$W/key.gpg" "$W/key.asc" 2>/dev/null || die "cannot read the signing key" "Der Signaturschlüssel ist nicht lesbar"
+
+TODO=()
+declare -A V P S F
+for n in claude-code claude-desktop; do
+    index "$n"
+    V[$n]=$VERSION P[$n]=$POOL S[$n]=$SHA256 F[$n]=$FILE
+    have=$(pacman -Q "$n" 2>/dev/null || true); have=${have#* }; have=${have%-*}
+    echo "$n: $(t "installed ${have:-no}, available $VERSION" "installiert ${have:-nein}, verfügbar $VERSION")"
+    if [ -z "$have" ] || [ "$(vercmp "$VERSION" "$have")" -gt 0 ]; then TODO+=("$n"); fi
+done
+[ $CHECK -eq 0 ] || exit 0
+if [ ${#TODO[@]} -eq 0 ]; then t "Everything is up to date." "Alles ist aktuell."; exit 0; fi
+
+echo
+t "These programs are made by Anthropic, not by VyrnixOS. They are proprietary;
+Anthropic's terms apply:
+  https://www.anthropic.com/legal/consumer-terms    (Free, Pro, Max)
+  https://www.anthropic.com/legal/commercial-terms  (Team, Enterprise, API)
+Claude Code sends usage metrics and error reports unless you switch that off:
+  DISABLE_TELEMETRY=1 and DISABLE_ERROR_REPORTING=1 in your environment
+Anthropic supports Claude Desktop only on Debian and Ubuntu (beta).
+To install: ${TODO[*]} (about 350 MB to download for both)" \
+  "Diese Programme sind von Anthropic, nicht von VyrnixOS. Sie sind proprietär;
+es gelten die Bedingungen von Anthropic:
+  https://www.anthropic.com/legal/consumer-terms    (Free, Pro, Max)
+  https://www.anthropic.com/legal/commercial-terms  (Team, Enterprise, API)
+Claude Code sendet Nutzungsdaten und Fehlermeldungen, solange du das nicht
+abschaltest: DISABLE_TELEMETRY=1 und DISABLE_ERROR_REPORTING=1 in der Umgebung
+Anthropic unterstützt Claude Desktop nur auf Debian und Ubuntu (Beta).
+Installiert wird: ${TODO[*]} (Download für beide etwa 350 MB)"
+printf '%s ' "$(t "Continue? [y/N]" "Weiter? [j/N]")"
+read -r answer || answer=""
+case $answer in [yYjJ]*) ;; *) t "Nothing changed." "Nichts geändert."; exit 0 ;; esac
+
+PKGS=()
+for n in "${TODO[@]}"; do
+    d=$W/$n/build; mkdir -p "$d/pkg-out"
+    echo "==> $n ${V[$n]}"
+    curl -fL --progress-bar --proto "$PROTO" --proto-redir "$PROTO" --retry 2 -o "$d/${F[$n]}" "$CLAUDE_URL/$n/apt/stable/${P[$n]}" || die "download failed" "Download fehlgeschlagen"
+    echo "${S[$n]}  $d/${F[$n]}" | sha256sum --check --quiet --status || die "$n: wrong checksum, nothing installed" "$n: falsche Prüfsumme, nichts installiert"
+    sed -e "s|@VERSION@|${V[$n]}|g" -e "s|@FILE@|${F[$n]}|g" -e "s|@SHA256@|${S[$n]}|g" "$TEMPLATES/claude/$n.PKGBUILD.in" > "$d/PKGBUILD"
+    # --nodeps: pacman -U below installs the dependencies
+    (cd "$d" && env PKGDEST="$d/pkg-out" SRCDEST="$d" BUILDDIR="$d" LOGDEST="$d" PKGEXT=.pkg.tar.zst \
+        makepkg --nodeps --nosign --noconfirm > "$d/log" 2>&1) || { tail -n 15 "$d/log" >&2; die "$n: building the package failed" "$n: Paketbau fehlgeschlagen"; }
+    PKGS+=("$d"/pkg-out/"$n"-*.pkg.tar.zst)
+    rm -rf -- "$d/src" "$d/pkg" "$d/${F[$n]:?}"
+done
+sudo pacman -U -- "${PKGS[@]}"
+t "Done. For updates run \"$PROG claude\" again." "Fertig. Für Updates \"$PROG claude\" erneut starten."
+other=$(command -v claude || true)
+[ -z "$other" ] || [ "$other" = /usr/bin/claude ] || t "Note: $other comes first in your PATH." "Hinweis: $other steht in deinem PATH an erster Stelle."
