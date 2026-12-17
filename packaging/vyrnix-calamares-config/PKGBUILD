@@ -8,7 +8,7 @@
 # public repository at the release tag.
 
 pkgname=vyrnix-calamares-config
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=1
 pkgdesc='VyrnixOS installer: settings, pages and steps for Calamares (only for the ISO)'
 arch=('any')
