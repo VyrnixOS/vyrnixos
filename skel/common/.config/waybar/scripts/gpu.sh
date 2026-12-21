@@ -21,6 +21,10 @@ for d in "$SYS"/class/drm/card[0-9]*/device; do
                 busy=$(nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits 2>/dev/null | head -n 1) ;;
         *) continue ;;
     esac
+    # Only a plain number counts as a load: nvidia-smi prints its error
+    # message on stdout when nvidia-utils is installed but no NVIDIA
+    # driver is loaded (e.g. pulled in as a vulkan-driver provider).
+    case $busy in *[!0-9]*) busy="" ;; esac
     text="󰢮${busy:+  ${busy}%}"
     [ -n "$first" ] || { first=$text; firstname=$name; }
     if [ -n "$busy" ]; then best=$text; bestname=$name; break; fi

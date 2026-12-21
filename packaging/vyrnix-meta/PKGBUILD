@@ -11,7 +11,8 @@
 # Also left out on purpose: kernel, firmware, microcode and graphics drivers
 # (linux-vyrnix, vyrnix-hwdetect and the vyrnix-module-* packages; this is
 # why vyrnix-gpu-amd is gone), hardware of a single machine, unreleased
-# packages and plain libraries the programs pull themselves.
+# packages and plain libraries the programs pull themselves. One exception:
+# vyrnix-gaming pulls the Mesa Vulkan drivers, see there.
 # Language packs: a PKGBUILD cannot know the language of the computer, so no
 # pack is listed here. Every meta package pulls vyrnix-langpacks, which
 # installs the packs for the system language (decision 2026-12-16).
@@ -23,7 +24,7 @@ pkgbase=vyrnix-meta
 pkgname=(vyrnix-system vyrnix-cli vyrnix-fonts vyrnix-graphics vyrnix-design
          vyrnix-multimedia vyrnix-proaudio vyrnix-proaudio-plugins vyrnix-gaming
          vyrnix-emulation vyrnix-office vyrnix-internet vyrnix-dev)
-pkgver=0.4.0
+pkgver=0.4.2
 pkgrel=1
 pkgdesc='VyrnixOS meta packages by purpose'
 arch=('any')
@@ -150,13 +151,27 @@ package_vyrnix-proaudio-plugins() {
 
 package_vyrnix-gaming() {
   pkgdesc='VyrnixOS meta package: Steam, Wine, Lutris, GameMode, Gamescope, MangoHud (needs [multilib])'
-  # 32-bit Vulkan for AMD and Intel: harmless on other hardware, games need them
+  # Vulkan for AMD and Intel (Mesa), 64 and 32 bit: harmless on other
+  # hardware, games need them. They MUST come before steam: steam needs
+  # vulkan-driver and lib32-vulkan-driver, which many packages provide, and
+  # with --noconfirm (the installer) or a plain Enter pacman takes the first
+  # one, nvidia-utils. That one blacklists nouveau, so an NVIDIA GPU without
+  # vyrnix-module-nvidia would be left without a driver. NVIDIA drivers come
+  # from vyrnix-module-nvidia only (vyrnix-hwdetect). Checked with
+  # tools/sim-install.py (work order 2026-12-19-gaming-vulkan-treiber).
+  # vulkan-nouveau (NVK): Vulkan for NVIDIA GPUs on the free nouveau driver,
+  # Kepler and later (docs.mesa3d.org/drivers/nvk.html, read 2026-12-19);
+  # for GPUs older than Turing, which get no vyrnix-module-nvidia (Ronny,
+  # 2026-12-19). It comes after the AMD and Intel drivers, so it is never
+  # the provider pacman picks first.
   # steam-devices: udev rules for controllers and VR headsets (not part of steam)
-  depends=('vyrnix-langpacks' 'steam' 'steam-devices' 'wine-staging' 'wine-mono' 'wine-gecko' 'winetricks'
+  depends=('vyrnix-langpacks'
+           'mesa' 'vulkan-radeon' 'vulkan-intel' 'vulkan-nouveau'
+           'lib32-mesa' 'lib32-vulkan-radeon' 'lib32-vulkan-intel' 'lib32-vulkan-nouveau'
+           'steam' 'steam-devices' 'wine-staging' 'wine-mono' 'wine-gecko' 'winetricks'
            'lutris' 'umu-launcher' 'prismlauncher' 'antimicrox'
            'gamemode' 'lib32-gamemode' 'gamescope' 'mangohud' 'lib32-mangohud' 'goverlay'
-           'lib32-mesa' 'lib32-vulkan-icd-loader' 'lib32-vulkan-mesa-layers'
-           'lib32-vulkan-radeon' 'lib32-vulkan-intel' 'lib32-libva'
+           'lib32-vulkan-icd-loader' 'lib32-vulkan-mesa-layers' 'lib32-libva'
            'lib32-pipewire' 'lib32-libpulse' 'lib32-alsa-plugins' 'lib32-gnutls'
            # [vyrnix]: OBS game capture for 32-bit games (vyrnix-multimedia
            # has the 64-bit part; this one needs [multilib] like the rest here)
