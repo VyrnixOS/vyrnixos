@@ -19,6 +19,7 @@ in two files. Needs bash 5.3.
 | `/usr/share/vyrnix-bash/bash_profile` | template `~/.bash_profile`: loads `~/.bashrc` (the login screen starts the session) |
 | `/usr/bin/vyrnix-bash-setup` | sets up a user (backs up the old `~/.bashrc`; `--chsh` makes bash the login shell) |
 | `/usr/lib/systemd/system/timers.target.d/vyrnix-bash-pkgfile.conf` | keeps the pkgfile database current (command-not-found) |
+| `/usr/lib/systemd/system/pkgfile-update.service.d/vyrnix-bash-pkgfile-retry.conf` | repeats the pkgfile update when the network is not up yet |
 
 `/etc/skel/.bashrc` belongs to Arch's `bash` package and stays unchanged.
 Every user, new or existing, runs `vyrnix-bash-setup` once. It replaces

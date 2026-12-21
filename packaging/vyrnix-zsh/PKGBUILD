@@ -9,7 +9,7 @@
 # changes reach every user with the next pacman update.
 
 pkgname=vyrnix-zsh
-pkgver=0.2.3
+pkgver=0.2.4
 pkgrel=1
 pkgdesc='VyrnixOS zsh setup: fast defaults, Arch plugins and an agnoster-style prompt, no framework'
 arch=('any')
@@ -53,6 +53,9 @@ package() {
   # Keep the pkgfile database current (command-not-found).
   install -dm755 "$pkgdir/usr/lib/systemd/system/timers.target.wants"
   ln -s ../pkgfile-update.timer "$pkgdir/usr/lib/systemd/system/timers.target.wants/pkgfile-update.timer"
+  # Retry the update when the network is not up yet (boot).
+  install -Dm644 "$s/vyrnix-zsh-pkgfile-retry.conf" \
+    "$pkgdir/usr/lib/systemd/system/pkgfile-update.service.d/vyrnix-zsh-pkgfile-retry.conf"
 
   install -Dm644 "$s/LICENSE"   "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 "$s/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
