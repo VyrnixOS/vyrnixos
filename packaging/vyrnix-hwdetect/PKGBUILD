@@ -19,7 +19,7 @@ makedepends=('git')
 checkdepends=('python')
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=hwdetect-v${pkgver}")
-sha256sums=('0b71f67da008877d82b80a4549d2e7344f16780fe9e7968984f9a7b44d0a881b')
+sha256sums=('19240ac81d25e9bd65ceea02dcc38eb7dbc8160c162b9b544d0097f5d46fe387')
 
 check() {
   "$srcdir/vyrnixos/hwdetect/tests/run-tests.sh"

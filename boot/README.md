@@ -23,5 +23,17 @@ Start a snapshot: press Esc while the computer starts, open "VyrnixOS
 Snapshots". It runs with a layer in RAM, changes are gone after a restart. To
 go back for good, start the snapshot and run `sudo vyrnix-rollback`.
 
+At most 20 snapshots stay (10 pacman runs), plus the one of the installation.
+When less than 10 % of the disk is free, the hourly clean-up deletes older ones
+early, but never the last 4. The template only serves new installations; a
+system installed before 0.1.1 gets the same with
+
+    sudo snapper -c root set-config NUMBER_LIMIT=4-20 NUMBER_LIMIT_IMPORTANT=1-10 FREE_LIMIT=0.1
+
+"quota not working" in the journal of snapper-cleanup is harmless: there are no
+quota groups on purpose, they slow btrfs down. `vyrnix-rollback` keeps the
+former system as `@old-DATE`; it is never deleted by itself and takes up space
+until you delete it (the command is shown at the end of the rollback).
+
 Way back: `sudo pacman -R vyrnix-boot`, then `sudo mkinitcpio -P` and
 `sudo grub-mkconfig -o /boot/grub/grub.cfg`.

@@ -7,10 +7,13 @@
 # /var/log and /var/cache are own subvolumes and never part of it.
 SUBVOLUME="/"
 FSTYPE="btrfs"
-# no quota groups: they slow btrfs down
+# no quota groups: they slow btrfs down. SPACE_LIMIT needs them and therefore
+# has no effect here; the clean-up notes "quota not working" in the journal,
+# which is harmless
 QGROUP=""
 SPACE_LIMIT="0.5"
-FREE_LIMIT="0.2"
+# below 10 % free space the clean-up goes under the 20 snapshots, see below
+FREE_LIMIT="0.1"
 # numbers are used once; a number always means the same snapshot
 UNIQUE_NUMBERS="yes"
 # only root (sudo snapper ...): whoever may use it could also delete snapshots
@@ -19,11 +22,13 @@ ALLOW_GROUPS=""
 SYNC_ACL="no"
 # comparing every pair costs disk time during audio work; snapper does it on demand
 BACKGROUND_COMPARISON="no"
-# keep the last 20 (10 pacman runs), older ones go once a day
+# keep the last 20 (10 pacman runs), the clean-up runs every hour. When space
+# is short (FREE_LIMIT) the oldest go first, the last 4 (2 pacman runs) always
+# stay. FREE_LIMIT only works with a range here, not with a single number.
 NUMBER_CLEANUP="yes"
 NUMBER_MIN_AGE="3600"
-NUMBER_LIMIT="20"
-NUMBER_LIMIT_IMPORTANT="10"
+NUMBER_LIMIT="4-20"
+NUMBER_LIMIT_IMPORTANT="1-10"
 # no snapshots by the clock
 TIMELINE_CREATE="no"
 TIMELINE_CLEANUP="no"

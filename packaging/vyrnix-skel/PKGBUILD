@@ -150,7 +150,7 @@ backup=('etc/profile.d/vyrnix-session.sh'
         'etc/skel/.config/waybar/style.css')
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=skel-v${pkgver}")
-sha256sums=('ae4a7dc85936ec5661a975d57cd1d6f7f56f16042a9438fee67ef35d533e7920')
+sha256sums=('19240ac81d25e9bd65ceea02dcc38eb7dbc8160c162b9b544d0097f5d46fe387')
 
 check() {
   cd "$srcdir/vyrnixos/skel"

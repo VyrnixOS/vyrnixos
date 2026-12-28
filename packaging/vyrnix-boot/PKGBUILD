@@ -9,7 +9,7 @@
 # drop-ins; GRUB, grub-btrfs, snapper, snap-pac and sbctl come from Arch.
 
 pkgname=vyrnix-boot
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='VyrnixOS start-up: GRUB theme and menu, btrfs snapshots in the menu, zram swap, Secure Boot helper'
 arch=('any')

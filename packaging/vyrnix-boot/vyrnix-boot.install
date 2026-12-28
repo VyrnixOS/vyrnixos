@@ -10,3 +10,14 @@ post_install() {
     Way back: /usr/share/doc/vyrnix-boot/README.md
 MSG
 }
+
+post_upgrade() {
+  # The template only serves new installations; the settings in /etc belong to
+  # the user. Say it only while the old value of our template is still there.
+  grep -qs '^NUMBER_LIMIT="20"$' /etc/snapper/configs/root || return 0
+  cat <<'MSG'
+==> vyrnix-boot: snapper can now delete old snapshots early when less than
+    10 % of the disk is free. To use this on your system, run once:
+      sudo snapper -c root set-config NUMBER_LIMIT=4-20 NUMBER_LIMIT_IMPORTANT=1-10 FREE_LIMIT=0.1
+MSG
+}
