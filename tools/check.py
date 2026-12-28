@@ -170,7 +170,8 @@ try:
     for p in ("theme/vyrnix-gtk-theme/index.theme", "skel/common/.config/gtk-3.0/settings.ini",
               "skel/common/.config/gtk-4.0/settings.ini", "theme/vyrnix-kde-theme/color-schemes/Vyrnix.colors",
               "skel/common/.config/kdeglobals", "skel/common/.config/kdenliverc",
-              "skel/common/schemas/90_vyrnix-skel-common.gschema.override"):
+              "skel/common/schemas/90_vyrnix-skel-common.gschema.override",
+              "packaging/vyrnix-desktops/90_vyrnix-de-gnome.gschema.override"):
         k = GLib.KeyFile()
         k.load_from_file(p, GLib.KeyFileFlags.NONE)
     report("GKeyFile liest index.theme, settings.ini, Vyrnix.colors, kdeglobals, kdenliverc, gschema.override", True)

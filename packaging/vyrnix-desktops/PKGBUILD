@@ -6,9 +6,11 @@
 # window manager (vyrnix-wm-*) in the Arch repositories, except sway, labwc,
 # i3 and Openbox, which vyrnix-desktop-common and vyrnix-skel look after
 # (work order 2026-12-16-desktop-meta-pakete). They change no settings:
-# every desktop stays as its project and Arch deliver it. Own files are only
-# the license and, for bspwm and River Classic, the list which example of the
-# project vyrnix-greeter copies before the first start (first-config.*).
+# every desktop stays as its project and Arch deliver it, except the accent
+# color of GNOME, which is red (decision 2026-12-28). Own files are only the
+# license, that default (90_vyrnix-de-gnome.gschema.override) and, for bspwm
+# and River Classic, the list which example of the project vyrnix-greeter
+# copies before the first start (first-config.*).
 # Found with pacman -Fx on xsessions/ and wayland-sessions/, the package
 # groups and the Arch wiki; every name checked against the package lists of
 # 2026-12-16. Arch groups cannot be dependencies, so their members are
@@ -38,17 +40,19 @@ pkgname=(vyrnix-de-budgie vyrnix-de-cinnamon vyrnix-de-cosmic vyrnix-de-enlighte
          vyrnix-wm-jwm vyrnix-wm-mango vyrnix-wm-niri vyrnix-wm-notion vyrnix-wm-pekwm
          vyrnix-wm-qtile vyrnix-wm-river-classic vyrnix-wm-stumpwm vyrnix-wm-umbriel
          vyrnix-wm-wayfire vyrnix-wm-weston vyrnix-wm-windowmaker vyrnix-wm-xmonad)
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='VyrnixOS meta packages for desktop environments and window managers'
 arch=('any')
 url='https://vyrnixos.org'
 license=('MIT')
 # The MIT license text of the meta packages themselves (namcap: MIT needs it).
-source=('LICENSE' 'first-config.bspwm' 'first-config.river')
+source=('LICENSE' 'first-config.bspwm' 'first-config.river'
+        '90_vyrnix-de-gnome.gschema.override')
 sha256sums=('64f6248201b29ba17e985eaa9ba1c59f6162bd45c58990cee4052928139bb786'
             '14a8a1cdf4c757562b1c6431b9bc077f4e8157592a5423f70a08dc2afa0bb833'
-            '09af9156f674260e4fa55a15f6c8bfcd1917eeb5226d92e1f267376530dda581')
+            '09af9156f674260e4fa55a15f6c8bfcd1917eeb5226d92e1f267376530dda581'
+            '82a3af41b663ec5c84b61d87eacac1f7f14225f6451e52e0716a0f87c5d1641a')
 
 _license() {
   install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
@@ -170,6 +174,8 @@ package_vyrnix-de-gnome() {
     'gst-plugin-pipewire' 'gst-plugins-good'  # session: screen recording of GNOME Shell
     'hunspell'  # session: spell checking, brings the dictionary through vyrnix-langpacks
   )
+  # red accent color as a default, only in GNOME sessions; glib2's hook compiles it
+  install -Dm644 -t "$pkgdir/usr/share/glib-2.0/schemas" "$srcdir/90_vyrnix-de-gnome.gschema.override"
   _license
 }
 
