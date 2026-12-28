@@ -264,13 +264,19 @@ def step_install():
 
 
 # --- users -------------------------------------------------------------
+# groups that belong to packages; the others are in modules/users.conf
+PACKAGE_GROUPS = ["rtkit", "seat", "realtime", "gamemode"]
+
+
 def step_user():
     user = gs("username")
     shell = "bash" if "bash" in choice("options") else "zsh"
     target("usermod", "--shell", f"/usr/bin/{shell}", user)
-    # real-time rights: limits already hold for every user (vyrnix-settings),
-    # the group is for programs that ask for its name
-    target("gpasswd", "--add", user, "realtime")
+    # Not every selection installs all four packages. A missing group is made
+    # here; a package installed later finds it by name and uses it.
+    for group in PACKAGE_GROUPS:
+        target("groupadd", "--force", "--system", group)
+    target("usermod", "--append", "--groups", ",".join(PACKAGE_GROUPS), user)
     write("/etc/sudoers.d/10-vyrnix-wheel",
           "# Written by the VyrnixOS installer: members of the group wheel administrate\n"
           "# the system with sudo and their own password. root has no password.\n"
@@ -405,6 +411,7 @@ def step_services():
     for u in units:
         if unit_exists(u):
             run(["systemctl", f"--root={root()}", "enable", u], check=False)
+    setup_mdns()
     # decision 2026-12-11: no waiting for the network at start
     run(["systemctl", f"--root={root()}", "disable", "NetworkManager-wait-online.service"], check=False)
     if is_minimal():
@@ -416,6 +423,27 @@ def step_services():
     preselect_session()
     if gs("autoLoginUser"):
         autologin(gs("autoLoginUser"))
+
+
+def setup_mdns():
+    """Names like printer.local: without mdns_minimal in the hosts line CUPS
+    sees a network printer but cannot reach it. nsswitch.conf has no drop-in
+    folder, so this one word goes into the file of Arch, at the place the Arch
+    wiki ("Avahi") names: before resolve and dns. Only with nss-mdns."""
+    conf = path("/etc/nsswitch.conf")
+    if not os.path.exists(path("/usr/lib/libnss_mdns_minimal.so.2")) or not os.path.exists(conf):
+        return
+    with open(conf, encoding="utf-8") as f:
+        text = f.read()
+    hosts = re.search(r"^hosts:.*$", text, flags=re.M)
+    if hosts and "mdns" in hosts[0]:
+        return
+    line, n = re.subn(r"\s(resolve|dns)\b", r" mdns_minimal [NOTFOUND=return] \1", hosts[0], count=1) if hosts else ("", 0)
+    if not n:
+        log("vyrnix: warning: no known hosts line in /etc/nsswitch.conf, .local names will not work")
+        return
+    with open(conf, "w", encoding="utf-8") as f:
+        f.write(text[:hosts.start()] + line + text[hosts.end():])
 
 
 def preselect_session():

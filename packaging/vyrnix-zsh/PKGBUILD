@@ -38,7 +38,7 @@ backup=('etc/skel/.zshrc' 'etc/skel/.zprofile')
 install=vyrnix-zsh.install
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=zsh-v${pkgver}")
-sha256sums=('SKIP')
+sha256sums=('6ea081c8a3d24db471c53b66a747fc4acad0d53c4132c7cfe5e9d4e3bf437f2a')
 
 package() {
   local s="$srcdir/vyrnixos/zsh"

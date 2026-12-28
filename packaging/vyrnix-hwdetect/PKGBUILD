@@ -8,7 +8,7 @@
 # and gives hints after kernel updates. Only Bash and pacman from base.
 
 pkgname=vyrnix-hwdetect
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=1
 pkgdesc='VyrnixOS hardware detection: picks the CPU and GPU module packages'
 arch=('any')
@@ -19,7 +19,7 @@ makedepends=('git')
 checkdepends=('python')
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=hwdetect-v${pkgver}")
-sha256sums=('SKIP')
+sha256sums=('0b71f67da008877d82b80a4549d2e7344f16780fe9e7968984f9a7b44d0a881b')
 
 check() {
   "$srcdir/vyrnixos/hwdetect/tests/run-tests.sh"

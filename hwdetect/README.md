@@ -20,7 +20,7 @@ Detects the CPU and the graphics cards of a computer and names the VyrnixOS hard
 It runs in three ways:
 
 1. as a command (above);
-2. once on the first boot with a network: `vyrnix-hwdetect-firstboot.service` installs the missing modules and then writes `/var/lib/vyrnix/hwdetect-firstboot.done`. Without network it tries again at the next boot. Log: `journalctl -u vyrnix-hwdetect-firstboot`. To run it again, delete the marker; to switch it off, `systemctl mask vyrnix-hwdetect-firstboot`;
+2. once on the first boot with a network: `vyrnix-hwdetect-firstboot.service` installs the missing modules and then writes `/var/lib/vyrnix/hwdetect-firstboot.done`. When that fails, for example because the network is not up yet, it tries again after 30 seconds, then at growing intervals up to one hour, and at the next boot. Log: `journalctl -u vyrnix-hwdetect-firstboot`. To run it again, delete the marker; to switch it off, `systemctl mask vyrnix-hwdetect-firstboot`;
 3. after every install or update of `linux-vyrnix`, a pacman hook names missing modules. A hook cannot install packages.
 
 ## What it detects

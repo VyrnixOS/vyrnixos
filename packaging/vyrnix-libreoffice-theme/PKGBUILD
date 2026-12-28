@@ -29,7 +29,7 @@ optdepends=('libreoffice-fresh: LibreOffice, the release this set is made from'
 makedepends=('git' 'zip')
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=libreoffice-theme-v${pkgver}")
-sha256sums=('SKIP')
+sha256sums=('0db6ba3af0b329f89d8fc63f7a7afa16fc4e5aa932bd33f1a5e5a7701b9e24b7')
 
 build() {
   # reproducible zip: sorted names, no extra attributes, every timestamp set

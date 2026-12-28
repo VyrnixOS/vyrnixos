@@ -24,7 +24,7 @@ makedepends=('git')
 backup=('etc/firefox/policies/policies.json')
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=firefox-theme-v${pkgver}")
-sha256sums=('SKIP')
+sha256sums=('a15f1a593899b977c142177b77aeb612a0f80275720dba720c736a671f6c9d87')
 
 package() {
   local t="$srcdir/vyrnixos/theme/vyrnix-firefox-theme"

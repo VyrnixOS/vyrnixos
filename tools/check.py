@@ -85,6 +85,18 @@ report("nur Palettenfarben", not foreign,
        f"{sum(found.values())} Farbangaben, {len(found)} Palettenfarben" if not foreign else str(dict(foreign)))
 print("       " + " ".join(f"#{k}({PAL[k]}):{v}" for k, v in found.most_common()))
 
+# 2b. Forgejo-Theme (nur im internen Repository vorhanden): nur Palettenfarben, auch mit Alpha
+_fj = next(iter(subprocess.run(["git", "ls-files", "*/theme-vyrnix.css"], capture_output=True, text=True).stdout.splitlines()), "")
+if os.path.exists(_fj):
+    _bad = sorted({h for h in re.findall(r"#([0-9a-fA-F]{3,8})\b", strip_css_comments(open(_fj).read()))
+                   if h[:6].lower() not in PAL})
+    report("Forgejo-Theme: nur Palettenfarben", not _bad, ", ".join(_bad))
+
+# 2c. Paketquellen: SKIP nur für Signaturdateien, die makepkg mit validpgpkeys prüft (Entscheidung 2026-12-25)
+_skip = [p for p in sorted(glob.glob("packaging/*/PKGBUILD"))
+         if "'SKIP'" in open(p).read() and "validpgpkeys=(" not in open(p).read()]
+report("PKGBUILDs: jede Quelle hat eine Prüfsumme oder Signatur", not _skip, ", ".join(_skip))
+
 # 3. gtk-4.0/gtk.css nur @define-color; im Theme genau eine @import-Zeile des eingebauten
 #    GTK4-Themes als erste Anweisung (damit GTK_THEME=vyrnix-gtk-theme vollständig gestylt ist)
 GTK4_IMPORT = '@import url("resource:///org/gtk/libgtk/theme/Default/Default-dark.css");'

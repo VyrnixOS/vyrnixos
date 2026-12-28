@@ -18,7 +18,7 @@ depends=('calamares' 'python' 'arch-install-scripts' 'vyrnix-hwdetect' 'vyrnix-l
 makedepends=('git' 'librsvg')
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=installer-v${pkgver}")
-sha256sums=('SKIP')
+sha256sums=('f4b3111cbe2995becf336c37705c0fbf8e1857907895fa269ab0537567ff0e2c')
 
 build() {
   cd "$srcdir/vyrnixos/installer"

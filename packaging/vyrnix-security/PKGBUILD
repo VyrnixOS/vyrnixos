@@ -31,7 +31,7 @@ backup=('etc/cmdline.d/40-vyrnix-security.conf')
 install=vyrnix-security.install
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=security-v${pkgver}")
-sha256sums=('SKIP')
+sha256sums=('59b8a5f0f39cfe951343098e932cb4b19f6ff85cf8dafdfc0b5adb62dcfe30c4')
 
 package() {
   local s="$srcdir/vyrnixos/security"

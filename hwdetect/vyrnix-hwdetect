@@ -19,7 +19,7 @@
 #                                   and write into DIR/etc (tests, chroot)
 set -uo pipefail
 
-VERSION=0.1.1
+VERSION=0.1.2
 ROOT=""
 MODE=show
 YES=0

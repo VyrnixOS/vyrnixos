@@ -44,7 +44,7 @@ conflicts=('dosbox')
 source=("$pkgname::git+https://github.com/dosbox-staging/dosbox-staging.git#tag=v$pkgver"
         "iir1-$_iir1.tar.gz::https://github.com/berndporr/iir1/archive/refs/tags/$_iir1.tar.gz"
         "libmt32emu_${_mt32emu//./_}.tar.gz::https://github.com/munt/munt/archive/libmt32emu_${_mt32emu//./_}.tar.gz")
-sha256sums=('SKIP'
+sha256sums=('655faf2318ed167596f2c70e8a6fab1dcc4fa916e02c99c921207e0f9cbd7309'
             '13b53f14d276adf6cafd3564fcda1d4b3e72342108d1c40ec4b4f0c7fc3ac95a'
             'e51f3475771c9d07116e6cb5ae2e095ef3b11b3107d92c01d3a1dc03be13ff98')
 

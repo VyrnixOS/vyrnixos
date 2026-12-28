@@ -23,7 +23,7 @@ makedepends=('git')
 backup=('etc/thunderbird/policies/policies.json')
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=thunderbird-theme-v${pkgver}")
-sha256sums=('SKIP')
+sha256sums=('b2304c2f3e82791e5b014af9a376f552b7f1986f7d52e989e4138930227e4063')
 
 package() {
   local t="$srcdir/vyrnixos/theme/vyrnix-thunderbird-theme"

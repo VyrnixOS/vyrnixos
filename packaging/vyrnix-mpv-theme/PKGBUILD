@@ -22,7 +22,7 @@ backup=('etc/mpv/script-opts/osc.conf'
         'etc/mpv/script-opts/context_menu.conf')
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=mpv-theme-v${pkgver}")
-sha256sums=('SKIP')
+sha256sums=('68ea5842d8e9c744396df68c21d99ae2383d8236e85870462764134fe4480fa4')
 
 package() {
   local t="$srcdir/vyrnixos/theme/vyrnix-mpv-theme"

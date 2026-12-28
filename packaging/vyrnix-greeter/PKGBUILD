@@ -17,9 +17,11 @@
 # login screen (vyrnix-greeter-sessions): it sets XDG_CURRENT_DESKTOP, tells
 # entries with the same name apart and starts window managers that need a
 # configuration through vyrnix-first-config (decision 2026-12-16).
+# 0.3.1: normal size of the mouse pointer, a GTK bug drew it far too large
+# (/usr/share/vyrnix/greeter/gtk-4.0/settings.ini).
 
 pkgname=vyrnix-greeter
-pkgver=0.3.0
+pkgver=0.3.1
 pkgrel=1
 pkgdesc='VyrnixOS login screen: greetd and ReGreet in the Vyrnix design, for Wayland and X11 sessions'
 arch=('any')
@@ -41,7 +43,7 @@ backup=('etc/greetd/vyrnix.toml'
 install=vyrnix-greeter.install
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=greeter-v${pkgver}")
-sha256sums=('SKIP')
+sha256sums=('591abba3bc8c7e18855e5c0d5e7266c2538af15a8de98692683e4a8625e00527')
 
 check() {
   "$srcdir/vyrnixos/greeter/tests/run-tests.sh"
@@ -54,6 +56,7 @@ package() {
   install -Dm644 "$s/vyrnix-greetd.pam" "$pkgdir/etc/pam.d/vyrnix-greetd"
   install -Dm644 "$s/vyrnix-regreet.toml" "$pkgdir/etc/greetd/vyrnix-regreet.toml"
   install -Dm644 "$s/vyrnix-regreet.css" "$pkgdir/etc/greetd/vyrnix-regreet.css"
+  install -Dm644 "$s/gtk-settings.ini" "$pkgdir/usr/share/vyrnix/greeter/gtk-4.0/settings.ini"
   install -Dm755 "$s/vyrnix-greeter" "$pkgdir/usr/lib/vyrnix-greeter/vyrnix-greeter"
   install -Dm755 "$s/vyrnix-greeter-sessions" "$pkgdir/usr/lib/vyrnix-greeter/vyrnix-greeter-sessions"
   install -Dm755 "$s/vyrnix-first-config" "$pkgdir/usr/lib/vyrnix-greeter/vyrnix-first-config"

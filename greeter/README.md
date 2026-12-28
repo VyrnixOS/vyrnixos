@@ -18,6 +18,7 @@ Only drop-in files: Arch's `/etc/greetd/config.toml`, `/etc/greetd/regreet.toml`
 | `vyrnix-first-config` | `/usr/lib/vyrnix-greeter/` | copies the example configuration of bspwm or River Classic before its first start (lists in `/usr/share/vyrnix/first-config/`, from the meta packages) |
 | `vyrnix-greetd.pam` | `/etc/pam.d/vyrnix-greetd` | PAM service of the login: Arch's `greetd` file plus GNOME Keyring |
 | `vyrnix-regreet.toml` | `/etc/greetd/vyrnix-regreet.toml` | ReGreet: background, theme, icons, cursor, font, power commands, X11 prefix, clock |
+| `gtk-settings.ini` | `/usr/share/vyrnix/greeter/gtk-4.0/settings.ini` | GTK settings of the login screen only: size of the mouse pointer (works around a GTK bug that draws it far too large), font rendering |
 | `vyrnix-regreet.css` | `/etc/greetd/vyrnix-regreet.css` | Vyrnix colours and the translucent bar style of waybar |
 
 ## Use

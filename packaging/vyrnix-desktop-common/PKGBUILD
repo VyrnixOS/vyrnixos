@@ -16,7 +16,7 @@
 # 2026-12-11, see the .install file); "systemctl disable UNIT" undoes it.
 
 pkgname=vyrnix-desktop-common
-pkgver=0.3.5
+pkgver=0.3.6
 pkgrel=1
 pkgdesc='VyrnixOS desktop base: themes, audio, devices, Xorg and Wayland, network, printing and helpers for all window manager sessions'
 arch=('any')
@@ -82,7 +82,7 @@ checkdepends=('python')
 install=vyrnix-desktop-common.install
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=desktop-v${pkgver}")
-sha256sums=('SKIP')
+sha256sums=('2aefed892e33ba77164e368c98bb9d07b1964be8d1ab10a94aa2a87cba2c8ece')
 
 check() {
   "$srcdir/vyrnixos/desktop/tests/run-tests.sh"

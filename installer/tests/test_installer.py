@@ -3,6 +3,7 @@
 """Tests of the installation steps with a stand-in for Calamares; they run no
 program and need no root."""
 import os
+import re
 import sys
 import tempfile
 import types
@@ -85,11 +86,38 @@ class Steps(Base):
         del GS["btrfsSubvolumes"]                                    # ext4
         vi.check_fstab()
 
+    def test_mdns(self):
+        arch = ("passwd: files systemd\n\n"
+                "hosts: mymachines resolve [!UNAVAIL=return] files myhostname dns\nnetworks: files\n")
+        self.file("/etc/nsswitch.conf", arch)
+        vi.setup_mdns()                                              # nss-mdns not installed
+        self.assertEqual(self.file("/etc/nsswitch.conf"), arch)
+        self.file("/usr/lib/libnss_mdns_minimal.so.2", "")
+        want = arch.replace("mymachines ", "mymachines mdns_minimal [NOTFOUND=return] ")
+        for _ in range(2):                                           # the second run changes nothing
+            vi.step_services()
+            self.assertEqual(self.file("/etc/nsswitch.conf"), want)
+        self.file("/etc/nsswitch.conf", "hosts: files dns\n")
+        vi.setup_mdns()
+        self.assertEqual(self.file("/etc/nsswitch.conf"), "hosts: files mdns_minimal [NOTFOUND=return] dns\n")
+        for odd in ("hosts: files\n", "passwd: files\n"):            # unknown: leave it alone
+            self.file("/etc/nsswitch.conf", odd)
+            vi.setup_mdns()
+            self.assertEqual(self.file("/etc/nsswitch.conf"), odd)
+
     def test_user(self):
         GS["packagechooser_options"] = "bash"
         os.makedirs(vi.path("/etc"))
         vi.step_user()
         self.assertTrue(any("/usr/bin/bash" in c for c in self.calls))
+        # every group of the decision 2026-12-24, made before it is used
+        with open(os.path.join(os.path.dirname(vi.__file__), "modules/users.conf"), encoding="utf-8") as f:
+            groups = re.findall(r"^    - { name: (\w+),", f.read(), re.M)
+        add = next(c for c in self.calls if "--append" in c)
+        made = [c[-1] for c in self.calls[:self.calls.index(add)] if "groupadd" in c]
+        self.assertEqual(made, add[-2].split(","))
+        self.assertEqual(set(groups + made), set("games power rtkit seat realtime gamemode users video "
+                                                 "storage render audio wheel".split()))
         self.assertIn("%wheel ALL=(ALL:ALL) ALL", self.file("/etc/sudoers.d/10-vyrnix-wheel"))
         self.assertEqual(os.stat(vi.path("/etc/sudoers.d/10-vyrnix-wheel")).st_mode & 0o777, 0o440)
 

@@ -57,5 +57,9 @@ echo mine > "$T/h3/.config/wm/rc"; run h3 >/dev/null
 ok "main configuration exists: nothing copied" '[ "$(cat "$T/h3/.config/wm/rc")" = mine ] && [ ! -e "$T/h3/.config/keys" ]'
 ok "without a list the command still starts" '[ "$(HOME=$T/h1 "$D/vyrnix-first-config" none echo yes)" = yes ]'
 
+# --- mouse pointer: size, its folder in the start script, portal off
+# shellcheck disable=SC2016  # evaluated in ok
+ok "pointer size 32 for GTK, and the start script uses the file" 'grep -qx "gtk-cursor-theme-size = 32" "$D/gtk-settings.ini" && grep -q "^export XDG_CONFIG_DIRS=/usr/share/vyrnix/greeter:" "$D/vyrnix-greeter" && grep -qx "export GDK_DEBUG=no-portals" "$D/vyrnix-greeter"'
+
 echo "$((N - FAIL))/$N passed"
 [ $FAIL -eq 0 ]

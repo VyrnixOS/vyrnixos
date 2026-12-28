@@ -20,7 +20,7 @@ license=('MIT')
 makedepends=('git')
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=modules-v${pkgver}")
-sha256sums=('SKIP')
+sha256sums=('0b71f67da008877d82b80a4549d2e7344f16780fe9e7968984f9a7b44d0a881b')
 
 _common() {
   install -Dm644 "$srcdir/vyrnixos/modules/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"

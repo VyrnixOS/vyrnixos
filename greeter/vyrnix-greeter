@@ -53,9 +53,17 @@ if [ -n "${XDG_RUNTIME_DIR:-}" ] && list=$(mktemp -d "$XDG_RUNTIME_DIR/vyrnix-se
 fi
 export XDG_DATA_DIRS=$vyrnix:${list:+$list:}$dirs
 
-# Same cursor as the Vyrnix desktop (90_vyrnix-skel-common.gschema.override).
+# Same cursor as the Vyrnix desktop (90_vyrnix-skel-common.gschema.override),
+# for cage; ReGreet's pointer size is in settings.ini, see below.
 export XCURSOR_THEME=${XCURSOR_THEME:-Adwaita}
 export XCURSOR_SIZE=${XCURSOR_SIZE:-24}
+
+# GTK settings of ReGreet: our settings.ini in the folder gtk-4.0 there says
+# why (mouse pointer far too large). The portal would override the file, so
+# ReGreet does not ask it. Both variables end with the login screen: greetd
+# starts the session with an environment of its own.
+export XDG_CONFIG_DIRS=/usr/share/vyrnix/greeter:${XDG_CONFIG_DIRS:-/etc/xdg}
+export GDK_DEBUG=no-portals
 
 # cage options:
 #   -s       keep VT switching (Ctrl+Alt+F2 to a console if anything hangs)

@@ -7,7 +7,7 @@
 # repository at the release tag.
 
 pkgname=vyrnix-welcome
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='VyrnixOS welcome window: first steps, keyboard shortcuts, more programs, Secure Boot'
 arch=('any')
@@ -19,7 +19,7 @@ optdepends=('vyrnix-desktop-common: key table of sway, labwc, i3 and Openbox'
 makedepends=('git')
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=welcome-v${pkgver}")
-sha256sums=('SKIP')
+sha256sums=('ae4a7dc85936ec5661a975d57cd1d6f7f56f16042a9438fee67ef35d533e7920')
 
 build() {
   # the same list of purpose packages as in the installer
