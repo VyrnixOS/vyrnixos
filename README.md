@@ -92,8 +92,9 @@ One person decides, AI assistants plan and build:
 [how we work](https://vyrnixos.org/posts/how-we-work.html).
 
 Questions and ideas are welcome in
-[Discussions](https://github.com/VyrnixOS/vyrnixos/discussions). Bugs:
-[how to report one](https://vyrnixos.org/report-a-bug.html). Security problems
+[Discussions](https://github.com/VyrnixOS/vyrnixos/discussions), bugs in the
+[issues](https://github.com/VyrnixOS/vyrnixos/issues) or
+[by mail](https://vyrnixos.org/report-a-bug.html). Security problems
 please by mail only: vyrnixos@gmail.com. We do not take pull requests; changes
 are made on our own Git server and published here.
 

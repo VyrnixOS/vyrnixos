@@ -12,8 +12,8 @@ are therefore switched off. You can still help a lot:
 
 - **Try it and tell us.** Which hardware works, which does not? Write in
   [Discussions](https://github.com/VyrnixOS/vyrnixos/discussions).
-- **Report bugs** by mail, no account needed:
-  <https://vyrnixos.org/report-a-bug.html> says what helps us.
+- **Report bugs** in the [issues](https://github.com/VyrnixOS/vyrnixos/issues), or by mail
+  without an account: <https://vyrnixos.org/report-a-bug.html>.
 - **Measure.** Results from other computers are valuable, above all audio under
   load. Please say what you measured, on which hardware and how, also when
   VyrnixOS does worse.

@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea
+    url: https://github.com/VyrnixOS/vyrnixos/discussions
+    about: Ask for help, suggest programs or settings, show your desktop
+  - name: Security problem
+    url: https://vyrnixos.org/report-a-bug.html#security
+    about: Please by mail only, not in public
+  - name: Report by mail, without an account
+    url: https://vyrnixos.org/report-a-bug.html
+    about: Works for every kind of report

@@ -5,8 +5,8 @@ SPDX-License-Identifier: MIT
 
 # Security
 
-Please report security problems **by mail only**, not in Discussions or
-anywhere else in public:
+Please report security problems **by mail only**, not in issues,
+discussions or anywhere else in public:
 
 **vyrnixos@gmail.com**, with a subject that starts with "Security".
 

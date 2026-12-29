@@ -1,0 +1,61 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+name: Bug report
+description: Something in VyrnixOS does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting! English or German, both are fine.
+
+        **This report is public.** Please remove names, computer names, Wi-Fi names and passwords from logs and pictures.
+        Security problems please only by mail to vyrnixos@gmail.com, not here.
+        No GitHub report wanted? Mail works just as well: https://vyrnixos.org/report-a-bug.html
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      placeholder: |
+        1. Start …
+        2. Click …
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      options:
+        - Installed VyrnixOS
+        - Live system from the USB stick
+        - Installer
+        - VyrnixOS packages on Arch Linux
+        - Website or download
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ISO or package version
+      description: "The name of the ISO, or the output of `pacman -Q PACKAGE`"
+      placeholder: 2026.12.17
+  - type: input
+    id: desktop
+    attributes:
+      label: Desktop or window manager
+      placeholder: sway, GNOME, Xfce …
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Computer
+      description: "Processor and graphics, for example from `vyrnix-hwdetect` (it only prints text and sends nothing)"
+  - type: textarea
+    id: log
+    attributes:
+      label: Error messages
+      description: "`journalctl -b -p err`; for the installer `sudo cat /root/.cache/calamares/session.log` (live system) or `sudo cat /var/log/vyrnix-installer.log` (installed system)"
+      render: text

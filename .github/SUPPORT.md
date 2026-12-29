@@ -10,7 +10,7 @@ SPDX-License-Identifier: MIT
 | install VyrnixOS | [Download and installation](https://vyrnixos.org/download.html) |
 | find a quick answer | [Questions and answers](https://vyrnixos.org/faq.html) |
 | ask something | [Discussions, Q&A](https://github.com/VyrnixOS/vyrnixos/discussions/categories/q-a) |
-| report a bug | [How to report a bug](https://vyrnixos.org/report-a-bug.html), by mail |
+| report a bug | [Issues](https://github.com/VyrnixOS/vyrnixos/issues), or [by mail](https://vyrnixos.org/report-a-bug.html) without an account |
 | report a security problem | [Security](SECURITY.md), by mail only |
 
 The [ArchWiki](https://wiki.archlinux.org) helps with almost everything else,
