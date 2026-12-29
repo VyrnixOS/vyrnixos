@@ -1,0 +1,32 @@
+/* SPDX-FileCopyrightText: The LXQt Project
+ * SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ *
+ * LXQt theme "dark" in the Vyrnix colors (tools/vyrnix_de_style.py). */
+Notification {
+    color: #e1e1d5;
+    border: 1px solid #1a2122;
+    background:#1a2122;
+    margin: 0px;
+}
+
+QLabel {
+    color: #f0eee2;
+}
+
+#closeButton {
+    border: none;
+    padding: 2px;
+    qproperty-icon: url(lxqt-notificationd/cancel.svg);
+}
+
+#closeButton:hover {
+    border: 1px solid #1a2122;
+    padding: 2px;
+    background: rgba(255, 255, 255, 20%);
+    qproperty-icon: url(lxqt-notificationd/cancel.png);
+}
+
+#appLabel {
+    font-weight: bold;
+}

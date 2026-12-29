@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Vyrnix global theme for Plasma: colors, icons, wallpaper. Everything not
+# named here (panel, menus, window frames, cursor) falls back to Breeze.
+
+[kdeglobals][General]
+ColorScheme=Vyrnix
+
+[kdeglobals][Icons]
+Theme=vyrnix-icon-theme
+
+[kdeglobals][KDE]
+widgetStyle=Breeze
+
+[plasmarc][Theme]
+name=default
+
+[Wallpaper]
+Image=Vyrnix
+
+[kcminputrc][Mouse]
+cursorTheme=breeze_cursors
+
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.breeze
+theme=Breeze
+
+[ksplashrc][KSplash]
+Theme=org.kde.breeze.desktop

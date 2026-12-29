@@ -1,0 +1,17 @@
+/* SPDX-FileCopyrightText: The LXQt Project
+ * SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ *
+ * LXQt theme "dark" in the Vyrnix colors (tools/vyrnix_de_style.py). */
+/* Configuration Center
+Theming by the base Qt widget style and palette */
+
+QToolTip {
+    border: 1px solid palette(text);
+    background: palette(window);
+    color: palette(text);
+    padding: 2px;
+    margin: 0px;
+    border: 1px solid palette(text);
+    border-radius: 3px;
+}

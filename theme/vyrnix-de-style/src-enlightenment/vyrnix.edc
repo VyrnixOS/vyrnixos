@@ -1,0 +1,4 @@
+data { item: "version" "110"; }
+images { image: "vyrnix.jpg" LOSSY 92; }
+collections { group { name: "e/desktop/background"; data { item: "style" "4"; item: "noanimation" "1"; }
+  parts { part { name: "bg"; type: IMAGE; mouse_events: 0; description { state: "default" 0.0; aspect: 1.791667 1.791667; aspect_preference: NONE; image.normal: "vyrnix.jpg"; } } } } }

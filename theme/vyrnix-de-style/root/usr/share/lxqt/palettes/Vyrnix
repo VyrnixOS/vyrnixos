@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+[Palette]
+base_color=#141a1b
+highlight_color=#ab2b28
+highlighted_text_color=#f0eee2
+link_color=#e0524d
+link_visited_color=#c48aa8
+text_color=#e2e2d6
+tooltip_base_color=#1f2728
+tooltip_text_color=#e2e2d6
+window_color=#1a2122
+window_text_color=#e2e2d6

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+SPDX-License-Identifier: MIT
+
+Vyrnix window frames for Xfce. Buttons, keys and behaviour stay.
+-->
+<channel name="xfwm4" version="1.0">
+  <property name="general" type="empty">
+    <property name="theme" type="string" value="vyrnix-gtk-theme"/>
+  </property>
+</channel>

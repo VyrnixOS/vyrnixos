@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Vyrnix look for Pantheon: its settings daemon picks accent color and dark
+# style itself and hands them to all programs. Defaults only; what a user
+# chooses under System Settings > Desktop > Appearance wins.
+
+[io.elementary.settings-daemon.interface]
+accent-color='red'
+
+[io.elementary.settings-daemon.prefers-color-scheme]
+color-scheme='prefer-dark'

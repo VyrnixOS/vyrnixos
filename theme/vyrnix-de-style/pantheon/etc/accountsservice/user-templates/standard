@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: The AccountsService developers
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Values a new account starts with. Pantheon keeps accent color and dark style
+# in the account service, whose own defaults are blue and light; 1 stands for
+# red and for dark. Otherwise as /usr/share/accountsservice/user-templates.
+# Accounts that exist already and choices in the settings are not touched.
+[Template]
+#EnvironmentFiles=/etc/os-release;
+
+[User]
+Session=
+Icon=${HOME}/.face
+
+[io.elementary.pantheon.AccountsService]
+PrefersAccentColor=1
+PrefersColorScheme=1

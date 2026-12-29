@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Vyrnix look for MATE: colors, icons, window frames, wallpaper. Defaults
+# only; the panels and everything set in the control center stay.
+
+[org.mate.background]
+picture-filename='/usr/share/backgrounds/vyrnix.jpg'
+picture-options='zoom'
+
+[org.mate.interface]
+gtk-theme='vyrnix-gtk-theme'
+icon-theme='vyrnix-icon-theme'
+
+[org.mate.Marco.general]
+theme='vyrnix-gtk-theme'

@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2019 Marco Martin <mart@kde.org>
+# SPDX-FileCopyrightText: 2024 Aditya Mehra <aix.m@outlook.com>
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+[kdeglobals][KDE]
+widgetStyle=Breeze
+
+[kdeglobals][General]
+ColorScheme=Vyrnix
+
+[kdeglobals][Icons]
+Theme=vyrnix-icon-theme
+
+[plasmarc][Theme]
+name=default
+
+[kcminputrc][Mouse]
+cursorTheme=breeze_cursors
+
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.breeze
+
+[KSplash]
+Theme=org.kde.plasma.bigscreen
+
+[Wallpaper]
+Image=Vyrnix

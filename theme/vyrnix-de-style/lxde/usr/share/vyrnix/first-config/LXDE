@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# startlxde copies Arch's Openbox configuration at the first start and reads
+# no other folder. vyrnix-first-config (package vyrnix-greeter) copies the
+# same file with the Vyrnix window frames before; an existing one stays.
+# MODE SOURCE TARGET (below ~/.config)
+644 /usr/share/vyrnix/lxde/openbox/LXDE/rc.xml openbox/lxde-rc.xml

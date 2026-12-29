@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+SPDX-License-Identifier: MIT
+
+Vyrnix look for Xfce: theme and icons. Only the two values that differ from
+/etc/xdg; xfconf merges the files, and values of the user win.
+-->
+<channel name="xsettings" version="1.0">
+  <property name="Net" type="empty">
+    <property name="ThemeName" type="string" value="vyrnix-gtk-theme"/>
+    <property name="IconThemeName" type="string" value="vyrnix-icon-theme"/>
+  </property>
+</channel>

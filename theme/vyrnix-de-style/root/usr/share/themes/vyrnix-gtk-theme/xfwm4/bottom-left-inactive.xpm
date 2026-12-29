@@ -1,0 +1,7 @@
+/* XPM */
+/* SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+ * SPDX-License-Identifier: MIT */
+static char * bottom_left_inactive_xpm[] = {
+"8 1 1 1",
+"  c #263031",
+"        "};

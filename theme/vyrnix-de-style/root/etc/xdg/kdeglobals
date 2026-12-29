@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# KDE defaults of VyrnixOS: Plasma starts with the global theme "Vyrnix". A
+# theme chosen in the system settings (~/.config/kdeglobals) wins.
+[KDE]
+LookAndFeelPackage=org.vyrnixos.desktop

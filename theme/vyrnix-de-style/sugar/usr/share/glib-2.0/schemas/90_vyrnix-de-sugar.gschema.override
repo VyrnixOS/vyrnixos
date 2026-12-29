@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Vyrnix wallpaper for Sugar, a default only. Sugar draws its icons in the two
+# colors each child picks at the first start; that stays.
+
+[org.sugarlabs.user.background]
+image-path='/usr/share/backgrounds/vyrnix.jpg'

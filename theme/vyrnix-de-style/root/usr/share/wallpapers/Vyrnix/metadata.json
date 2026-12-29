@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "The VyrnixOS Authors" }],
+        "Id": "Vyrnix",
+        "License": "MIT",
+        "Name": "Vyrnix"
+    }
+}

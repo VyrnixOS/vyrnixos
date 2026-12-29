@@ -37,8 +37,11 @@ def files(roots=("theme", "skel", "greeter")):
             if "LICENSES" in d.split(os.sep) or d == ICONS or d.startswith(ICONS + os.sep):
                 continue
             for f in fs:
-                if (f == "LICENSE" or f.endswith((".md", ".jpg", ".png", ".license"))
+                if (f == "LICENSE" or f.endswith((".md", ".jpg", ".png", ".license", ".edj", ".pal", "base.cfg"))
                         or os.path.islink(os.path.join(d, f))):
+                    continue
+                # computed from the palette (mixed shades): tools/vyrnix_de_style.py check
+                if d.startswith("theme/vyrnix-de-style") and not f.endswith((".override", ".sh")):
                     continue
                 yield os.path.join(d, f)
 
@@ -114,7 +117,10 @@ report("gtk-4.0/gtk.css in Theme (ohne @import-Zeile) und skel identisch",
 # 4. Namen
 names = [p for r in ("theme", "skel", "docs", "tools") for d, ds, fs in os.walk(r)
          for p in [os.path.join(d, x) for x in ds + fs]
-         if re.search(r"adwaita|gnome", os.path.basename(p), re.I) and not p.startswith(ICONS + os.sep)]
+         if re.search(r"adwaita|gnome", os.path.basename(p), re.I) and not p.startswith(ICONS + os.sep)
+         # folders named after the desktop package they belong to
+         # and posts about the desktops of these names
+         and not p.startswith(("theme/vyrnix-de-style/gnome-flashback", "docs/beitraege/"))]
 report("kein Adwaita/GNOME in Datei-/Ordnernamen", not names, str(names))
 disp = [f"{p}: {l}" for p in files() for l in open(p).read().splitlines()
         if re.match(r"(Name|ColorScheme)=", l) and re.search(r"adwaita|gnome", l, re.I)]
@@ -171,7 +177,7 @@ try:
               "skel/common/.config/gtk-4.0/settings.ini", "theme/vyrnix-kde-theme/color-schemes/Vyrnix.colors",
               "skel/common/.config/kdeglobals", "skel/common/.config/kdenliverc",
               "skel/common/schemas/90_vyrnix-skel-common.gschema.override",
-              "packaging/vyrnix-desktops/90_vyrnix-de-gnome.gschema.override"):
+              *glob.glob("theme/vyrnix-de-style/**/*.gschema.override", recursive=True)):
         k = GLib.KeyFile()
         k.load_from_file(p, GLib.KeyFileFlags.NONE)
     report("GKeyFile liest index.theme, settings.ini, Vyrnix.colors, kdeglobals, kdenliverc, gschema.override", True)
@@ -448,7 +454,10 @@ _dd = {n: re.findall(r"'([^']+)'", re.search(r"depends=\((.*?)\)\n", b, re.S).gr
 _rows = [l.split("\t") for l in open("packaging/vyrnix-desktops/desktops.tsv").read().splitlines() if l and l[0] != "#"]
 _bad = [f"Spalten: {r}" for r in _rows if len(r) != 6]
 _rows = [r for r in _rows if len(r) == 6]
-_bad += [f"nur in einer Datei: {x}" for x in sorted(set(_dd) ^ {r[0] for r in _rows})]
+_bad += [f"nur in einer Datei: {x}" for x in sorted((set(_dd) - {"vyrnix-de-style"}) ^ {r[0] for r in _rows})]
+# every desktop environment comes in the Vyrnix look (decision 2026-12-29)
+_bad += [f"{n}: ohne vyrnix-de-style" for n, d in _dd.items()
+         if n.startswith("vyrnix-de-") and n != "vyrnix-de-style" and "vyrnix-de-style" not in d]
 _dm = {"vyrnix-greeter": "vyrnix-greeter", "gdm": "gdm", "plasmalogin": "plasma-login-manager"}
 for _n, _title, _kind, _disp, _login, _sess in _rows:
     _d = _dd.get(_n, [])
@@ -467,6 +476,8 @@ for _n, _title, _kind, _disp, _login, _sess in _rows:
         _bad += [f"{_n}: X11 ohne xorg-server und xorg-xinit"] if _disp != "wayland" and not {"xorg-server", "xorg-xinit"} <= set(_d) else []
     _bad += [f"{_n}: {x} gehört nicht hinein" for x in ("power-profiles-daemon", "packagekit", "sddm", "lightdm", "lxdm", "ddm") if x in _d]
 report(f"vyrnix-desktops: desktops.tsv und PKGBUILD stimmen überein ({len(_rows)} Pakete)", not _bad, str(_bad[:8]))
+_r = subprocess.run([sys.executable, "tools/vyrnix_de_style.py", "check"], capture_output=True, text=True)
+report("vyrnix-de-style: Fensterrahmen und Palette aktuell (tools/vyrnix_de_style.py check)", _r.returncode == 0, _r.stdout.strip())
 # what vyrnix-base pulls is not repeated in vyrnix-system and vyrnix-cli (work order part D)
 _bt = re.sub(r"#.*", "", open("packaging/vyrnix-base/PKGBUILD").read())
 _bdeps = set(re.findall(r"'([^']+)'", re.search(r"^depends=\((.*?)\)\n", _bt, re.S | re.M).group(1)))
@@ -504,6 +515,8 @@ _bad = []
 for _pb in ("vyrnix-desktop-base", "vyrnix-desktops"):
     _txt = open(f"packaging/{_pb}/PKGBUILD").read()
     _f, _h = (re.findall(r"'([^']+)'", re.search(rf"^{k}=\((.*?)\)", _txt, re.S | re.M).group(1)) for k in ("source", "sha256sums"))
+    # sources in double quotes (git tag) are checked by makepkg, their sum comes first
+    _h = _h[len(_h) - len(_f):]
     _bad += [f"{_pb}/{x}" for x, y in zip(_f, _h, strict=True)
              if __import__("hashlib").sha256(open(f"packaging/{_pb}/{x}", "rb").read()).hexdigest() != y]
 report("vyrnix-desktop-base, vyrnix-desktops: Prüfsummen der eigenen Dateien stimmen", not _bad, str(_bad))

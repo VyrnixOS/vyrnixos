@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "The VyrnixOS Authors" }],
+        "Description": "Breeze in the colors of VyrnixOS",
+        "Description[de]": "Breeze in den Farben von VyrnixOS",
+        "Id": "org.vyrnixos.desktop",
+        "License": "MIT",
+        "Name": "Vyrnix",
+        "Website": "https://vyrnixos.org"
+    }
+}

@@ -1,0 +1,257 @@
+<?xml version="1.0"?>
+<!--
+SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+SPDX-License-Identifier: MIT
+
+Vyrnix window frames for MATE (marco), written by tools/vyrnix_de_style.py.
+Colors only: which buttons are shown and where is set in MATE.
+-->
+<metacity_theme>
+<info>
+  <name>Vyrnix</name>
+  <author>The VyrnixOS Authors</author>
+  <copyright>2026 The VyrnixOS Authors</copyright>
+  <date>2026-12-29</date>
+  <description>VyrnixOS dark theme</description>
+</info>
+<frame_geometry name="normal" title_scale="medium">
+  <distance name="left_width" value="1"/><distance name="right_width" value="1"/>
+  <distance name="bottom_height" value="1"/>
+  <distance name="left_titlebar_edge" value="1"/><distance name="right_titlebar_edge" value="1"/>
+  <distance name="title_vertical_pad" value="4"/>
+  <aspect_ratio name="button" value="1.0"/>
+  <border name="title_border" left="6" right="6" top="2" bottom="2"/>
+  <border name="button_border" left="0" right="0" top="0" bottom="0"/>
+</frame_geometry>
+<frame_geometry name="maximized" parent="normal">
+  <distance name="left_width" value="0"/><distance name="right_width" value="0"/>
+  <distance name="bottom_height" value="0"/>
+  <distance name="left_titlebar_edge" value="0"/><distance name="right_titlebar_edge" value="0"/>
+</frame_geometry>
+<frame_geometry name="border" has_title="false" parent="normal">
+  <distance name="title_vertical_pad" value="0"/>
+  <distance name="left_titlebar_edge" value="0"/><distance name="right_titlebar_edge" value="0"/>
+  <border name="title_border" left="0" right="0" top="0" bottom="1"/>
+</frame_geometry>
+<draw_ops name="back_focus">
+    <rectangle color="#ab2b28" filled="true" x="0" y="0" width="width" height="height"/>
+</draw_ops>
+<draw_ops name="title_focus">
+    <title color="#f0eee2" x="(0 `max` ((width-title_width)/2))" y="(0 `max` ((height-title_height)/2))"/>
+</draw_ops>
+<draw_ops name="back_unfocus">
+    <rectangle color="#263031" filled="true" x="0" y="0" width="width" height="height"/>
+</draw_ops>
+<draw_ops name="title_unfocus">
+    <title color="#a3aba8" x="(0 `max` ((width-title_width)/2))" y="(0 `max` ((height-title_height)/2))"/>
+</draw_ops>
+<draw_ops name="close_focus">
+    <line color="#f0eee2" width="2" x1="width/2-4" y1="height/2-4" x2="width/2+4" y2="height/2+4"/>
+    <line color="#f0eee2" width="2" x1="width/2+4" y1="height/2-4" x2="width/2-4" y2="height/2+4"/>
+</draw_ops>
+<draw_ops name="close_unfocus">
+    <line color="#a3aba8" width="2" x1="width/2-4" y1="height/2-4" x2="width/2+4" y2="height/2+4"/>
+    <line color="#a3aba8" width="2" x1="width/2+4" y1="height/2-4" x2="width/2-4" y2="height/2+4"/>
+</draw_ops>
+<draw_ops name="close_hover">
+    <rectangle color="#e0524d" filled="true" x="0" y="0" width="width" height="height"/>
+    <line color="#f0eee2" width="2" x1="width/2-4" y1="height/2-4" x2="width/2+4" y2="height/2+4"/>
+    <line color="#f0eee2" width="2" x1="width/2+4" y1="height/2-4" x2="width/2-4" y2="height/2+4"/>
+</draw_ops>
+<draw_ops name="close_press">
+    <rectangle color="#141a1b" filled="true" x="0" y="0" width="width" height="height"/>
+    <line color="#f0eee2" width="2" x1="width/2-4" y1="height/2-4" x2="width/2+4" y2="height/2+4"/>
+    <line color="#f0eee2" width="2" x1="width/2+4" y1="height/2-4" x2="width/2-4" y2="height/2+4"/>
+</draw_ops>
+<draw_ops name="minimize_focus">
+    <line color="#f0eee2" width="2" x1="width/2-4" x2="width/2+4" y1="height/2+4" y2="height/2+4"/>
+</draw_ops>
+<draw_ops name="minimize_unfocus">
+    <line color="#a3aba8" width="2" x1="width/2-4" x2="width/2+4" y1="height/2+4" y2="height/2+4"/>
+</draw_ops>
+<draw_ops name="minimize_hover">
+    <rectangle color="#e0524d" filled="true" x="0" y="0" width="width" height="height"/>
+    <line color="#f0eee2" width="2" x1="width/2-4" x2="width/2+4" y1="height/2+4" y2="height/2+4"/>
+</draw_ops>
+<draw_ops name="minimize_press">
+    <rectangle color="#141a1b" filled="true" x="0" y="0" width="width" height="height"/>
+    <line color="#f0eee2" width="2" x1="width/2-4" x2="width/2+4" y1="height/2+4" y2="height/2+4"/>
+</draw_ops>
+<draw_ops name="maximize_focus">
+    <rectangle color="#f0eee2" x="width/2-5" y="height/2-5" width="9" height="9"/>
+    <line color="#f0eee2" x1="width/2-4" x2="width/2+4" y1="height/2-4" y2="height/2-4"/>
+</draw_ops>
+<draw_ops name="maximize_unfocus">
+    <rectangle color="#a3aba8" x="width/2-5" y="height/2-5" width="9" height="9"/>
+    <line color="#a3aba8" x1="width/2-4" x2="width/2+4" y1="height/2-4" y2="height/2-4"/>
+</draw_ops>
+<draw_ops name="maximize_hover">
+    <rectangle color="#e0524d" filled="true" x="0" y="0" width="width" height="height"/>
+    <rectangle color="#f0eee2" x="width/2-5" y="height/2-5" width="9" height="9"/>
+    <line color="#f0eee2" x1="width/2-4" x2="width/2+4" y1="height/2-4" y2="height/2-4"/>
+</draw_ops>
+<draw_ops name="maximize_press">
+    <rectangle color="#141a1b" filled="true" x="0" y="0" width="width" height="height"/>
+    <rectangle color="#f0eee2" x="width/2-5" y="height/2-5" width="9" height="9"/>
+    <line color="#f0eee2" x1="width/2-4" x2="width/2+4" y1="height/2-4" y2="height/2-4"/>
+</draw_ops>
+<draw_ops name="restore_focus">
+    <rectangle color="#f0eee2" x="width/2-5" y="height/2-2" width="7" height="7"/>
+    <line color="#f0eee2" x1="width/2-2" x2="width/2+5" y1="height/2-5" y2="height/2-5"/>
+    <line color="#f0eee2" x1="width/2+5" x2="width/2+5" y1="height/2-5" y2="height/2+2"/>
+</draw_ops>
+<draw_ops name="restore_unfocus">
+    <rectangle color="#a3aba8" x="width/2-5" y="height/2-2" width="7" height="7"/>
+    <line color="#a3aba8" x1="width/2-2" x2="width/2+5" y1="height/2-5" y2="height/2-5"/>
+    <line color="#a3aba8" x1="width/2+5" x2="width/2+5" y1="height/2-5" y2="height/2+2"/>
+</draw_ops>
+<draw_ops name="restore_hover">
+    <rectangle color="#e0524d" filled="true" x="0" y="0" width="width" height="height"/>
+    <rectangle color="#f0eee2" x="width/2-5" y="height/2-2" width="7" height="7"/>
+    <line color="#f0eee2" x1="width/2-2" x2="width/2+5" y1="height/2-5" y2="height/2-5"/>
+    <line color="#f0eee2" x1="width/2+5" x2="width/2+5" y1="height/2-5" y2="height/2+2"/>
+</draw_ops>
+<draw_ops name="restore_press">
+    <rectangle color="#141a1b" filled="true" x="0" y="0" width="width" height="height"/>
+    <rectangle color="#f0eee2" x="width/2-5" y="height/2-2" width="7" height="7"/>
+    <line color="#f0eee2" x1="width/2-2" x2="width/2+5" y1="height/2-5" y2="height/2-5"/>
+    <line color="#f0eee2" x1="width/2+5" x2="width/2+5" y1="height/2-5" y2="height/2+2"/>
+</draw_ops>
+<draw_ops name="menu_focus">
+    <icon x="(width-mini_icon_width)/2" y="(height-mini_icon_height)/2" width="mini_icon_width" height="mini_icon_height"/>
+</draw_ops>
+<draw_ops name="menu_unfocus">
+    <icon x="(width-mini_icon_width)/2" y="(height-mini_icon_height)/2" width="mini_icon_width" height="mini_icon_height"/>
+</draw_ops>
+<draw_ops name="menu_hover">
+    <rectangle color="#e0524d" filled="true" x="0" y="0" width="width" height="height"/>
+    <icon x="(width-mini_icon_width)/2" y="(height-mini_icon_height)/2" width="mini_icon_width" height="mini_icon_height"/>
+</draw_ops>
+<draw_ops name="menu_press">
+    <rectangle color="#141a1b" filled="true" x="0" y="0" width="width" height="height"/>
+    <icon x="(width-mini_icon_width)/2" y="(height-mini_icon_height)/2" width="mini_icon_width" height="mini_icon_height"/>
+</draw_ops>
+<draw_ops name="none">
+    <tint color="#000000" alpha="0.0" x="0" y="0" width="0" height="0"/>
+</draw_ops>
+<frame_style name="normal_focus" geometry="normal">
+  <piece position="entire_background" draw_ops="back_focus"/>
+  <piece position="title" draw_ops="title_focus"/>
+  <button function="close" state="normal" draw_ops="close_focus"/>
+  <button function="close" state="prelight" draw_ops="close_hover"/>
+  <button function="close" state="pressed" draw_ops="close_press"/>
+  <button function="minimize" state="normal" draw_ops="minimize_focus"/>
+  <button function="minimize" state="prelight" draw_ops="minimize_hover"/>
+  <button function="minimize" state="pressed" draw_ops="minimize_press"/>
+  <button function="maximize" state="normal" draw_ops="maximize_focus"/>
+  <button function="maximize" state="prelight" draw_ops="maximize_hover"/>
+  <button function="maximize" state="pressed" draw_ops="maximize_press"/>
+  <button function="menu" state="normal" draw_ops="menu_focus"/>
+  <button function="menu" state="prelight" draw_ops="menu_hover"/>
+  <button function="menu" state="pressed" draw_ops="menu_press"/>
+</frame_style>
+<frame_style name="maximized_focus" geometry="maximized">
+  <piece position="entire_background" draw_ops="back_focus"/>
+  <piece position="title" draw_ops="title_focus"/>
+  <button function="close" state="normal" draw_ops="close_focus"/>
+  <button function="close" state="prelight" draw_ops="close_hover"/>
+  <button function="close" state="pressed" draw_ops="close_press"/>
+  <button function="minimize" state="normal" draw_ops="minimize_focus"/>
+  <button function="minimize" state="prelight" draw_ops="minimize_hover"/>
+  <button function="minimize" state="pressed" draw_ops="minimize_press"/>
+  <button function="maximize" state="normal" draw_ops="restore_focus"/>
+  <button function="maximize" state="prelight" draw_ops="restore_hover"/>
+  <button function="maximize" state="pressed" draw_ops="restore_press"/>
+  <button function="menu" state="normal" draw_ops="menu_focus"/>
+  <button function="menu" state="prelight" draw_ops="menu_hover"/>
+  <button function="menu" state="pressed" draw_ops="menu_press"/>
+</frame_style>
+<frame_style name="border_focus" geometry="border">
+  <piece position="entire_background" draw_ops="back_focus"/>
+  <button function="close" state="normal" draw_ops="none"/>
+  <button function="close" state="prelight" draw_ops="none"/>
+  <button function="close" state="pressed" draw_ops="none"/>
+  <button function="minimize" state="normal" draw_ops="none"/>
+  <button function="minimize" state="prelight" draw_ops="none"/>
+  <button function="minimize" state="pressed" draw_ops="none"/>
+  <button function="maximize" state="normal" draw_ops="none"/>
+  <button function="maximize" state="prelight" draw_ops="none"/>
+  <button function="maximize" state="pressed" draw_ops="none"/>
+  <button function="menu" state="normal" draw_ops="none"/>
+  <button function="menu" state="prelight" draw_ops="none"/>
+  <button function="menu" state="pressed" draw_ops="none"/>
+</frame_style>
+<frame_style name="normal_unfocus" geometry="normal">
+  <piece position="entire_background" draw_ops="back_unfocus"/>
+  <piece position="title" draw_ops="title_unfocus"/>
+  <button function="close" state="normal" draw_ops="close_unfocus"/>
+  <button function="close" state="prelight" draw_ops="close_hover"/>
+  <button function="close" state="pressed" draw_ops="close_press"/>
+  <button function="minimize" state="normal" draw_ops="minimize_unfocus"/>
+  <button function="minimize" state="prelight" draw_ops="minimize_hover"/>
+  <button function="minimize" state="pressed" draw_ops="minimize_press"/>
+  <button function="maximize" state="normal" draw_ops="maximize_unfocus"/>
+  <button function="maximize" state="prelight" draw_ops="maximize_hover"/>
+  <button function="maximize" state="pressed" draw_ops="maximize_press"/>
+  <button function="menu" state="normal" draw_ops="menu_unfocus"/>
+  <button function="menu" state="prelight" draw_ops="menu_hover"/>
+  <button function="menu" state="pressed" draw_ops="menu_press"/>
+</frame_style>
+<frame_style name="maximized_unfocus" geometry="maximized">
+  <piece position="entire_background" draw_ops="back_unfocus"/>
+  <piece position="title" draw_ops="title_unfocus"/>
+  <button function="close" state="normal" draw_ops="close_unfocus"/>
+  <button function="close" state="prelight" draw_ops="close_hover"/>
+  <button function="close" state="pressed" draw_ops="close_press"/>
+  <button function="minimize" state="normal" draw_ops="minimize_unfocus"/>
+  <button function="minimize" state="prelight" draw_ops="minimize_hover"/>
+  <button function="minimize" state="pressed" draw_ops="minimize_press"/>
+  <button function="maximize" state="normal" draw_ops="restore_unfocus"/>
+  <button function="maximize" state="prelight" draw_ops="restore_hover"/>
+  <button function="maximize" state="pressed" draw_ops="restore_press"/>
+  <button function="menu" state="normal" draw_ops="menu_unfocus"/>
+  <button function="menu" state="prelight" draw_ops="menu_hover"/>
+  <button function="menu" state="pressed" draw_ops="menu_press"/>
+</frame_style>
+<frame_style name="border_unfocus" geometry="border">
+  <piece position="entire_background" draw_ops="back_unfocus"/>
+  <button function="close" state="normal" draw_ops="none"/>
+  <button function="close" state="prelight" draw_ops="none"/>
+  <button function="close" state="pressed" draw_ops="none"/>
+  <button function="minimize" state="normal" draw_ops="none"/>
+  <button function="minimize" state="prelight" draw_ops="none"/>
+  <button function="minimize" state="pressed" draw_ops="none"/>
+  <button function="maximize" state="normal" draw_ops="none"/>
+  <button function="maximize" state="prelight" draw_ops="none"/>
+  <button function="maximize" state="pressed" draw_ops="none"/>
+  <button function="menu" state="normal" draw_ops="none"/>
+  <button function="menu" state="prelight" draw_ops="none"/>
+  <button function="menu" state="pressed" draw_ops="none"/>
+</frame_style>
+<frame_style_set name="normal">
+  <frame focus="yes" state="normal" resize="both" style="normal_focus"/>
+  <frame focus="yes" state="maximized" style="maximized_focus"/>
+  <frame focus="yes" state="shaded" style="normal_focus"/>
+  <frame focus="yes" state="maximized_and_shaded" style="maximized_focus"/>
+  <frame focus="no" state="normal" resize="both" style="normal_unfocus"/>
+  <frame focus="no" state="maximized" style="maximized_unfocus"/>
+  <frame focus="no" state="shaded" style="normal_unfocus"/>
+  <frame focus="no" state="maximized_and_shaded" style="maximized_unfocus"/>
+</frame_style_set>
+<frame_style_set name="border">
+  <frame focus="yes" state="normal" resize="both" style="border_focus"/>
+  <frame focus="yes" state="maximized" style="border_focus"/>
+  <frame focus="yes" state="shaded" style="border_focus"/>
+  <frame focus="yes" state="maximized_and_shaded" style="border_focus"/>
+  <frame focus="no" state="normal" resize="both" style="border_unfocus"/>
+  <frame focus="no" state="maximized" style="border_unfocus"/>
+  <frame focus="no" state="shaded" style="border_unfocus"/>
+  <frame focus="no" state="maximized_and_shaded" style="border_unfocus"/>
+</frame_style_set>
+<window type="normal" style_set="normal"/>
+<window type="dialog" style_set="normal"/>
+<window type="modal_dialog" style_set="normal"/>
+<window type="menu" style_set="normal"/>
+<window type="utility" style_set="normal"/>
+<window type="border" style_set="border"/>
+</metacity_theme>

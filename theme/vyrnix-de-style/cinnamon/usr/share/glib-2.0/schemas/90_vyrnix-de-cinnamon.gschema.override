@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Vyrnix look for Cinnamon: colors, icons, wallpaper. Defaults only; the
+# panel, its applets and everything set in the system settings stay.
+
+[org.cinnamon.desktop.background]
+picture-uri='file:///usr/share/backgrounds/vyrnix.jpg'
+picture-options='zoom'
+
+[org.cinnamon.desktop.interface]
+gtk-theme='vyrnix-gtk-theme'
+icon-theme='vyrnix-icon-theme'
+
+[org.cinnamon.desktop.wm.preferences]
+theme='vyrnix-gtk-theme'
+
+[org.cinnamon.theme]
+name='vyrnix-gtk-theme'

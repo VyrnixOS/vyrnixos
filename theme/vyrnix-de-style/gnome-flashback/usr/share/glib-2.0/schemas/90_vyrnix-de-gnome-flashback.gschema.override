@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Vyrnix window frames for GNOME Flashback (metacity), a default only.
+
+[org.gnome.metacity.theme]
+name='vyrnix-gtk-theme'
+type='metacity'

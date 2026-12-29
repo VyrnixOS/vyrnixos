@@ -1,0 +1,121 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Vyrnix look for the desktops that read GSettings of GNOME, installed by
+# vyrnix-de-style (glib2's pacman hook recompiles the schemas).
+#
+# Colors, icons and wallpaper only (decision 2026-12-28): panels, menus, keys
+# and behaviour stay as the developers made them. ":NAME" limits a default to
+# sessions with NAME in XDG_CURRENT_DESKTOP. The file name sorts behind the
+# overrides of the desktops in Arch, so these values come last. They are
+# defaults: everything a user chooses in the settings still wins.
+
+[org.gnome.desktop.background:GNOME]
+picture-uri='file:///usr/share/backgrounds/vyrnix.jpg'
+picture-uri-dark='file:///usr/share/backgrounds/vyrnix.jpg'
+picture-options='zoom'
+
+[org.gnome.desktop.screensaver:GNOME]
+picture-uri='file:///usr/share/backgrounds/vyrnix.jpg'
+
+[org.gnome.desktop.background:GNOME-Flashback]
+picture-uri='file:///usr/share/backgrounds/vyrnix.jpg'
+picture-uri-dark='file:///usr/share/backgrounds/vyrnix.jpg'
+picture-options='zoom'
+
+[org.gnome.desktop.screensaver:GNOME-Flashback]
+picture-uri='file:///usr/share/backgrounds/vyrnix.jpg'
+
+[org.gnome.desktop.background:Phosh]
+picture-uri='file:///usr/share/backgrounds/vyrnix.jpg'
+picture-uri-dark='file:///usr/share/backgrounds/vyrnix.jpg'
+picture-options='zoom'
+
+[org.gnome.desktop.background:Budgie]
+picture-uri='file:///usr/share/backgrounds/vyrnix.jpg'
+picture-uri-dark='file:///usr/share/backgrounds/vyrnix.jpg'
+picture-options='zoom'
+
+[org.gnome.desktop.screensaver:Budgie]
+picture-uri='file:///usr/share/backgrounds/vyrnix.jpg'
+
+[org.gnome.desktop.background:Pantheon]
+picture-uri='file:///usr/share/backgrounds/vyrnix.jpg'
+picture-uri-dark='file:///usr/share/backgrounds/vyrnix.jpg'
+picture-options='zoom'
+
+[org.gnome.desktop.screensaver:Pantheon]
+picture-uri='file:///usr/share/backgrounds/vyrnix.jpg'
+
+# GNOME offers fixed accent colors only, red is the closest one.
+[org.gnome.desktop.interface:GNOME]
+color-scheme='prefer-dark'
+accent-color='red'
+gtk-theme='vyrnix-gtk-theme'
+icon-theme='vyrnix-icon-theme'
+
+# The panel needs its own icon theme (GnomeFlashback), so icons stay.
+[org.gnome.desktop.interface:GNOME-Flashback]
+color-scheme='prefer-dark'
+accent-color='red'
+gtk-theme='vyrnix-gtk-theme'
+
+[org.gnome.desktop.interface:Phosh]
+color-scheme='prefer-dark'
+accent-color='red'
+gtk-theme='vyrnix-gtk-theme'
+icon-theme='vyrnix-icon-theme'
+
+[org.gnome.desktop.interface:Budgie]
+color-scheme='prefer-dark'
+accent-color='red'
+gtk-theme='vyrnix-gtk-theme'
+icon-theme='vyrnix-icon-theme'
+
+# Pantheon's programs need the style sheets and icons of elementary; it has
+# them in fixed colors, strawberry is the red one.
+[org.gnome.desktop.interface:Pantheon]
+color-scheme='prefer-dark'
+accent-color='red'
+gtk-theme='io.elementary.stylesheet.strawberry'
+
+[org.gnome.desktop.interface:XFCE]
+color-scheme='prefer-dark'
+accent-color='red'
+gtk-theme='vyrnix-gtk-theme'
+icon-theme='vyrnix-icon-theme'
+
+[org.gnome.desktop.interface:LXDE]
+color-scheme='prefer-dark'
+accent-color='red'
+gtk-theme='vyrnix-gtk-theme'
+icon-theme='vyrnix-icon-theme'
+
+[org.gnome.desktop.interface:LXQt]
+color-scheme='prefer-dark'
+accent-color='red'
+gtk-theme='vyrnix-gtk-theme'
+icon-theme='vyrnix-icon-theme'
+
+[org.gnome.desktop.interface:MATE]
+color-scheme='prefer-dark'
+accent-color='red'
+gtk-theme='vyrnix-gtk-theme'
+icon-theme='vyrnix-icon-theme'
+
+[org.gnome.desktop.interface:X-Cinnamon]
+color-scheme='prefer-dark'
+accent-color='red'
+gtk-theme='vyrnix-gtk-theme'
+icon-theme='vyrnix-icon-theme'
+
+[org.gnome.desktop.interface:Enlightenment]
+color-scheme='prefer-dark'
+accent-color='red'
+gtk-theme='vyrnix-gtk-theme'
+icon-theme='vyrnix-icon-theme'
+
+# GDM: our logo below the user list. Its background is compiled into the
+# theme of GNOME Shell and stays as it is.
+[org.gnome.login-screen]
+logo='/usr/share/pixmaps/vyrnixos.svg'

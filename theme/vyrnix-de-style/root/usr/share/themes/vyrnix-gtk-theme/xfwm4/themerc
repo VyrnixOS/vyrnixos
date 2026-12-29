@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Vyrnix window frames for Xfce (xfwm4), written by tools/vyrnix_de_style.py.
+# Colors only: button order and behaviour stay as set in Xfce.
+active_text_color=#f0eee2
+inactive_text_color=#a3aba8
+title_shadow_active=false
+title_shadow_inactive=false
+full_width_title=true
+title_vertical_offset_active=0
+title_vertical_offset_inactive=0
+button_offset=0
+button_spacing=0
+show_app_icon=true

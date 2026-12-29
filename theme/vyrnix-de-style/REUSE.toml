@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+# Files whose format has no comments
+version = 1
+
+[[annotations]]
+path = ["root/usr/share/plasma/look-and-feel/org.vyrnixos.desktop/metadata.json",
+        "root/usr/share/wallpapers/Vyrnix/metadata.json",
+        "src-enlightenment/vyrnix.edc",
+        "enlightenment/usr/share/elementary/themes/vyrnix.edj",
+        "enlightenment/usr/share/enlightenment/data/backgrounds/Vyrnix.edj"]
+SPDX-FileCopyrightText = "2026 The VyrnixOS Authors <https://vyrnixos.org>"
+SPDX-License-Identifier = "MIT"
+
+# Default palette and default settings of Elementary (EFL), colors and theme changed
+[[annotations]]
+path = ["src-enlightenment/vyrnix.pal.src", "src-enlightenment/base.cfg.src",
+        "enlightenment/usr/share/elementary/colors/vyrnix.pal",
+        "enlightenment/usr/share/vyrnix/enlightenment/base.cfg"]
+SPDX-FileCopyrightText = ["EFL developers", "2026 The VyrnixOS Authors <https://vyrnixos.org>"]
+SPDX-License-Identifier = "LGPL-2.1-only"
+
+# Theme "dark" of lxqt-themes, recolored by tools/vyrnix_de_style.py
+[[annotations]]
+path = "root/usr/share/lxqt/themes/Vyrnix/**.svg"
+SPDX-FileCopyrightText = ["The LXQt Project", "2026 The VyrnixOS Authors <https://vyrnixos.org>"]
+SPDX-License-Identifier = "LGPL-2.1-or-later"
+
+# Computed by cosmic-settings from the Vyrnix colors
+[[annotations]]
+path = "cosmic/usr/share/**"
+SPDX-FileCopyrightText = ["System76 <info@system76.com>", "2026 The VyrnixOS Authors <https://vyrnixos.org>"]
+SPDX-License-Identifier = "GPL-3.0-only"
+
+# Unchanged from plasma-mobile and plasma-bigscreen
+[[annotations]]
+path = "plasma-mobile/**/metadata.json"
+SPDX-FileCopyrightText = "Aleix Pol <apol@kde.org>"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+[[annotations]]
+path = "plasma-bigscreen/**/metadata.json"
+SPDX-FileCopyrightText = "Marco Martin <mart@kde.org>"
+SPDX-License-Identifier = "GPL-2.0-or-later"

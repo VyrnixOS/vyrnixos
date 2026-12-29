@@ -1,0 +1,532 @@
+/* SPDX-FileCopyrightText: The Cinnamon Project
+ * SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ *
+ * Vyrnix colors for the Cinnamon shell, written by tools/vyrnix_de_style.py.
+ * Everything else comes from the theme of Cinnamon itself, so its panel,
+ * menus and sizes stay as they are, also after an update. */
+@import url("/usr/share/cinnamon/theme/cinnamon.css");
+
+#menu-search-entry, #appmenu-search-entry, .expo-workspaces-name-entry, .screen-shield .prompt-dialog-password-entry, .prompt-dialog-password-entry, .run-dialog-entry {
+  border: 1px solid #1f2728;
+  selection-background-color: #ab2b28;
+}
+.notification-icon-button, .notification-button, .icon-button, .button, .sound-player StButton {
+  background-color: #242d2e;
+}
+.notification-icon-button:focus, .notification-button:focus, .icon-button:focus, .button:focus, .sound-player StButton:focus {
+  background-color: #242d2e;
+}
+.notification-icon-button:hover, .notification-button:hover, .icon-button:hover, .button:hover, .sound-player StButton:hover {
+  background-color: #2e393a;
+}
+.notification-icon-button:active, .notification-button:active, .icon-button:active, .button:active, .sound-player StButton:active {
+  background-color: #3c4748;
+}
+.notification-icon-button:insensitive, .notification-button:insensitive, .icon-button:insensitive, .button:insensitive, .sound-player StButton:insensitive {
+  background-color: #1e2627;
+}
+.hover-click-lock-button, .hover-click-button, .polkit-dialog-user-combo, .icon-button.flat, .button.flat, .sound-player StButton:small {
+  background-color: #1a2122;
+}
+.hover-click-lock-button:focus, .hover-click-button:focus, .polkit-dialog-user-combo:focus, .icon-button.flat:focus, .button.flat:focus, .sound-player StButton:focus:small {
+  background-color: #1a2122;
+}
+.hover-click-lock-button:hover, .hover-click-button:hover, .polkit-dialog-user-combo:hover, .icon-button.flat:hover, .button.flat:hover, .sound-player StButton:hover:small {
+  background-color: #2e393a;
+}
+.hover-click-lock-button:insensitive, .hover-click-button:insensitive, .polkit-dialog-user-combo:insensitive, .icon-button.flat:insensitive, .button.flat:insensitive, .sound-player StButton:insensitive:small {
+  background-color: #1a2122;
+}
+.hover-click-lock-button:selected, .hover-click-button:selected, .polkit-dialog-user-combo:selected, .icon-button.flat:selected, .button.flat:selected, .sound-player StButton:selected:small, .hover-click-lock-button:active, .hover-click-button:active, .polkit-dialog-user-combo:active, .icon-button.flat:active, .button.flat:active, .sound-player StButton:active:small {
+  background-color: #3c4748;
+}
+.hover-click-lock-button:checked, .hover-click-button:checked, .polkit-dialog-user-combo:checked, .icon-button.flat:checked, .button.flat:checked, .sound-player StButton:checked:small {
+  background-color: #3c4748;
+}
+#menu-search-entry, #appmenu-search-entry, .expo-workspaces-name-entry, .screen-shield .prompt-dialog-password-entry, .prompt-dialog-password-entry, .run-dialog-entry {
+  background-color: #242d2e;
+  -st-progress-color: #ab2b28;
+}
+#menu-search-entry:focus, #appmenu-search-entry:focus, .expo-workspaces-name-entry:focus, .prompt-dialog-password-entry:focus, .run-dialog-entry:focus {
+  background-color: #242d2e;
+  border-color: #ab2b28;
+}
+#menu-search-entry:insensitive, #appmenu-search-entry:insensitive, .expo-workspaces-name-entry:insensitive, .prompt-dialog-password-entry:insensitive, .run-dialog-entry:insensitive {
+  background-color: #1e2627;
+}
+.dialog .dialog-button, .dialog .dialog-button:destructive-action, .dialog .dialog-button:default {
+  background-color: #242d2e;
+}
+.dialog .dialog-button:focus {
+  background-color: #242d2e;
+}
+.dialog .dialog-button:hover {
+  background-color: #2e393a;
+}
+.dialog .dialog-button:active {
+  background-color: #3c4748;
+}
+.dialog .dialog-button:checked {
+  background-color: #3c4748;
+}
+.dialog .dialog-button:insensitive {
+  background-color: #1e2627;
+}
+.dialog .dialog-button:default {
+  background-color: #ab2b28;
+}
+.dialog .dialog-button:hover:default {
+  background-color: #e0524d;
+}
+.dialog .dialog-button:active:default {
+  background-color: #ab2b28;
+}
+.dialog .dialog-button:checked:default {
+  background-color: #ab2b28;
+}
+.dialog .dialog-button:insensitive:default {
+  border-color: #1f2728;
+  background-color: #1e2627;
+}
+.dialog .dialog-button:insensitive:destructive-action {
+  border-color: #1f2728;
+  background-color: #1e2627;
+}
+.popup-slider-menu-item, .slider {
+  -slider-background-color: #242d2e;
+}
+.resize-popup, .workspace-switch-osd, .info-osd, .media-keys-osd, #Tooltip, #LookingGlassDialog {
+  background-color: rgba(26, 33, 34, 0.99);
+  border: 1px solid rgba(31, 39, 40, 0.99);
+}
+.switcher-list {
+  background-color: #141a1b;
+  border: 1px solid #1f2728;
+}
+.switcher-list .item-box:selected {
+  border-color: #1f2728;
+  background-color: #242d2e;
+}
+.thumbnail-scroll-gradient-left {
+  background-gradient-start: #141a1b;
+  background-gradient-end: rgba(20, 26, 27, 0);
+}
+.thumbnail-scroll-gradient-right {
+  background-gradient-start: rgba(20, 26, 27, 0);
+  background-gradient-end: #141a1b;
+}
+.applet-box:hover {
+  background-color: #2e393a;
+}
+.applet-cornerbar {
+  background-color: #2e393a;
+  border: 1px solid #1f2728;
+}
+.applet-cornerbar-box:hover > .applet-cornerbar {
+  background-color: #3c4748;
+}
+.panel-launchers .launcher:hover {
+  background-color: #2e393a;
+}
+.device-box .device-labels .status-label {
+  color: #a3aba8;
+}
+.sound-player-overlay {
+  background-color: rgba(26, 33, 34, 0.9);
+}
+.sound-player .slider {
+  -slider-background-color: #1a2021;
+}
+.workspace-button {
+  border: 1px solid #1f2728;
+  color: #979f9c;
+}
+.workspace-button:outlined {
+  background-color: #242d2e;
+}
+.workspace-button:outlined:hover {
+  background-color: #2e393a;
+}
+.workspace-button:hover {
+  background-color: #242d2e;
+}
+.workspace-button:shaded {
+  background-color: #141a1b;
+}
+.workspace-graph .workspace {
+  background-color: #141a1b;
+}
+.cinnamon-link {
+  color: #ab2b28;
+}
+.cinnamon-link:hover {
+  color: #ab2b28;
+}
+.pie-timer {
+  -pie-border-color: rgba(192, 197, 189, 0.8);
+  -pie-background-color: rgba(163, 171, 168, 0.6);
+}
+.placeholder .placeholder-icon {
+  color: #979f9c;
+}
+.placeholder .placeholder-label {
+  color: #979f9c;
+}
+.placeholder .placeholder-description {
+  color: #979f9c;
+}
+.ripple-pointer-location {
+  background-color: #e0524d;
+  box-shadow: 0 0 2px 2px #a3aba8;
+}
+StScrollBar StBin#trough {
+  background-color: rgba(30, 38, 39, 0.1);
+}
+StScrollBar StButton#vhandle, StScrollBar StButton#hhandle {
+  background-color: #3c4849;
+}
+StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
+  background-color: #979f9c;
+}
+.separator {
+  -gradient-start: #1f2728;
+  -gradient-end: #1f2728;
+}
+.tile-preview {
+  background-color: rgba(224, 82, 77, 0.2);
+  border: 1px solid rgba(224, 82, 77, 0.7);
+}
+.calendar-events-main-box {
+  border-color: #1f2728;
+}
+.calendar-today-home-button:hover, .calendar-today-home-button-enabled:hover {
+  background-color: #2e393a;
+}
+.calendar-day-base {
+  color: #979f9c;
+}
+.calendar-day-base:hover {
+  background-color: #2e393a;
+}
+.calendar-today {
+  box-shadow: inset 0 0 3px #ab2b28;
+  background-color: #3c4748;
+}
+.calendar-today:hover {
+  background-color: #2e393a;
+}
+.calendar-other-month-day {
+  color: #979f9c;
+}
+.calendar-not-today:selected {
+  background-color: #242d2e;
+}
+.calendar-events-no-events-button {
+  color: #a3aba8;
+}
+.calendar-event-button:hover {
+  background-color: #323d3e;
+  border-color: #1f2728;
+}
+.calendar-event-time-past {
+  color: #979f9c;
+}
+.calendar-event-time-present:all-day {
+  color: #e0524d;
+}
+.calendar-event-countdown {
+  color: #a3aba8;
+}
+.calendar-event-summary {
+  color: #a3aba8;
+}
+.desklet:highlight {
+  border: 2px solid #e0524d;
+}
+.desklet-with-borders {
+  border: 1px solid #1f2728;
+  background-color: rgba(26, 33, 34, 0.8);
+}
+.desklet-with-borders-and-header {
+  border: 1px solid #1f2728;
+  background-color: rgba(26, 33, 34, 0.8);
+}
+.desklet-header {
+  border: 1px solid #1f2728;
+  background-color: rgba(26, 33, 34, 0.8);
+}
+.photoframe-box {
+  border: 1px solid #1f2728;
+  background-color: rgba(26, 33, 34, 0.8);
+}
+.dialog {
+  background-color: #1a2122;
+  border: 1px solid #1f2728;
+}
+.dialog-list .dialog-list-box .dialog-list-item:hover {
+  background-color: #242d2e;
+}
+.dialog-list .dialog-list-box .dialog-list-item:selected {
+  background-color: #ab2b28;
+}
+.dialog-list .dialog-list-box .dialog-list-item .dialog-list-item-description {
+  color: #ebe9dd;
+}
+.run-dialog-description {
+  color: #c6cac2;
+}
+.autorun-dialog .dialog-content-box .dialog-list .dialog-list-box, .processes-dialog .dialog-content-box .dialog-list .dialog-list-box {
+  background-color: #1e2627;
+}
+.hover-click-button:checked {
+  background-color: #ab2b28;
+}
+.hover-click-button:checked:hover {
+  background-color: #e0524d;
+}
+.hover-click-separator {
+  background-color: #1f2728;
+}
+.screen-shield .prompt-dialog .user-icon {
+  border: 2px solid #1f2728;
+}
+.screen-shield .clock-widget .clock-message-label {
+  color: #c6cac2;
+}
+.screen-shield .clock-widget .clock-message-author {
+  color: #a3aba8;
+}
+.screen-shield .albumart-widget .albumart-track-info-box .albumart-volume-box .albumart-volume-slider {
+  -slider-active-background-color: #ab2b28;
+}
+.expo-background {
+  background-color: #1a2122;
+}
+.expo-workspace-thumbnail-frame {
+  border: 1px solid #1f2728;
+}
+.expo-workspace-thumbnail-frame#active {
+  border-color: #e0524d;
+}
+.window-border {
+  border: 3px solid #ab2b28;
+}
+.window-caption {
+  border: 1px solid #1f2728;
+  background-color: #242d2e;
+}
+.window-caption:focus {
+  background-color: #3c4748;
+}
+.candidate-popup-boxpointer {
+  -arrow-background-color: #1a2122;
+  -arrow-border-color: #1f2728;
+}
+.candidate-index {
+  color: #e5e5d9;
+}
+.candidate-box:selected, .candidate-box:hover {
+  background-color: #2e393a;
+}
+#virtual-keyboard {
+  background-color: #141a1b;
+}
+.vkeyboard-key {
+  background-color: #242d2e;
+  background-color: #2e393a;
+}
+.vkeyboard-key:focus {
+  background-color: #242d2e;
+}
+.vkeyboard-key:hover, .vkeyboard-key:checked {
+  background-color: #2e393a;
+}
+.vkeyboard-key:active {
+  background-color: #3c4748;
+}
+.vkeyboard-key.shift-key-lowercase, .vkeyboard-key.escape-key, .vkeyboard-key.hide-key, .vkeyboard-key.non-alpha-key {
+  background-color: #242d2e;
+}
+.vkeyboard-key.shift-key-lowercase:focus, .vkeyboard-key.escape-key:focus, .vkeyboard-key.hide-key:focus, .vkeyboard-key.non-alpha-key:focus {
+  background-color: #242d2e;
+}
+.vkeyboard-key.shift-key-lowercase:hover, .vkeyboard-key.shift-key-lowercase:checked, .vkeyboard-key.escape-key:hover, .vkeyboard-key.escape-key:checked, .vkeyboard-key.hide-key:hover, .vkeyboard-key.hide-key:checked, .vkeyboard-key.non-alpha-key:hover, .vkeyboard-key.non-alpha-key:checked {
+  background-color: #2e393a;
+}
+.vkeyboard-key.shift-key-lowercase:active, .vkeyboard-key.escape-key:active, .vkeyboard-key.hide-key:active, .vkeyboard-key.non-alpha-key:active {
+  background-color: #3c4748;
+}
+.vkeyboard-key.shift-key-uppercase {
+  background-color: #3c4748;
+}
+.vkeyboard-key.enter-key {
+  background-color: #ab2b28;
+}
+.vkeyboard-key.modifier-key {
+  background-color: #242d2e;
+}
+.vkeyboard-key.modifier-key:hover, .vkeyboard-key.modifier-key:checked {
+  background-color: #2e393a;
+}
+.vkeyboard-key.modifier-key:latched {
+  background-color: #3c4748;
+}
+.vkeyboard-subkeys {
+  -arrow-background-color: #1a2122;
+  -arrow-border-color: #263031;
+}
+.popup-menu-content {
+  background-color: #1a2122;
+  border: 1px solid #1f2728;
+}
+.popup-menu-item:active {
+  background-color: #242d2e;
+}
+.popup-menu-item:insensitive {
+  color: #979f9c;
+}
+.popup-sub-menu .popup-menu-item {
+  background-color: #1e2627;
+}
+.popup-sub-menu .popup-menu-item:active {
+  background-color: #2e3839;
+}
+.popup-separator-menu-item {
+  -gradient-start: #1f2728;
+  -gradient-end: #1f2728;
+}
+.popup-combo-menu {
+  background-color: #1a2122;
+  border: 1px solid #1f2728;
+}
+#notification {
+  border: 1px solid #1f2728;
+  background-color: #1a2122;
+}
+.media-keys-osd .level {
+  -barlevel-background-color: #1e2627;
+}
+.workspace-switch-osd-indicator:active {
+  background-color: #ab2b28;
+}
+.panel-top, .panel-bottom, .panel-left, .panel-right {
+  background-color: #141a1b;
+}
+.panelRight:dnd {
+  background-color: rgba(171, 43, 40, 0.2);
+}
+.panel-top {
+  box-shadow: inset 0 -1px #1f2728;
+}
+.panel-bottom {
+  box-shadow: inset 0 1px #1f2728;
+}
+.panel-left {
+  box-shadow: inset -1px 0 #1f2728;
+}
+.panel-right {
+  box-shadow: inset 1px 0 #1f2728;
+}
+.appmenu-sidebar {
+  background-color: #1e2627;
+  border-color: #1f2728;
+}
+.appmenu-sidebar .appmenu-system-button {
+  background-color: #323d3e;
+}
+.appmenu-sidebar .appmenu-system-button-lock:hover {
+  background-color: #364243;
+}
+.appmenu-sidebar .appmenu-system-button-logout:hover {
+  background-color: #364243;
+}
+.appmenu-sidebar-button:hover {
+  background-color: #2e393a;
+  border-color: #1f2728;
+}
+.appmenu-system-button {
+  border: 1px solid #1f2728;
+  background-color: #283233;
+}
+.appmenu-system-button-lock:hover {
+  background-color: #323d3e;
+}
+.appmenu-system-button-logout:hover {
+  background-color: #323d3e;
+}
+.appmenu-application-button-description {
+  color: #a3aba8;
+}
+.appmenu-application-button-selected {
+  background-color: #242d2e;
+}
+.appmenu-category-button:hover {
+  background-color: #2e393a;
+}
+.appmenu-category-button-selected {
+  background-color: #242d2e;
+}
+.appmenu-category-button-greyed {
+  color: #979f9c;
+}
+.grouped-window-list-item-box:hover {
+  background-color: #2e393a;
+}
+.grouped-window-list-item-box:focus {
+  background-color: #3c4748;
+}
+.grouped-window-list-item-box:active {
+  border-color: #ab2b28;
+}
+.grouped-window-list-thumbnail-menu {
+  border: 1px solid #1f2728;
+  background-color: #1a2122;
+}
+.grouped-window-list-thumbnail-menu .item-box:selected {
+  background-color: #242d2e;
+}
+.grouped-window-list-thumbnail-menu .separator {
+  background-color: #1f2728;
+}
+.grouped-window-list-badge {
+  background-color: #1a2122;
+}
+.grouped-window-list-scrollbox-button:hover {
+  background-color: #2e393a;
+}
+.grouped-window-list-scrollbox-button:active {
+  background-color: #3c4748;
+}
+.window-list-item-box:hover {
+  background-color: #242d2e;
+}
+.window-list-item-box:focus {
+  border-color: #ab2b28;
+  background-color: #3c4748;
+}
+.window-list-preview {
+  border: 1px solid #1f2728;
+  background-color: #1a2122;
+}
+.menu-favorites-box {
+  background-color: #242d2e;
+}
+.menu-favorites-button:hover {
+  background-color: #3c4748;
+}
+.menu-application-button-selected {
+  background-color: #242d2e;
+}
+.menu-category-button:hover {
+  background-color: #2e393a;
+}
+.menu-category-button-selected {
+  background-color: #242d2e;
+}
+.menu-category-button-greyed {
+  color: #979f9c;
+}
+.menu-selected-app-description {
+  color: #979f9c;
+}

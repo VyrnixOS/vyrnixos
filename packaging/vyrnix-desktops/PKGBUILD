@@ -5,12 +5,15 @@
 # One meta package for every desktop environment (vyrnix-de-*) and every
 # window manager (vyrnix-wm-*) in the Arch repositories, except sway, labwc,
 # i3 and Openbox, which vyrnix-desktop-common and vyrnix-skel look after
-# (work order 2026-12-16-desktop-meta-pakete). They change no settings:
-# every desktop stays as its project and Arch deliver it, except the accent
-# color of GNOME, which is red (decision 2026-12-28). Own files are only the
-# license, that default (90_vyrnix-de-gnome.gschema.override) and, for bspwm
-# and River Classic, the list which example of the project vyrnix-greeter
-# copies before the first start (first-config.*).
+# (work order 2026-12-16-desktop-meta-pakete).
+# The desktop environments start in the Vyrnix look: colors, icons, window
+# frames, wallpaper (decisions 2026-12-28 and 2026-12-29). These are defaults
+# in files of our own; panels, menus, keys and behaviour stay as the project
+# and Arch deliver them, and whatever a user sets wins. The files lie in
+# theme/vyrnix-de-style: root/ is the package vyrnix-de-style, which all of
+# them share, the other folders belong to the desktop they are named after.
+# Window managers: only for bspwm and River Classic the list which example of
+# the project vyrnix-greeter copies before the first start (first-config.*).
 # Found with pacman -Fx on xsessions/ and wayland-sessions/, the package
 # groups and the Arch wiki; every name checked against the package lists of
 # 2026-12-16. Arch groups cannot be dependencies, so their members are
@@ -20,7 +23,7 @@
 # All pull vyrnix-desktop-base (sound, network, printing, fonts, language
 # packs). Window managers have no programs of their own and pull
 # vyrnix-desktop-common as well. Desktop environments do not: it brings
-# vyrnix-skel, which changes the defaults of GNOME, Plasma and GTK.
+# vyrnix-skel, which would lay the files of the window managers into their home.
 # Login screen: vyrnix-greeter, for GNOME gdm, for Plasma
 # plasma-login-manager. No package enables one, only one can run;
 # vyrnix-login (vyrnix-desktop-base) switches.
@@ -31,7 +34,7 @@
 # desktops.tsv lists the same packages for the installer.
 
 pkgbase=vyrnix-desktops
-pkgname=(vyrnix-de-budgie vyrnix-de-cinnamon vyrnix-de-cosmic vyrnix-de-enlightenment
+pkgname=(vyrnix-de-style vyrnix-de-budgie vyrnix-de-cinnamon vyrnix-de-cosmic vyrnix-de-enlightenment
          vyrnix-de-gnome vyrnix-de-gnome-flashback vyrnix-de-lxde vyrnix-de-lxqt vyrnix-de-mate
          vyrnix-de-pantheon vyrnix-de-phosh vyrnix-de-plasma vyrnix-de-plasma-mobile
          vyrnix-de-plasma-bigscreen vyrnix-de-sugar vyrnix-de-xfce vyrnix-wm-awesome
@@ -40,19 +43,21 @@ pkgname=(vyrnix-de-budgie vyrnix-de-cinnamon vyrnix-de-cosmic vyrnix-de-enlighte
          vyrnix-wm-jwm vyrnix-wm-mango vyrnix-wm-niri vyrnix-wm-notion vyrnix-wm-pekwm
          vyrnix-wm-qtile vyrnix-wm-river-classic vyrnix-wm-stumpwm vyrnix-wm-umbriel
          vyrnix-wm-wayfire vyrnix-wm-weston vyrnix-wm-windowmaker vyrnix-wm-xmonad)
-pkgver=0.1.1
+pkgver=0.2.0
 pkgrel=1
 pkgdesc='VyrnixOS meta packages for desktop environments and window managers'
 arch=('any')
 url='https://vyrnixos.org'
 license=('MIT')
+makedepends=('git')
 # The MIT license text of the meta packages themselves (namcap: MIT needs it).
-source=('LICENSE' 'first-config.bspwm' 'first-config.river'
-        '90_vyrnix-de-gnome.gschema.override')
-sha256sums=('64f6248201b29ba17e985eaa9ba1c59f6162bd45c58990cee4052928139bb786'
+# Public repository at the release tag; git checks out exactly that tag.
+source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=desktops-v${pkgver}"
+        'LICENSE' 'first-config.bspwm' 'first-config.river')
+sha256sums=('0000000000000000000000000000000000000000000000000000000000000000'
+            '64f6248201b29ba17e985eaa9ba1c59f6162bd45c58990cee4052928139bb786'
             '14a8a1cdf4c757562b1c6431b9bc077f4e8157592a5423f70a08dc2afa0bb833'
-            '09af9156f674260e4fa55a15f6c8bfcd1917eeb5226d92e1f267376530dda581'
-            '82a3af41b663ec5c84b61d87eacac1f7f14225f6451e52e0716a0f87c5d1641a')
+            '09af9156f674260e4fa55a15f6c8bfcd1917eeb5226d92e1f267376530dda581')
 
 _license() {
   install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
@@ -62,11 +67,44 @@ _first_config() {
   install -Dm644 "$srcdir/first-config.$1" "$pkgdir/usr/share/vyrnix/first-config/$1"
 }
 
+# _look FOLDER: files of theme/vyrnix-de-style/FOLDER, all with mode 644
+_look() {
+  local f src="$srcdir/vyrnixos/theme/vyrnix-de-style/$1"
+  while IFS= read -r -d '' f; do
+    install -Dm644 "$src/$f" "$pkgdir/$f"
+  done < <(cd "$src" && find . -type f ! -name '*.license' -printf '%P\0')
+}
+
+# _shell_theme DESKTOP THEME PART...: the parts of the shell's own global theme
+# that our copy leaves alone are links to the original
+_shell_theme() {
+  local part dir="usr/share/plasma/look-and-feel/$2/contents"
+  for part in "${@:3}"; do
+    ln -s "/$dir/$part" "$pkgdir/usr/share/vyrnix/$1/plasma/look-and-feel/$2/contents/$part"
+  done
+}
+
+package_vyrnix-de-style() {
+  pkgdesc='Vyrnix look for desktop environments: defaults, window frames, global theme, wallpaper'
+  license=('GPL-2.0-or-later' 'LGPL-2.1-or-later' 'MIT')
+  depends=('vyrnix-backgrounds' 'vyrnix-gtk-theme' 'vyrnix-icon-theme' 'vyrnix-kde-theme')
+  backup=('etc/xdg/kdeglobals')
+  _look root
+  # wallpaper package of Plasma: the picture itself belongs to vyrnix-backgrounds
+  install -dm755 "$pkgdir/usr/share/wallpapers/Vyrnix/contents/images"
+  ln -s /usr/share/backgrounds/vyrnix.jpg "$pkgdir/usr/share/wallpapers/Vyrnix/contents/images/1376x768.jpg"
+  # LXQt's own defaults for sessions with XDG_CONFIG_DIRS, see vyrnix-de-xfce.sh
+  install -dm755 "$pkgdir/usr/share/vyrnix/lxqt"
+  ln -s /usr/share/lxqt /usr/share/pcmanfm-qt "$pkgdir/usr/share/vyrnix/lxqt/"
+  _license
+}
+
 package_vyrnix-de-budgie() {
   pkgdesc='VyrnixOS desktop environment: Budgie desktop'
   # budgie-extras is left out: the Arch wiki warns that it changes Budgie itself.
   depends=(
     'vyrnix-desktop-base'  # sound, network, Bluetooth, printing, fonts, language packs
+    'vyrnix-de-style'  # Vyrnix look: colors, icons, wallpaper
     'vyrnix-greeter'  # login screen
     # main: group budgie
     'budgie-backgrounds' 'budgie-control-center' 'budgie-desktop' 'budgie-desktop-services'
@@ -90,6 +128,7 @@ package_vyrnix-de-cinnamon() {
   pkgdesc='VyrnixOS desktop environment: Cinnamon desktop'
   depends=(
     'vyrnix-desktop-base'  # sound, network, Bluetooth, printing, fonts, language packs
+    'vyrnix-de-style'  # Vyrnix look: colors, icons, wallpaper
     'vyrnix-greeter'  # login screen
     'xorg-server' 'xorg-xinit'  # session: X11, ReGreet starts it through startx
     'cinnamon'  # main: desktop, settings, screen lock, network applet, portal
@@ -108,14 +147,17 @@ package_vyrnix-de-cinnamon() {
     'xviewer'
     'hunspell'  # session: spell checking, brings the dictionary through vyrnix-langpacks
   )
+  _look cinnamon
   _license
 }
 
 package_vyrnix-de-cosmic() {
   pkgdesc='VyrnixOS desktop environment: COSMIC desktop'
+  license=('GPL-3.0-only' 'MIT')
   # cosmic-session pulls cosmic-greeter itself; its service stays off, vyrnix-greeter is used.
   depends=(
     'vyrnix-desktop-base'  # sound, network, Bluetooth, printing, fonts, language packs
+    'vyrnix-de-style'  # Vyrnix look: colors, icons, wallpaper
     'vyrnix-greeter'  # login screen
     # main: group cosmic, settings, files, terminal, editor, player, store
     'cosmic-app-library' 'cosmic-applets' 'cosmic-bg' 'cosmic-comp' 'cosmic-files'
@@ -130,13 +172,16 @@ package_vyrnix-de-cosmic() {
     'gnome-keyring'  # session: password store
     'system-config-printer' 'cups-pk-helper'  # session: printer settings
   )
+  _look cosmic
   _license
 }
 
 package_vyrnix-de-enlightenment() {
   pkgdesc='VyrnixOS desktop environment: Enlightenment desktop'
+  license=('LGPL-2.1-only' 'MIT')
   depends=(
     'vyrnix-desktop-base'  # sound, network, Bluetooth, printing, fonts, language packs
+    'vyrnix-de-style'  # Vyrnix look: colors, icons, wallpaper
     'vyrnix-greeter'  # login screen
     'xorg-server' 'xorg-xinit'  # session: X11, ReGreet starts it through startx
     'enlightenment'  # main: desktop with file manager, settings, lock, mixer, network module
@@ -145,6 +190,7 @@ package_vyrnix-de-enlightenment() {
     'ecrire' 'ephoto' 'evisum' 'rage'
     'geoclue'  # session: location for the day and night settings
   )
+  _look enlightenment
   _license
 }
 
@@ -152,6 +198,7 @@ package_vyrnix-de-gnome() {
   pkgdesc='VyrnixOS desktop environment: GNOME desktop with GDM'
   depends=(
     'vyrnix-desktop-base'  # sound, network, Bluetooth, printing, fonts, language packs
+    'vyrnix-de-style'  # Vyrnix look: colors, icons, wallpaper
     'gdm'  # login screen of GNOME
     # main: group gnome, the standard installation
     'baobab' 'decibels' 'epiphany' 'gnome-backgrounds' 'gnome-calculator' 'gnome-calendar'
@@ -174,8 +221,6 @@ package_vyrnix-de-gnome() {
     'gst-plugin-pipewire' 'gst-plugins-good'  # session: screen recording of GNOME Shell
     'hunspell'  # session: spell checking, brings the dictionary through vyrnix-langpacks
   )
-  # red accent color as a default, only in GNOME sessions; glib2's hook compiles it
-  install -Dm644 -t "$pkgdir/usr/share/glib-2.0/schemas" "$srcdir/90_vyrnix-de-gnome.gschema.override"
   _license
 }
 
@@ -183,6 +228,7 @@ package_vyrnix-de-gnome-flashback() {
   pkgdesc='VyrnixOS desktop environment: GNOME Flashback desktop'
   depends=(
     'vyrnix-desktop-base'  # sound, network, Bluetooth, printing, fonts, language packs
+    'vyrnix-de-style'  # Vyrnix look: colors, icons, wallpaper
     'vyrnix-greeter'  # login screen
     'xorg-server' 'xorg-xinit'  # session: X11, ReGreet starts it through startx
     'gnome-flashback' 'gnome-panel' 'metacity'  # main: session, panel, window manager
@@ -201,13 +247,17 @@ package_vyrnix-de-gnome-flashback() {
     'cups-pk-helper'  # session: printers in the settings
     'hunspell'  # session: spell checking, brings the dictionary through vyrnix-langpacks
   )
+  _look gnome-flashback
   _license
 }
 
 package_vyrnix-de-lxde() {
   pkgdesc='VyrnixOS desktop environment: LXDE desktop'
+  license=('GPL-2.0-or-later' 'MIT')
   depends=(
     'vyrnix-desktop-base'  # sound, network, Bluetooth, printing, fonts, language packs
+    'vyrnix-de-style'  # Vyrnix look: colors, icons, wallpaper
+    'vyrnix-openbox-theme'  # window frames, LXDE uses Openbox
     'vyrnix-greeter'  # login screen
     'xorg-server' 'xorg-xinit'  # session: X11, ReGreet starts it through startx
     # main: group lxde without the login manager lxdm
@@ -223,13 +273,17 @@ package_vyrnix-de-lxde() {
     'xarchiver'  # session: archives in the file manager PCManFM
     'system-config-printer' 'cups-pk-helper'  # session: printer settings
   )
+  _look lxde
   _license
 }
 
 package_vyrnix-de-lxqt() {
   pkgdesc='VyrnixOS desktop environment: LXQt desktop'
+  license=('GPL-2.0-or-later' 'MIT')
   depends=(
     'vyrnix-desktop-base'  # sound, network, Bluetooth, printing, fonts, language packs
+    'vyrnix-de-style'  # Vyrnix look: colors, icons, wallpaper
+    'vyrnix-openbox-theme'  # window frames, LXQt uses Openbox
     'vyrnix-greeter'  # login screen
     'xorg-server' 'xorg-xinit'  # session: X11, ReGreet starts it through startx
     # main: group lxqt with Openbox as window manager
@@ -250,6 +304,8 @@ package_vyrnix-de-lxqt() {
     'blueman'  # session: Bluetooth in the panel
     'system-config-printer' 'cups-pk-helper'  # session: printer settings
   )
+  backup=('etc/xdg/lxqt/lxqt.conf' 'etc/xdg/pcmanfm-qt/lxqt/settings.conf')
+  _look lxqt
   _license
 }
 
@@ -257,6 +313,7 @@ package_vyrnix-de-mate() {
   pkgdesc='VyrnixOS desktop environment: MATE desktop'
   depends=(
     'vyrnix-desktop-base'  # sound, network, Bluetooth, printing, fonts, language packs
+    'vyrnix-de-style'  # Vyrnix look: colors, icons, wallpaper
     'vyrnix-greeter'  # login screen
     'xorg-server' 'xorg-xinit'  # session: X11, ReGreet starts it through startx
     # main: group mate
@@ -278,15 +335,18 @@ package_vyrnix-de-mate() {
     'dconf-editor'  # tweak: all settings
     'hunspell'  # session: spell checking, brings the dictionary through vyrnix-langpacks
   )
+  _look mate
   _license
 }
 
 package_vyrnix-de-pantheon() {
   pkgdesc='VyrnixOS desktop environment: Pantheon desktop of elementary OS'
+  license=('GPL-3.0-or-later' 'MIT')
   # Left out of the group: lightdm-pantheon-greeter (a second login screen) and
   # pantheon-initial-setup, which creates the first user on that screen.
   depends=(
     'vyrnix-desktop-base'  # sound, network, Bluetooth, printing, fonts, language packs
+    'vyrnix-de-style'  # Vyrnix look: colors, icons, wallpaper
     'vyrnix-greeter'  # login screen
     # main: group pantheon without login screen and first start
     'capnet-assist' 'contractor' 'elementary-icon-theme' 'elementary-wallpapers' 'gala'
@@ -318,6 +378,9 @@ package_vyrnix-de-pantheon() {
     'file-roller'  # session: archives in the file manager
     'cups-pk-helper'  # session: printers in the settings
   )
+  backup=('etc/accountsservice/user-templates/administrator'
+    'etc/accountsservice/user-templates/standard')
+  _look pantheon
   _license
 }
 
@@ -325,6 +388,7 @@ package_vyrnix-de-phosh() {
   pkgdesc='VyrnixOS desktop environment: Phosh, the GNOME shell for phones and tablets'
   depends=(
     'vyrnix-desktop-base'  # sound, network, Bluetooth, printing, fonts, language packs
+    'vyrnix-de-style'  # Vyrnix look: colors, icons, wallpaper
     'vyrnix-greeter'  # login screen
     'stevia'  # main: on-screen keyboard; first, or pacman picks squeekboard, which conflicts with it
     'phosh' 'phoc'  # main: shell and compositor
@@ -346,6 +410,7 @@ package_vyrnix-de-plasma() {
   # Not the whole KDE collection (kde-applications-meta, about 200 programs).
   depends=(
     'vyrnix-desktop-base'  # sound, network, Bluetooth, printing, fonts, language packs
+    'vyrnix-de-style'  # Vyrnix look: colors, icons, wallpaper
     'plasma-login-manager'  # login screen of Plasma
     'plasma-meta'  # main: Plasma as Arch puts it together
     # session: terminal, files, archives, editor, pictures, documents
@@ -364,8 +429,10 @@ package_vyrnix-de-plasma() {
 
 package_vyrnix-de-plasma-mobile() {
   pkgdesc='VyrnixOS desktop environment: Plasma Mobile, the Plasma shell for phones and tablets'
+  license=('GPL-2.0-or-later' 'MIT')
   depends=(
     'vyrnix-desktop-base'  # sound, network, Bluetooth, printing, fonts, language packs
+    'vyrnix-de-style'  # Vyrnix look: colors, icons, wallpaper
     'plasma-login-manager'  # login screen of Plasma
     'plasma-mobile' 'plasma-settings'  # main: shell and settings (Arch wiki)
     'bluedevil' 'kscreen'  # session: Bluetooth, screens
@@ -373,18 +440,24 @@ package_vyrnix-de-plasma-mobile() {
     # goodie: browser, pictures, podcasts, camera of the project
     'angelfish' 'koko' 'kasts' 'plasma-camera'
   )
+  _look plasma-mobile
+  _shell_theme plasma-mobile org.kde.breeze.mobile layouts
   _license
 }
 
 package_vyrnix-de-plasma-bigscreen() {
   pkgdesc='VyrnixOS desktop environment: Plasma Bigscreen, the Plasma shell for televisions'
+  license=('GPL-2.0-or-later' 'MIT')
   depends=(
     'vyrnix-desktop-base'  # sound, network, Bluetooth, printing, fonts, language packs
+    'vyrnix-de-style'  # Vyrnix look: colors, icons, wallpaper
     'plasma-login-manager'  # login screen of Plasma
     'plasma-bigscreen'  # main: shell for television and remote control
     'bluedevil' 'kscreen'  # session: Bluetooth, screens
     'konsole' 'dolphin'  # session: terminal, files
   )
+  _look plasma-bigscreen
+  _shell_theme plasma-bigscreen org.kde.plasma.bigscreen layouts previews splash
   _license
 }
 
@@ -392,6 +465,7 @@ package_vyrnix-de-sugar() {
   pkgdesc='VyrnixOS desktop environment: Sugar learning environment for children'
   depends=(
     'vyrnix-desktop-base'  # sound, network, Bluetooth, printing, fonts, language packs
+    'vyrnix-de-style'  # Vyrnix look: colors, icons, wallpaper
     'vyrnix-greeter'  # login screen
     'xorg-server' 'xorg-xinit'  # session: X11, ReGreet starts it through startx
     'sugar'  # main: session
@@ -402,6 +476,7 @@ package_vyrnix-de-sugar() {
     'sugar-activity-record' 'sugar-activity-terminal' 'sugar-activity-turtleart'
     'sugar-activity-write'
   )
+  _look sugar
   _license
 }
 
@@ -409,6 +484,7 @@ package_vyrnix-de-xfce() {
   pkgdesc='VyrnixOS desktop environment: Xfce desktop'
   depends=(
     'vyrnix-desktop-base'  # sound, network, Bluetooth, printing, fonts, language packs
+    'vyrnix-de-style'  # Vyrnix look: colors, icons, wallpaper
     'vyrnix-greeter'  # login screen
     'xorg-server' 'xorg-xinit'  # session: X11, ReGreet starts it through startx
     # main: group xfce4
@@ -438,6 +514,7 @@ package_vyrnix-de-xfce() {
     'gnome-keyring'  # session: password store
     'system-config-printer' 'cups-pk-helper'  # session: printer settings
   )
+  _look xfce
   _license
 }
 

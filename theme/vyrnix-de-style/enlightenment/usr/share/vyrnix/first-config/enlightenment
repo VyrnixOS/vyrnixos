@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Enlightenment has no system-wide defaults for its look. Before the first
+# start vyrnix-first-config (package vyrnix-greeter) lays down the toolkit
+# settings of Enlightenment (/usr/share/elementary/config/standard/base.cfg)
+# with two values changed: the palette "vyrnix" and the theme "vyrnix:default",
+# which is its own theme with our wallpaper on top. The first-run setup still
+# runs; if the file exists, nothing is copied.
+# MODE SOURCE TARGET (below ~/.config)
+644 /usr/share/vyrnix/enlightenment/base.cfg ../.elementary/config/standard/base.cfg
