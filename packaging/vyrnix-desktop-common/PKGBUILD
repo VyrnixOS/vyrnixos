@@ -81,7 +81,7 @@ makedepends=('git')
 checkdepends=('python')
 install=vyrnix-desktop-common.install
 # Public repository at the release tag; git checks out exactly that tag.
-source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=desktop-v${pkgver}")
+source=("vyrnixos::git+https://github.com/VyrnixOS/vyrnixos.git#tag=desktop-v${pkgver}")
 sha256sums=('19240ac81d25e9bd65ceea02dcc38eb7dbc8160c162b9b544d0097f5d46fe387')
 
 check() {

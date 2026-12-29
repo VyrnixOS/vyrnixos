@@ -18,7 +18,7 @@ optdepends=('vyrnix-desktop-common: key table of sway, labwc, i3 and Openbox'
             'vyrnix-boot: Secure Boot and rollback')
 makedepends=('git')
 # Public repository at the release tag; git checks out exactly that tag.
-source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=welcome-v${pkgver}")
+source=("vyrnixos::git+https://github.com/VyrnixOS/vyrnixos.git#tag=welcome-v${pkgver}")
 sha256sums=('19240ac81d25e9bd65ceea02dcc38eb7dbc8160c162b9b544d0097f5d46fe387')
 
 build() {

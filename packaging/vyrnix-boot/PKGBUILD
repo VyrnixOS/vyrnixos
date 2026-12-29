@@ -30,7 +30,7 @@ backup=('etc/default/grub.d/40-vyrnix-boot.cfg'
         'etc/mkinitcpio.conf.d/50-vyrnix-boot.conf')
 install=vyrnix-boot.install
 # Public repository at the release tag; git checks out exactly that tag.
-source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=boot-v${pkgver}")
+source=("vyrnixos::git+https://github.com/VyrnixOS/vyrnixos.git#tag=boot-v${pkgver}")
 sha256sums=('88bb343ed0b49f0a4c1ceea7225fec916a0be01277cf7ed979e600625673ddf8')
 
 build() {

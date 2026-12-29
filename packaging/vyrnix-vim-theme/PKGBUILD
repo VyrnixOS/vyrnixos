@@ -18,7 +18,7 @@ license=('MIT')
 optdepends=('vim: the editor this colour scheme is for')
 makedepends=('git')
 # Public repository at the release tag; git checks out exactly that tag.
-source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=vim-theme-v${pkgver}")
+source=("vyrnixos::git+https://github.com/VyrnixOS/vyrnixos.git#tag=vim-theme-v${pkgver}")
 sha256sums=('68ea5842d8e9c744396df68c21d99ae2383d8236e85870462764134fe4480fa4')
 
 package() {

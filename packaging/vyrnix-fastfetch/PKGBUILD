@@ -18,7 +18,7 @@ optdepends=('fastfetch: the program this logo and configuration are for')
 makedepends=('git')
 backup=('etc/xdg/fastfetch/config.jsonc')
 # Public repository at the release tag; git checks out exactly that tag.
-source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=fastfetch-v${pkgver}")
+source=("vyrnixos::git+https://github.com/VyrnixOS/vyrnixos.git#tag=fastfetch-v${pkgver}")
 sha256sums=('75790f0bba4e6447ed0d759226b3649950f3794eb258939887d4f165dbc34d01')
 
 package() {

@@ -16,7 +16,7 @@ license=('MIT')
 makedepends=('git')
 backup=('etc/pacman.d/vyrnix-mirrorlist')
 # Public repository at the release tag; git checks out exactly that tag.
-source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=mirrorlist-v${pkgver}")
+source=("vyrnixos::git+https://github.com/VyrnixOS/vyrnixos.git#tag=mirrorlist-v${pkgver}")
 sha256sums=('5b5132fb29798885669998453030ed0ca4181e94bc15446c99d6bb861a115203')
 
 package() {

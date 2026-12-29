@@ -41,7 +41,7 @@ def package():
         "contributes": {"themes": [{
             "id": "Vyrnix", "label": "Vyrnix", "uiTheme": "vs-dark",
             "path": "./themes/vyrnix-color-theme.json"}]},
-        "repository": {"type": "git", "url": "https://git.vyrnixos.org/vyrnixos/vyrnixos.git"},
+        "repository": {"type": "git", "url": "https://github.com/VyrnixOS/vyrnixos.git"},
     }
 
 

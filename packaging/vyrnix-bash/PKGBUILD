@@ -34,7 +34,7 @@ optdepends=('wl-clipboard: copypath, copyfile and Ctrl+O under Wayland'
             'vyrnix-desktop-common: login screen and sessions')
 install=vyrnix-bash.install
 # Public repository at the release tag; git checks out exactly that tag.
-source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=bash-v${pkgver}")
+source=("vyrnixos::git+https://github.com/VyrnixOS/vyrnixos.git#tag=bash-v${pkgver}")
 sha256sums=('6ea081c8a3d24db471c53b66a747fc4acad0d53c4132c7cfe5e9d4e3bf437f2a')
 
 package() {

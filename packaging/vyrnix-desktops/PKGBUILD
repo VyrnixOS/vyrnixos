@@ -52,9 +52,9 @@ license=('MIT')
 makedepends=('git')
 # The MIT license text of the meta packages themselves (namcap: MIT needs it).
 # Public repository at the release tag; git checks out exactly that tag.
-source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=desktops-v${pkgver}"
+source=("vyrnixos::git+https://github.com/VyrnixOS/vyrnixos.git#tag=desktops-v${pkgver}"
         'LICENSE' 'first-config.bspwm' 'first-config.river')
-sha256sums=('0000000000000000000000000000000000000000000000000000000000000000'
+sha256sums=('9eee9845986e29b68ef3f091860c2fddc2a743023d45ea4b6a6802231369d84f'
             '64f6248201b29ba17e985eaa9ba1c59f6162bd45c58990cee4052928139bb786'
             '14a8a1cdf4c757562b1c6431b9bc077f4e8157592a5423f70a08dc2afa0bb833'
             '09af9156f674260e4fa55a15f6c8bfcd1917eeb5226d92e1f267376530dda581')

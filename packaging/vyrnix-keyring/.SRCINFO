@@ -8,7 +8,7 @@ pkgbase = vyrnix-keyring
 	license = MIT
 	makedepends = git
 	depends = pacman
-	source = vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=keyring-v20261206
+	source = vyrnixos::git+https://github.com/VyrnixOS/vyrnixos.git#tag=keyring-v20261206
 	sha256sums = 0e8e49dc9dfd02fa71204b4bc72668e902524ffbf0b0f9217bf266e66a3e0849
 
 pkgname = vyrnix-keyring

@@ -17,7 +17,7 @@ depends=('pacman')
 makedepends=('git')
 install=vyrnix-keyring.install
 # Public repository at the release tag; git checks out exactly that tag.
-source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=keyring-v${pkgver}")
+source=("vyrnixos::git+https://github.com/VyrnixOS/vyrnixos.git#tag=keyring-v${pkgver}")
 sha256sums=('0e8e49dc9dfd02fa71204b4bc72668e902524ffbf0b0f9217bf266e66a3e0849')
 
 package() {

@@ -19,7 +19,7 @@ license=('MIT')
 optdepends=('btop: the program this theme is for')
 makedepends=('git')
 # Public repository at the release tag; git checks out exactly that tag.
-source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=btop-theme-v${pkgver}")
+source=("vyrnixos::git+https://github.com/VyrnixOS/vyrnixos.git#tag=btop-theme-v${pkgver}")
 sha256sums=('9644668d2ea04a71e172c53e35a75d1b513a76ac895c47f6115443daa142b009')
 
 package() {

@@ -19,7 +19,7 @@ depends=('bash' 'pacman' 'systemd')
 makedepends=('git')
 checkdepends=('python')
 # Public repository at the release tag; git checks out exactly that tag.
-source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=langpacks-v${pkgver}")
+source=("vyrnixos::git+https://github.com/VyrnixOS/vyrnixos.git#tag=langpacks-v${pkgver}")
 sha256sums=('5dbe458901d254617702bc5ddc3deb95c85ef068a4034a69b465e69ba60cc9aa')
 
 check() {

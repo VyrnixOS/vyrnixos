@@ -24,7 +24,7 @@ Vergleiche den **vollständigen** Fingerprint mit diesem:
 
 **43B7 0B58 8E1F FA77 65A7  1D80 A283 3707 06D1 A125**
 
-Prüfe ihn zusätzlich auf einem zweiten Weg, zum Beispiel in der [README zum Keyring in unserem Quellcode](https://git.vyrnixos.org/vyrnixos/vyrnixos/src/branch/main/keyring/README.md) oder auf der Seite [Paket-Signaturen](/signierschluessel.html). Weicht etwas ab, hör hier auf.
+Prüfe ihn zusätzlich auf einem zweiten Weg, zum Beispiel in der [README zum Keyring in unserem Quellcode](https://github.com/VyrnixOS/vyrnixos/blob/main/keyring/README.md) oder auf der Seite [Paket-Signaturen](/signierschluessel.html). Weicht etwas ab, hör hier auf.
 
 ## 2. Dem Schlüssel in pacman vertrauen
 

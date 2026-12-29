@@ -20,7 +20,7 @@ license=('MIT')
 optdepends=('gimp: the program this theme is for')
 makedepends=('git')
 # Public repository at the release tag; git checks out exactly that tag.
-source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=gimp-theme-v${pkgver}")
+source=("vyrnixos::git+https://github.com/VyrnixOS/vyrnixos.git#tag=gimp-theme-v${pkgver}")
 sha256sums=('d71d1db49ce3ebffd087761ff8165a8ee10ac80aef9d227223426292a6021449')
 
 package() {

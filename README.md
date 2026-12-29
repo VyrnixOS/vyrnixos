@@ -41,7 +41,8 @@ trust the signing key, compare its full fingerprint as described on
 
 ## Source
 
-The canonical repository is <https://git.vyrnixos.org/vyrnixos/vyrnixos>.
+The public repository is <https://github.com/VyrnixOS/vyrnixos>;
+development happens on our own Git server.
 It is read-only for the public: there are no accounts to register, issues
 or pull requests. Contact: vyrnixos@gmail.com.
 

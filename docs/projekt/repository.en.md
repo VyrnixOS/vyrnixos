@@ -24,7 +24,7 @@ Compare the **complete** fingerprint with this one:
 
 **43B7 0B58 8E1F FA77 65A7  1D80 A283 3707 06D1 A125**
 
-Check it through a second way as well, for example in the [keyring README of our source code](https://git.vyrnixos.org/vyrnixos/vyrnixos/src/branch/main/keyring/README.md) or on the page [Package signatures](/signing-key.html). If anything differs, stop here.
+Check it through a second way as well, for example in the [keyring README of our source code](https://github.com/VyrnixOS/vyrnixos/blob/main/keyring/README.md) or on the page [Package signatures](/signing-key.html). If anything differs, stop here.
 
 ## 2. Trust the key in pacman
 

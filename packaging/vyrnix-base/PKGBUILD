@@ -45,7 +45,7 @@ depends=('base' 'sudo' 'vyrnix-keyring' 'vyrnix-mirrorlist'
 makedepends=('git')
 install=vyrnix-base.install
 # Public repository at the release tag; git checks out exactly that tag.
-source=("vyrnixos::git+https://git.vyrnixos.org/vyrnixos/vyrnixos.git#tag=base-v${pkgver}")
+source=("vyrnixos::git+https://github.com/VyrnixOS/vyrnixos.git#tag=base-v${pkgver}")
 sha256sums=('2e890a9b0d51c0946d7e7a6e1b073fdf53c9445edc4da5713f253b48ec81f385')
 
 package() {
