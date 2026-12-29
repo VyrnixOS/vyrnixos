@@ -5,6 +5,8 @@
 # Purpose meta packages (Ronny, 2026-12-10; extended 2026-12-11, work order
 # 2026-12-11-vyrnixos-system part G). They install no files but their
 # license, they only pull packages from the Arch repositories and [vyrnix].
+# One exception: vyrnix-proaudio brings the default buffer for JACK programs
+# (50-vyrnix-jack.conf, decision 2026-12-29).
 # All dependencies are hard (depends), non-free programs included, as Ronny
 # decided. Every name was checked with pacman -Si (2026-12-11); names that
 # Arch does not have (AUR only) are left out, see docs/pakete/vyrnix-meta.en.md.
@@ -24,15 +26,16 @@ pkgbase=vyrnix-meta
 pkgname=(vyrnix-system vyrnix-cli vyrnix-fonts vyrnix-graphics vyrnix-design
          vyrnix-multimedia vyrnix-proaudio vyrnix-proaudio-plugins vyrnix-gaming
          vyrnix-emulation vyrnix-office vyrnix-internet vyrnix-dev)
-pkgver=0.4.2
+pkgver=0.4.3
 pkgrel=1
 pkgdesc='VyrnixOS meta packages by purpose'
 arch=('any')
 url='https://vyrnixos.org'
 license=('MIT')
 # The MIT license text of the meta packages themselves (namcap: MIT needs it).
-source=('LICENSE')
-sha256sums=('64f6248201b29ba17e985eaa9ba1c59f6162bd45c58990cee4052928139bb786')
+source=('LICENSE' '50-vyrnix-jack.conf')
+sha256sums=('64f6248201b29ba17e985eaa9ba1c59f6162bd45c58990cee4052928139bb786'
+            '56e7b88a72fbaa1e3a6a5715ba1ef6a79c52fd1d95857d405594c3e00db728a8')
 
 _license() {
   install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
@@ -117,15 +120,19 @@ package_vyrnix-proaudio() {
   # realtime-privileges: also comes with vyrnix-settings, which gives the
   # rights to every user; kept here for systems with another kernel
   # wine-staging: yabridge runs Windows plugins without the gaming package
+  # rtirq is gone since 0.4.3: a higher interrupt priority for the audio
+  # interface did not reduce dropouts (measured 2026-12-28/29)
   depends=('vyrnix-langpacks' 'pipewire-jack' 'reaper' 'ardour' 'qtractor' 'rosegarden' 'lmms' 'hydrogen'
            'musescore' 'mixxx' 'audacity' 'sonic-visualiser'
            'carla' 'qpwgraph' 'jack-example-tools' 'a2jmidid' 'fluidsynth' 'soundfont-fluid'
            'libffado'
-           'realtime-privileges' 'rtirq' 'rt-tests' 'ladspa'
+           'realtime-privileges' 'rt-tests' 'ladspa'
            'yabridge' 'yabridgectl' 'wine-staging'
            # [vyrnix], AUR exception 2026-12-11: live looper
            'sooperlooper')
   _license
+  install -Dm644 "$srcdir/50-vyrnix-jack.conf" \
+    "$pkgdir/usr/share/pipewire/jack.conf.d/50-vyrnix-jack.conf"
 }
 
 package_vyrnix-proaudio-plugins() {
