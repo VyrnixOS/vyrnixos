@@ -20,7 +20,7 @@
 
 pkgname=sooperlooper
 pkgver=1.7.9
-pkgrel=1
+pkgrel=2
 pkgdesc='Live looping sampler: record, overdub, multiply and reverse loops in real time (JACK)'
 arch=('x86_64')
 url='https://sonosaurus.com/sooperlooper/'

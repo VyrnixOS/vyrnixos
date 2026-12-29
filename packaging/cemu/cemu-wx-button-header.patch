@@ -1,0 +1,22 @@
+From 9fb3c76b761d141045914cc907b0b805822c5500 Mon Sep 17 00:00:00 2001
+From: Colin Kinloch <colin@kinlo.ch>
+Date: Sun, 29 Jun 2025 18:36:22 +0100
+Subject: [PATCH] UI: Include wx button header for wxWidgets 3.3 compatibility
+ (#1621)
+
+---
+ src/gui/GettingStartedDialog.cpp | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/gui/GettingStartedDialog.cpp b/src/gui/GettingStartedDialog.cpp
+index 22426cf2f9..b613c38cd0 100644
+--- a/src/gui/GettingStartedDialog.cpp
++++ b/src/gui/GettingStartedDialog.cpp
+@@ -5,6 +5,7 @@
+ #include <wx/statbox.h>
+ #include <wx/msgdlg.h>
+ #include <wx/radiobox.h>
++#include <wx/button.h>
+ 
+ #include "config/ActiveSettings.h"
+ #include "gui/CemuApp.h"

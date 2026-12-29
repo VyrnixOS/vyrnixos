@@ -18,7 +18,13 @@
 # Options: Discord Rich Presence off (no contact with Discord), portable
 # mode off (it would look for a "portable" folder in /usr/bin), cubeb's
 # sanitizers off (debug tool; its submodule is not needed then).
-# One patch: cemu-no-update-check-outside-appimage.patch. The automatic
+# Two unchanged commits from upstream's main branch let 2.6 build with
+# wxWidgets 3.4 (in Arch since 2026-12-16; upstream issue 2153):
+#   cemu-wx-3.3-compat.patch     commit da98aa4176
+#   cemu-wx-button-header.patch  commit 9fb3c76b76
+# Two own patches. cemu-wx-3.4-colour-compare.patch: wxWidgets 3.4 needs an
+# explicit conversion in four comparisons, same behaviour.
+# cemu-no-update-check-outside-appimage.patch: the automatic
 # update check asks cemu.info without TLS certificate checks and can only
 # update an AppImage; upstream greys out the menu item outside an AppImage,
 # the patch applies that condition to the automatic check (Grundsatz 6).
@@ -30,7 +36,7 @@
 
 pkgname=cemu
 pkgver=2.6
-pkgrel=1
+pkgrel=2
 pkgdesc='Wii U emulator'
 arch=('x86_64')
 url='https://cemu.info'
@@ -49,12 +55,18 @@ source=("$pkgname::git+$_gh/cemu-project/Cemu.git#tag=v$pkgver"
         "cubeb::git+$_gh/mozilla/cubeb.git#commit=2071354a69aca7ed6df3b4222e305746c2113f60"
         "imgui::git+$_gh/ocornut/imgui.git#commit=f65bcf481ab34cd07d3909aab1479f409fa79f2f"
         "Vulkan-Headers::git+$_gh/KhronosGroup/Vulkan-Headers.git#commit=9b9fd871b08110cd8f0b74e721b03213d9cc3081"
+        "cemu-wx-3.3-compat.patch"
+        "cemu-wx-button-header.patch"
+        "cemu-wx-3.4-colour-compare.patch"
         "cemu-no-update-check-outside-appimage.patch")
 sha256sums=('cea3067241c230eb66ab92de1243fd4bc673e5acaa83471a7915bdd0b69561c3'
             '778720b0b08b122af1a958faf5bb1340d44fa33057124373c81822f1e1918e19'
             '27244495f4177d23aadc95bcd614b879da38125d93c3eaab01e458d5f7fe2044'
             'a6ad979304d025886b02b5f1c56afc4c4c007a0283e731ef0678df1a46c57280'
             '40c90294e0d3a46192f34f5b5721106176925fe0644a50daeeed6605a8d80c86'
+            '00589b9403a5d6f0721e38b8499b3b3b1f1d2647380262bf80592dc76a3a0079'
+            '4e55e9036c81e06541b98ea70124986b24c5ca8f373c192b35513ccde1c5ee2a'
+            'ec27e14cb6544fc08aee12cdc68f3d428db0411743c54e9899e6fac1095dae0d'
             '474598a193f55814840d7099cc901360c8891fc5227e28b1cabf6f1d3893c533')
 
 _submodule() {
@@ -66,7 +78,9 @@ _submodule() {
 prepare() {
   local m
   for m in ZArchive cubeb imgui Vulkan-Headers; do _submodule "$m"; done
-  git -C "$pkgname" apply "$srcdir/cemu-no-update-check-outside-appimage.patch"
+  for m in wx-3.3-compat wx-button-header wx-3.4-colour-compare no-update-check-outside-appimage; do
+    git -C "$pkgname" apply "$srcdir/cemu-$m.patch"
+  done
 }
 
 build() {

@@ -1,0 +1,43 @@
+VyrnixOS patch: wxWidgets 3.4 no longer compares wxColour with a plain
+number. The conversion that wxWidgets 3.2 did implicitly is written out;
+behaviour is unchanged. Upstream's main branch has rewritten this window
+(MPL-2.0, like Cemu).
+
+--- a/src/gui/debugger/RegisterWindow.cpp
++++ b/src/gui/debugger/RegisterWindow.cpp
+@@ -142,7 +142,7 @@
+ 	//const bool has_changed = register_value != m_prev_snapshot.gpr[i];
+ 	if (hasChanged)
+ 		value->SetForegroundColour(COLOR_RED);
+-	else if (value->GetForegroundColour() != COLOR_BLACK)
++	else if (value->GetForegroundColour() != wxColour(COLOR_BLACK))
+ 		value->SetForegroundColour(COLOR_BLACK);
+ 
+ 	value->ChangeValue(wxString::Format("%08x", registerValue));
+@@ -258,7 +258,7 @@
+ 		const bool has_changed = register_value != m_prev_snapshot.fpr[i].fp0int;
+ 		if (has_changed)
+ 			value->SetForegroundColour(COLOR_RED);
+-		else if (value->GetForegroundColour() != COLOR_BLACK)
++		else if (value->GetForegroundColour() != wxColour(COLOR_BLACK))
+ 			value->SetForegroundColour(COLOR_BLACK);
+ 		else
+ 			continue;
+@@ -279,7 +279,7 @@
+ 		const bool has_changed = register_value != m_prev_snapshot.fpr[i].fp1int;
+ 		if (has_changed)
+ 			value->SetForegroundColour(COLOR_RED);
+-		else if (value->GetForegroundColour() != COLOR_BLACK)
++		else if (value->GetForegroundColour() != wxColour(COLOR_BLACK))
+ 			value->SetForegroundColour(COLOR_BLACK);
+ 		else
+ 			continue;
+@@ -302,7 +302,7 @@
+ 		const bool has_changed = !std::equal(cr_bits_ptr, cr_bits_ptr + 4, cr_bits_ptr_cmp);
+ 		if (has_changed)
+ 			value->SetForegroundColour(COLOR_RED);
+-		else if (value->GetForegroundColour() != COLOR_BLACK)
++		else if (value->GetForegroundColour() != wxColour(COLOR_BLACK))
+ 			value->SetForegroundColour(COLOR_BLACK);
+ 		else
+ 			continue;
