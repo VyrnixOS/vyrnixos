@@ -32,7 +32,7 @@ backup=('etc/default/grub.d/40-vyrnix-boot.cfg'
 install=vyrnix-boot.install
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://github.com/VyrnixOS/vyrnixos.git#tag=boot-v${pkgver}")
-sha256sums=('0000000000000000000000000000000000000000000000000000000000000000')
+sha256sums=('24a03bbf08ba468f6eb52438f5877aab8e53590c9f71dac20ee0428877d0645e')
 
 build() {
   cd "$srcdir/vyrnixos/boot/theme"
