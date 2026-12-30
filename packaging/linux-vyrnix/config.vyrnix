@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 #
 # VyrnixOS changes to Arch's kernel configuration (config.x86_64, Arch
-# package linux 7.3.7.arch1-1). Merged with scripts/kconfig/merge_config.sh
+# package linux 7.3.11.arch1-2). Merged with scripts/kconfig/merge_config.sh
 # in the PKGBUILD; the PKGBUILD then checks that every option below is
 # really set (olddefconfig can drop options silently).
 #

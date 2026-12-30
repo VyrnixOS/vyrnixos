@@ -4,33 +4,29 @@
 #
 # Neural Amp Modeler LV2 plugin, unchanged from upstream (decision
 # 2026-12-10). Upstream builds against git submodules (NeuralAudio with
-# NeuralAmpModelerCore, AudioDSPTools, RTNeural, xsimd, math_approx and two
-# copies of Eigen; LV2 headers). Each one is pinned below to the commit the
-# tag v0.2.3 records, so the build is reproducible and every source has a
+# NeuralAmpModelerCore, RTNeural, xsimd, math_approx, AudioDsp with pffft,
+# Eigen; LV2 headers). Each one is pinned below to the commit the tag
+# v0.2.5 records, so the build is reproducible and every source has a
 # checksum. Built with upstream's Release type (-O3, NDEBUG) on top of
 # Arch's flags for x86-64 (tools/makepkg-repo.conf); upstream's
 # USE_NATIVE_ARCH (x86-64-v3) stays off, so the plugin runs on every x86-64
 # CPU.
 #
-# Two build fixes from upstream for CMake 4.5, which rejects an old form of
-# source_group() (it only names IDE file groups; the plugin is the same):
-#   nam-lv2-cmake-4.5-source-group.patch      upstream commit 20824db as it
-#                                             is (git format-patch)
-#   neuralaudio-cmake-4.5-source-group.patch  the change of NeuralAudio
-#     commit ca7abf7, redone for the pinned commit, where it does not apply
-#
 # Licences in the plugin: GPL-3.0-only (plugin), MIT (NeuralAudio,
-# NeuralAmpModelerCore, AudioDSPTools), BSD-3-Clause (RTNeural, xsimd,
-# math_approx), MPL-2.0 (Eigen, header-only; its BFloat16.h is Apache-2.0),
-# ISC (LV2 headers). Eigen's COPYING.* files are all shipped.
+# NeuralAmpModelerCore, AudioDsp, nlohmann/json), BSD-3-Clause (RTNeural,
+# xsimd, math_approx), MPL-2.0 (Eigen, header-only; its BFloat16.h is
+# Apache-2.0), the FFTPACK licence of pffft (LicenseRef-FFTPACK, a
+# permissive BSD-like text without an SPDX name of its own), ISC (LV2
+# headers). Eigen's COPYING.* files are all shipped.
 
 pkgname=neural-amp-modeler-lv2
-pkgver=0.2.3
+pkgver=0.2.5
 pkgrel=1
 pkgdesc='Neural Amp Modeler (NAM) as an LV2 plugin: amp and pedal captures played in real time'
 arch=('x86_64')
 url='https://github.com/mikeoliphant/neural-amp-modeler-lv2'
-license=('GPL-3.0-only' 'MIT' 'BSD-3-Clause' 'MPL-2.0' 'Apache-2.0' 'ISC')
+license=('GPL-3.0-only' 'MIT' 'BSD-3-Clause' 'MPL-2.0' 'Apache-2.0' 'ISC'
+         'LicenseRef-FFTPACK')
 depends=('glibc' 'libgcc' 'libstdc++')
 makedepends=('git' 'cmake')
 optdepends=('carla: LV2 host to load the plugin'
@@ -39,30 +35,24 @@ optdepends=('carla: LV2 host to load the plugin'
 _gh=https://github.com
 source=("$pkgname::git+$url.git#tag=v$pkgver"
         "lv2::git+$_gh/lv2/lv2.git#commit=e9d94328743d630e27a9d322015437fd9080695d"
-        "NeuralAudio::git+$_gh/mikeoliphant/NeuralAudio.git#commit=b1137e1db2d43670e7dcf6345ade7808613cac20"
-        "NeuralAmpModelerCore::git+$_gh/mikeoliphant/NeuralAmpModelerCore.git#commit=4c0ee78b71abd5eb20aec58562e7540f43caac3b"
-        "AudioDSPTools::git+$_gh/sdatkinson/AudioDSPTools.git#commit=0827c6c2fc0deced568536142ea86f189e0b98a1"
-        "eigen-nam::git+https://gitlab.com/libeigen/eigen.git#commit=bc3b39870ecb690a623a3f49149a358b95c5781d"
-        "eigen-dsp::git+https://gitlab.com/libeigen/eigen.git#commit=6d829e766ff1b1ab867d93631163cbc63ed5798f"
+        "NeuralAudio::git+$_gh/mikeoliphant/NeuralAudio.git#commit=5ccca52f92bc0ec96142f40e0df53a17c461d3cb"
+        "NeuralAmpModelerCore::git+$_gh/mikeoliphant/NeuralAmpModelerCore.git#commit=6c22f3f4aa3b13108cd2040296c856d077b7236b"
+        "AudioDsp::git+$_gh/mikeoliphant/AudioDsp.git#commit=48cf7928dc5a447d81247afc13b2549e9da431be"
+        "eigen::git+https://gitlab.com/libeigen/eigen.git#commit=bc3b39870ecb690a623a3f49149a358b95c5781d"
         "RTNeural::git+$_gh/mikeoliphant/RTNeural.git#commit=5909c44909cd6100367f62cd04b348de85d57dbf"
         "xsimd::git+$_gh/xtensor-stack/xsimd.git#commit=a00c81f7b9e808a42aedcf7da2fbb1f9a636da34"
         "math_approx::git+$_gh/Chowdhury-DSP/math_approx.git#commit=f6d55e70f0c5e888d3a0c4e252b02b530210c78a"
-        "argparse::git+$_gh/p-ranav/argparse.git#commit=d924b84eba1f0f0adf38b20b7b4829f6f65b6570"
-        "nam-lv2-cmake-4.5-source-group.patch"
-        "neuralaudio-cmake-4.5-source-group.patch")
-sha256sums=('e9f5b73abf9f053e73bb16f12fc05c8d86776a8ad41d18649ceb2eaeed5e68aa'
+        "argparse::git+$_gh/p-ranav/argparse.git#commit=d924b84eba1f0f0adf38b20b7b4829f6f65b6570")
+sha256sums=('5c33b70b22ebd5cff515cd5ae686cfb7240eba80f689b5d58886a18a4922ad3d'
             '65b9acc6517ea1706fe78de910a97879eecb58b152146fd47d740ef72307a05e'
-            '96994e719c6b7f1ca48dbf6ebc74685a129968ef48f1234101c87f11217c62ab'
-            '396643dafcf5a1cd08707cb7f8c259bd5653c7a2e7a2978a9f4562871ed402d3'
-            'a99b898dec838ed5aceaa1f8d7f2b7afbf45db7f24d81446da467befe75ac654'
+            '85d8aa00b351cf106d18cc09941533fe702ff3d2bb461c35c30ea1bb3d84cc93'
+            '403aed539fcb699254b944dab75825a7561e69baef819ac321edc78699f9d998'
+            '3b16a139412aadc15d4c4b19572c4b3b5b61d90393c628a64f04534372f51d62'
             '5f1252d70f39d43243b1346f3cdeb944178d6d28cd18c44ed3614625d371e6f0'
-            '313050f56c0821629dd033d0deb9c2e822c403511cbea665861cb667de50be60'
             '956b13689b72e19e4b742d701974fa836cea3bb58d4f52bff24f9d041f8a1f44'
             'b3602a70e79a010a5b71025e262c9121606e60fa2abff60eeda1a58841b62173'
             'ab4b6b6cac596d8161ec664cac46da66cba46e7f926dcd4816466cdb22f50f18'
-            '42b2b012a0724cfe279a79a520e63602d0dc7d549e8e56ea626018ffcc3f0bc9'
-            'c18c9ca4170b3bcc7c37b882cf5149a97053e4ce790004cc99766d67fef12b57'
-            'cde8da128d4ad0d3e158840fbceacbdcd83c6a4855767490bcd0e82752d12ff8')
+            '42b2b012a0724cfe279a79a520e63602d0dc7d549e8e56ea626018ffcc3f0bc9')
 
 # _submodule <repo dir> <submodule path> <local clone>: point a submodule
 # at the local clone of the pinned commit and check it out (no network)
@@ -81,13 +71,9 @@ prepare() {
   _submodule "$na" deps/RTNeural RTNeural
   _submodule "$na" deps/math_approx math_approx
   _submodule "$na" Utils/deps/argparse argparse
-  local core="$na/deps/NeuralAmpModelerCore"
-  _submodule "$core" Dependencies/eigen eigen-nam
-  _submodule "$core" Dependencies/AudioDSPTools AudioDSPTools
-  _submodule "$core/Dependencies/AudioDSPTools" Dependencies/eigen eigen-dsp
+  _submodule "$na" deps/AudioDsp AudioDsp
+  _submodule "$na" deps/eigen eigen
   _submodule "$na/deps/RTNeural" modules/xsimd xsimd
-  git -C "$r" apply "$srcdir/nam-lv2-cmake-4.5-source-group.patch"
-  git -C "$na" apply "$srcdir/neuralaudio-cmake-4.5-source-group.patch"
 }
 
 build() {
@@ -106,12 +92,14 @@ package() {
   install -Dm644 "$pkgname/CREDITS.md"  "$l/CREDITS.md"
   install -Dm644 "$na/LICENSE"                                  "$l/NeuralAudio.LICENSE"
   install -Dm644 "$na/deps/NeuralAmpModelerCore/LICENSE"        "$l/NeuralAmpModelerCore.LICENSE"
-  install -Dm644 "$na/deps/NeuralAmpModelerCore/Dependencies/AudioDSPTools/LICENSE" "$l/AudioDSPTools.LICENSE"
+  install -Dm644 "$na/deps/AudioDsp/LICENSE"                    "$l/AudioDsp.LICENSE"
+  install -Dm644 "$na/deps/AudioDsp/deps/pffft/LICENSE.txt"     "$l/pffft.LICENSE"
+  install -Dm644 "$na/deps/json/LICENSE.MIT"                    "$l/nlohmann-json.LICENSE"
   install -Dm644 "$na/deps/RTNeural/LICENSE"                    "$l/RTNeural.LICENSE"
   install -Dm644 "$na/deps/RTNeural/modules/xsimd/LICENSE"      "$l/xsimd.LICENSE"
   install -Dm644 "$na/deps/math_approx/LICENSE"                 "$l/math_approx.LICENSE"
   local f
-  for f in "$na"/deps/NeuralAmpModelerCore/Dependencies/eigen/COPYING.*; do
+  for f in "$na"/deps/eigen/COPYING.*; do
     install -Dm644 "$f" "$l/Eigen.${f##*/}"
   done
   install -Dm644 "$pkgname/deps/lv2/COPYING"                    "$l/lv2.COPYING"

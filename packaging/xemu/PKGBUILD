@@ -27,7 +27,7 @@
 # gen-license.py writes all texts into one LICENSE.txt.
 
 pkgname=xemu
-pkgver=0.8.140
+pkgver=0.8.141
 pkgrel=1
 pkgdesc='Original Xbox emulator'
 arch=('x86_64')
@@ -39,7 +39,7 @@ depends=('glibc' 'libgcc' 'libstdc++' 'libatomic' 'glib2' 'sdl3' 'libepoxy' 'lib
 makedepends=('git' 'meson' 'ninja' 'python' 'python-tomli' 'python-yaml' 'python-distlib'
              'python-pip' 'vulkan-headers')
 source=("https://github.com/xemu-project/xemu/releases/download/v$pkgver/$pkgname-$pkgver.tar.zst")
-sha256sums=('270fe278181e73cbc52293e47b67cfeb25a909a03522aab1553ba53d2f327386')
+sha256sums=('453952feba798eb26a469d0a8b9139f278034a90172f741f99c720ceaae38a03')
 
 build() {
   mkdir -p build
