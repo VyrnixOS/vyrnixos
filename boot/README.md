@@ -12,6 +12,7 @@ Arch is changed. The installer sets everything up.
 | File | Purpose |
 |---|---|
 | `/etc/default/grub.d/40-vyrnix-boot.cfg` | name, hidden menu (Esc or Shift), theme, other systems, snapshot menu |
+| `/etc/default/grub.d/90-vyrnix-snapshots.cfg`, `/usr/lib/systemd/system/grub-btrfsd.service.d/10-vyrnix-boot.conf` | gives the snapshots the same kernel options as the system (encryption, layer in RAM) |
 | `/etc/grub.d/01_vyrnix_boot_check` | shows the menu after a failed start |
 | `/usr/share/grub/themes/vyrnix/` | theme |
 | `/etc/mkinitcpio.conf.d/50-vyrnix-boot.conf`, `/usr/lib/initcpio/install/vyrnix-snapshot` | lets read-only snapshots start |

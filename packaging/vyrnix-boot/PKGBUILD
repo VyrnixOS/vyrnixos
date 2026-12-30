@@ -9,7 +9,7 @@
 # drop-ins; GRUB, grub-btrfs, snapper, snap-pac and sbctl come from Arch.
 
 pkgname=vyrnix-boot
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=1
 pkgdesc='VyrnixOS start-up: GRUB theme and menu, btrfs snapshots in the menu, zram swap, Secure Boot helper'
 arch=('any')
@@ -26,12 +26,13 @@ optdepends=('btrfs-progs: vyrnix-rollback'
             'os-prober: other systems in the GRUB menu')
 makedepends=('git' 'grub' 'adwaita-fonts' 'ttf-jetbrains-mono-nerd' 'imagemagick' 'librsvg')
 backup=('etc/default/grub.d/40-vyrnix-boot.cfg'
+        'etc/default/grub.d/90-vyrnix-snapshots.cfg'
         'etc/grub.d/01_vyrnix_boot_check'
         'etc/mkinitcpio.conf.d/50-vyrnix-boot.conf')
 install=vyrnix-boot.install
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://github.com/VyrnixOS/vyrnixos.git#tag=boot-v${pkgver}")
-sha256sums=('88bb343ed0b49f0a4c1ceea7225fec916a0be01277cf7ed979e600625673ddf8')
+sha256sums=('0000000000000000000000000000000000000000000000000000000000000000')
 
 build() {
   cd "$srcdir/vyrnixos/boot/theme"
@@ -50,6 +51,9 @@ build() {
 package() {
   local s="$srcdir/vyrnixos/boot"
   install -Dm644 "$s/40-vyrnix-boot.grub" "$pkgdir/etc/default/grub.d/40-vyrnix-boot.cfg"
+  install -Dm644 "$s/90-vyrnix-snapshots.grub" "$pkgdir/etc/default/grub.d/90-vyrnix-snapshots.cfg"
+  install -Dm755 "$s/vyrnix-grub-btrfsd" "$pkgdir/usr/lib/vyrnix-boot/vyrnix-grub-btrfsd"
+  install -Dm644 "$s/grub-btrfsd.conf" "$pkgdir/usr/lib/systemd/system/grub-btrfsd.service.d/10-vyrnix-boot.conf"
   install -Dm755 "$s/01_vyrnix_boot_check" "$pkgdir/etc/grub.d/01_vyrnix_boot_check"
   install -Dm644 -t "$pkgdir/usr/lib/systemd/system" "$s"/vyrnix-boot-ok.{service,timer}
   install -dm755 "$pkgdir/usr/lib/systemd/system/multi-user.target.wants"

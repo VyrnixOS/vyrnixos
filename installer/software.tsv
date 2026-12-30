@@ -7,13 +7,13 @@
 vyrnix-system	fixed	no	32	-	System tools	Systemwerkzeuge	File systems, firmware updates, package tools	Dateisysteme, Firmware-Updates, Paketwerkzeuge
 vyrnix-cli	fixed	yes	57	-	Command line	Kommandozeile	Useful tools for the terminal	Nützliche Werkzeuge für das Terminal
 vyrnix-fonts	fixed	no	0	-	Fonts	Schriften	All scripts, emoji, replacements for Arial, Times, Calibri	Alle Schriftsysteme, Emoji, Ersatz für Arial, Times, Calibri
-vyrnix-internet	on	no	664	-	Internet	Internet	Firefox, Chromium, Thunderbird, messengers, remote desktop	Firefox, Chromium, Thunderbird, Messenger, Fernzugriff
-vyrnix-multimedia	on	no	626	-	Multimedia	Multimedia	Play, cut and convert video, OBS Studio, Kdenlive, codecs	Videos abspielen, schneiden, umwandeln, OBS Studio, Kdenlive, Codecs
-vyrnix-office	on	no	413	-	Office	Büro	LibreOffice, PDF, printing and scanning, e-books	LibreOffice, PDF, Drucken und Scannen, E-Books
-vyrnix-graphics	off	no	431	-	Photo and images	Foto und Bild	GIMP, darktable, RawTherapee, digiKam, colour management	GIMP, darktable, RawTherapee, digiKam, Farbmanagement
-vyrnix-design	off	no	1310	-	Design and 3D	Gestaltung und 3D	Krita, Inkscape, Blender, FreeCAD, Scribus	Krita, Inkscape, Blender, FreeCAD, Scribus
-vyrnix-proaudio	off	no	502	REAPER	Pro audio	Pro-Audio	REAPER, Ardour, MuseScore, Mixxx, Windows plugins with yabridge	REAPER, Ardour, MuseScore, Mixxx, Windows-Plugins mit yabridge
-vyrnix-proaudio-plugins	off	no	767	-	Audio plugins	Audio-Plugins	Synthesizers, effects, amplifiers (LV2, VST3, CLAP)	Synthesizer, Effekte, Verstärker (LV2, VST3, CLAP)
-vyrnix-gaming	off	no	594	Steam	Gaming	Spiele	Steam, Lutris, Wine, GameMode, Gamescope, MangoHud	Steam, Lutris, Wine, GameMode, Gamescope, MangoHud
-vyrnix-emulation	off	no	454	-	Emulation	Emulation	Consoles and home computers: RetroArch, Dolphin, PCSX2, ScummVM	Konsolen und Heimcomputer: RetroArch, Dolphin, PCSX2, ScummVM
-vyrnix-dev	off	yes	609	-	Programming	Programmieren	Go, Python, Rust, JavaScript, C/C++, Git, editor Code	Go, Python, Rust, JavaScript, C/C++, Git, Editor Code
+vyrnix-internet	on	no	665	-	Internet	Internet	Firefox, Chromium, Thunderbird, messengers, remote desktop	Firefox, Chromium, Thunderbird, Messenger, Fernzugriff
+vyrnix-multimedia	on	no	629	-	Multimedia	Multimedia	Play, cut and convert video, OBS Studio, Kdenlive, codecs	Videos abspielen, schneiden, umwandeln, OBS Studio, Kdenlive, Codecs
+vyrnix-office	on	no	411	-	Office	Büro	LibreOffice, PDF, printing and scanning, e-books	LibreOffice, PDF, Drucken und Scannen, E-Books
+vyrnix-graphics	off	no	433	-	Photo and images	Foto und Bild	GIMP, darktable, RawTherapee, digiKam, colour management	GIMP, darktable, RawTherapee, digiKam, Farbmanagement
+vyrnix-design	off	no	1313	-	Design and 3D	Gestaltung und 3D	Krita, Inkscape, Blender, FreeCAD, Scribus	Krita, Inkscape, Blender, FreeCAD, Scribus
+vyrnix-proaudio	off	no	503	REAPER	Pro audio	Pro-Audio	REAPER, Ardour, MuseScore, Mixxx, Windows plugins with yabridge	REAPER, Ardour, MuseScore, Mixxx, Windows-Plugins mit yabridge
+vyrnix-proaudio-plugins	off	no	771	-	Audio plugins	Audio-Plugins	Synthesizers, effects, amplifiers (LV2, VST3, CLAP)	Synthesizer, Effekte, Verstärker (LV2, VST3, CLAP)
+vyrnix-gaming	off	no	601	Steam	Gaming	Spiele	Steam, Lutris, Wine, GameMode, Gamescope, MangoHud	Steam, Lutris, Wine, GameMode, Gamescope, MangoHud
+vyrnix-emulation	off	no	456	-	Emulation	Emulation	Consoles and home computers: RetroArch, Dolphin, PCSX2, ScummVM	Konsolen und Heimcomputer: RetroArch, Dolphin, PCSX2, ScummVM
+vyrnix-dev	off	yes	612	-	Programming	Programmieren	Go, Python, Rust, JavaScript, C/C++, Git, editor Code	Go, Python, Rust, JavaScript, C/C++, Git, Editor Code

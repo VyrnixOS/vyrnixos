@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Kernel options for the snapshots in the GRUB menu (package vyrnix-boot,
+# /etc/default/grub.d/). grub-btrfs reads only Arch's /etc/default/grub and
+# so forgets every option from the files in this folder: an encrypted system
+# could not open its disk, and the options of vyrnix-settings were
+# missing. This one variable reaches grub-btrfs. The number 90 matters: all
+# files that add options must be read before.
+export GRUB_BTRFS_SNAPSHOT_KERNEL_PARAMETERS="$GRUB_CMDLINE_LINUX $GRUB_CMDLINE_LINUX_DEFAULT $GRUB_BTRFS_SNAPSHOT_KERNEL_PARAMETERS"

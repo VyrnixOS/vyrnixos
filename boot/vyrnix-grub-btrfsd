@@ -1,0 +1,14 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Start grub-btrfsd with the GRUB settings of this system (package
+# vyrnix-boot, used by grub-btrfsd.service.d/10-vyrnix-boot.conf). The daemon
+# makes the snapshot menu new after every snapshot, without grub-mkconfig and
+# so without /etc/default/grub.d/*.cfg. Read them here in the same order as
+# grub-mkconfig; what is exported there reaches the snapshot menu.
+for f in /etc/default/grub /etc/default/grub.d/*.cfg; do
+    # shellcheck disable=SC1090  # files of the system
+    if [ -f "$f" ]; then . "$f"; fi
+done
+exec /usr/bin/grub-btrfsd "$@"

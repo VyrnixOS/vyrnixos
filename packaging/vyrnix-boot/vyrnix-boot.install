@@ -12,6 +12,12 @@ MSG
 }
 
 post_upgrade() {
+  # 0.1.2: grub-btrfsd starts through our script. Restart it now, so that the
+  # snapshot of this very update already gets a menu that works.
+  if [ -d /run/systemd/system ] && ! systemd-detect-virt -q --chroot; then
+    systemctl daemon-reload
+    systemctl try-restart grub-btrfsd.service
+  fi
   # The template only serves new installations; the settings in /etc belong to
   # the user. Say it only while the old value of our template is still there.
   grep -qs '^NUMBER_LIMIT="20"$' /etc/snapper/configs/root || return 0
