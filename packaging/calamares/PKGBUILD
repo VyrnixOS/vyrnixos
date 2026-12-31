@@ -20,7 +20,7 @@
 
 pkgname=calamares
 pkgver=3.4.3
-pkgrel=1
+pkgrel=2
 pkgdesc='Distribution-independent graphical installer framework'
 arch=('x86_64')
 url='https://calamares.codeberg.page/'
@@ -38,14 +38,14 @@ source=("git+https://codeberg.org/Calamares/calamares.git#tag=v$pkgver"
         'locale-timezone-from-language.patch'
         # VyrnixOS: partition names readable with dark colours
         'partition-labels-palette.patch'
-        # VyrnixOS: Btrfs subvolumes in /etc/fstab with KPMcore 26.12
-        'filesystem-names-lower-case.patch'
+        # upstream, after v3.4.3: subvolumes and swap in /etc/fstab with KPMcore 26.12
+        'kpmcore-26.12-names.patch'
         # VyrnixOS: notes on the first and last page
         'notes-english-german.patch')
 sha256sums=('f18c5bb80cb14c458d20fc61a3c517f30c9df97364679a4eec37103f65820ad2'
             '20f5fffbc3cd6b31b00744380dfc94747aff53e342225841a45490edfcefa008'
             '8399c226f4e6d035743d93619b9c41b418df05608741f24035b0e5835d74f752'
-            '0c78e974b38e1dadbb7f31191d01a11566566971ed745a6e9681b5c72c2e29f5'
+            '3b8486551690a3f496353ec8a2df7f1eba06f31b36550c38278c254926e35301'
             '746281478ba2cb196d6864c0ce418c3b9c96a2b4645ea94fa1c0038782fb986c')
 
 # Modules for other distributions and desktops: init systems and initramfs
@@ -58,7 +58,7 @@ _skip='dracut dracutlukscfg initramfs initramfscfg mkinitfs openrcdmcryptcfg
 prepare() {
   patch -d calamares -Np1 -i "$srcdir/locale-timezone-from-language.patch"
   patch -d calamares -Np1 -i "$srcdir/partition-labels-palette.patch"
-  patch -d calamares -Np1 -i "$srcdir/filesystem-names-lower-case.patch"
+  patch -d calamares -Np1 -i "$srcdir/kpmcore-26.12-names.patch"
   patch -d calamares -Np1 -i "$srcdir/notes-english-german.patch"
 }
 
