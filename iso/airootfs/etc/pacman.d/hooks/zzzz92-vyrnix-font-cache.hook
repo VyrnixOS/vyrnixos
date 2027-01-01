@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# remove from airootfs! (Arch's zzzz99 hook deletes this file afterwards)
+#
+# The ISO is built with a fixed SOURCE_DATE_EPOCH. fontconfig (seen with 2.19)
+# then takes every folder for as old as that date, and "fc-cache -s" of Arch's
+# hook keeps an index written early in the installation, with the fonts of one
+# package only. The live system had no symbols in the bar and no Asian or
+# Arabic letters. -r and -f write the index again in any case.
+# Installed systems are not affected, they have no SOURCE_DATE_EPOCH.
+[Trigger]
+Operation = Install
+Type = Package
+Target = *
+
+[Action]
+Description = Writing the font index of the ISO again...
+When = PostTransaction
+Exec = /usr/bin/fc-cache -rsf

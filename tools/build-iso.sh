@@ -113,6 +113,12 @@ chmod 755 "$WORK/bin/xorriso"
 PATH="$WORK/bin:$PATH" mkarchiso -v -w "$WORK/work" -o "$WORK/out" "$P"
 iso=$(ls "$WORK/out/"*.iso); n=${iso##*/}
 [ -s "$iso" ] || die "no ISO was built"
+# the font index must know all fonts (hook zzzz92-vyrnix-font-cache); with
+# SOURCE_DATE_EPOCH still set, a stale index shows here as in the live system
+fonts=$(chroot "$WORK/work/x86_64/airootfs" /usr/bin/fc-list : family)
+for f in "Symbols Nerd Font" "Noto Sans CJK JP" "Noto Sans Arabic"; do
+    grep -q -- "$f" <<<"$fonts" || die "the font index of the ISO does not know $f"
+done
 pacman --root "$WORK/work/x86_64/airootfs" --dbpath "$WORK/work/x86_64/airootfs/var/lib/pacman" -Q > "$OUT/${n%.iso}.packages.txt"
 mv "$iso" "$OUT/$n"
 (cd "$OUT" && sha256sum "$n" > sha256sums.txt && b2sum "$n" > b2sums.txt)
