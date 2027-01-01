@@ -13,7 +13,7 @@
 # taken from the release tag, like the other packages.
 
 pkgname=vyrnix-settings
-pkgver=0.4.0
+pkgver=0.4.1
 pkgrel=1
 pkgdesc='VyrnixOS run-time settings: CPU performance, scheduler, memory and I/O tuning'
 arch=('any')
@@ -22,7 +22,8 @@ license=('MIT')
 # realtime-privileges: real-time rights for every user (decision 2026-12-16)
 depends=('systemd' 'realtime-privileges')
 optdepends=('python: keep the CPU awake while USB audio is running (vyrnix-audio-awake)'
-            'pipewire: the same')
+            'pipewire: the same'
+            'wireplumber: reserve for the output of USB sound cards')
 checkdepends=('python')
 # These daemons change the governor or the energy preference and would
 # undo the performance settings (decision 2026-12-11). No Arch package
@@ -37,7 +38,7 @@ backup=('etc/cmdline.d/50-vyrnix-settings.conf'
 install=vyrnix-settings.install
 # Public repository at the release tag; git checks out exactly that tag.
 source=("vyrnixos::git+https://github.com/VyrnixOS/vyrnixos.git#tag=settings-v${pkgver}")
-sha256sums=('ae4a7dc85936ec5661a975d57cd1d6f7f56f16042a9438fee67ef35d533e7920')
+sha256sums=('e2f0a738cf00ed88364323cf4c7667cae4c45a0203c8a76cabcd538b9cf2eab9')
 
 check() {
   bash "$srcdir/vyrnixos/settings/tests/run-tests.sh"
@@ -59,6 +60,8 @@ package() {
   install -Dm644 -t "$pkgdir/usr/lib/systemd/system" "$s/vyrnix-scarlett-state.service"
   install -dm755 "$pkgdir/usr/lib/systemd/system/multi-user.target.wants"
   ln -s ../vyrnix-scarlett-state.service "$pkgdir/usr/lib/systemd/system/multi-user.target.wants/vyrnix-scarlett-state.service"
+  # reserve for USB outputs (decision 2027-01-01)
+  install -Dm644 -t "$pkgdir/usr/share/wireplumber/wireplumber.conf.d" "$s/40-vyrnix-usb-headroom.conf"
   install -Dm644 "$s/50-vyrnix-settings.cmdline" "$pkgdir/etc/cmdline.d/50-vyrnix-settings.conf"
   install -Dm644 "$s/50-vyrnix-settings.grub" "$pkgdir/etc/default/grub.d/50-vyrnix-settings.cfg"
   install -Dm644 "$s/60-vyrnix-realtime.limits" "$pkgdir/etc/security/limits.d/60-vyrnix-realtime.conf"
