@@ -7,7 +7,7 @@ SPDX-License-Identifier: MIT
 
 Jedes VyrnixOS-Paket lässt sich auf einem normalen Arch Linux aus dem signierten Repository `[vyrnix]` installieren. Arch bleibt Arch: Das Repository ergänzt nur Pakete und ersetzt nie eines von Arch.
 
-> VyrnixOS ist noch im Aufbau. Einen Installer gibt es noch nicht. Die Pakete laufen jeden Tag auf dem Rechner des Projekts, sind aber neu: Probiere sie auf einem System aus, auf dem ein Stolpern nicht weh tut, und sag uns, was dir auffällt.
+> Diese Anleitung ist für ein vorhandenes Arch Linux. Willst du VyrnixOS neu installieren, nimm die [ISO mit grafischem Installer](/herunterladen.html). Die Pakete laufen jeden Tag auf dem Rechner des Projekts, sind aber neu: Probiere sie auf einem System aus, auf dem ein Stolpern nicht weh tut, und sag uns, was dir auffällt.
 
 ## Bevor du anfängst
 

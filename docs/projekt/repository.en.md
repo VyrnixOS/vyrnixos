@@ -7,7 +7,7 @@ SPDX-License-Identifier: MIT
 
 Every VyrnixOS package can be installed on a normal Arch Linux system from the signed repository `[vyrnix]`. Arch stays Arch: the repository only adds packages, it never replaces one from Arch.
 
-> VyrnixOS is still being built. There is no installer yet. The packages run every day on the project's own machine, but they are new: try them on a system where a hiccup does not hurt, and tell us what you notice.
+> This guide is for an existing Arch Linux. To install VyrnixOS from scratch, use the [ISO with a graphical installer](/download.html). The packages run every day on the project's own machine, but they are new: try them on a system where a hiccup does not hurt, and tell us what you notice.
 
 ## Before you start
 
