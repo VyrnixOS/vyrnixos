@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# At shutdown, remove wrongly read settings of a Scarlett Solo, 2i2 or 4i4
+# 4th Gen from ALSA's saved state (package vyrnix-settings, decision
+# 2027-01-01). Reason and method: comment in
+# /usr/lib/vyrnix-settings/vyrnix-scarlett-state. Does nothing once the
+# running kernel has the fixed driver (linux-vyrnix 7.3.11-2).
+#
+# Does its work when it is stopped: units stop in reverse order, so "Before"
+# makes it run after alsa-restore.service has stored the state.
+# Started through the package's link in multi-user.target.wants.
+[Unit]
+Description=Forget wrongly read Scarlett 4th Gen settings at shutdown
+Documentation=https://vyrnixos.org
+Before=alsa-restore.service alsa-state.service
+RequiresMountsFor=/var/lib/alsa
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/true
+ExecStop=/usr/lib/vyrnix-settings/vyrnix-scarlett-state

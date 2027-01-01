@@ -44,7 +44,7 @@ _suffix=
 
 pkgbase=linux-vyrnix$_suffix
 pkgver=7.3.11
-pkgrel=1
+pkgrel=2
 _extra=
 [[ $_o3 = yes ]] && _extra+=', -O3'
 [[ $_nrcpus = 8192 ]] && _extra+=', 8192 CPUs'
@@ -91,6 +91,8 @@ _patches=(
   0005-amd-private-color.patch
   0006-hdmi-vrr-allm.patch
   0007-x86-64-isa-level.patch
+  0011-scarlett2-port-counts.patch
+  0012-scarlett2-gen4-firmware-2449.patch
 )
 source=(
   "https://cdn.kernel.org/pub/linux/kernel/v${pkgver%%.*}.x/$_srcname.tar."{xz,sign}
@@ -117,7 +119,9 @@ sha256sums+=('c0be7ba74962a23c1cec0e488e021fca471c5e0e96924f469fafa04e19609dac'
              '5ede9c6831f8bf0220085a34a9ef5757d0c1cac572e224b0f3c3d2aec56af935'
              'ecad642cbdd924f69099cda10678779b7fad8098b3b4392192c6b943f05929dd'
              'eba5a586ad058112d7c1d5ba20d25cb52032b932e3e3c2936bb52206e76acf3a'
-             '6607869b54a14f4098e94a40a87eddee1557f60735462a8936afb78d46475586')
+             '6607869b54a14f4098e94a40a87eddee1557f60735462a8936afb78d46475586'
+             'cdee7b07c362cd4a82038d319bf8084687fb34aa24800781402a7b96799c2675'
+             '154188689f11234238ccd22becf0a247d1295a25fdd9ff51bc81207ec028679f')
 if [[ $_o3 = yes ]]; then
   _patches+=(0008-o3.patch)
   source+=(0008-o3.patch)

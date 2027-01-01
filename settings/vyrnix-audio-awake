@@ -1,0 +1,88 @@
+#!/usr/bin/python3
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+"""Keep the CPU out of deep sleep states (C2, C3) while USB audio plays.
+
+With small buffers, waking up from C3 takes so long that USB audio packets
+go out empty: clicks that neither PipeWire nor ALSA count as xruns. Measured
+2027-01-01 (Scarlett 2i2, 256 samples, docs/projekt/messwerte-kernel.md):
+hundreds of gaps in 9 seconds without the limit, 0 or 1 with it.
+Only USB: built-in sound cards fetch their data on their own (DMA).
+
+The kernel keeps the limit only as long as /dev/cpu_dma_latency is open, so
+stopping this program restores the normal behaviour at once. The udev rule
+60-vyrnix-settings.rules gives the logged-in user access to the file.
+"""
+import codecs
+import json
+import os
+import select
+import struct
+import subprocess
+import sys
+import time
+
+LATENCY = "/dev/cpu_dma_latency"
+LIMIT_US = 2   # microseconds; on the test laptop C1 needs 1, C2 18, C3 350
+RELEASE_S = 5  # keep the limit for short pauses, e.g. between two tracks
+
+
+def is_sound(info):
+    """a USB sound card that is playing or recording"""
+    props = info.get("props") or {}
+    return (info.get("state") == "running"
+            and props.get("media.class", "").startswith("Audio/")
+            and props.get("device.bus") == "usb")
+
+
+def main():
+    dump = subprocess.Popen(["pw-dump", "--monitor", "--no-colors"], stdout=subprocess.PIPE)
+    out = dump.stdout.fileno()
+    utf8 = codecs.getincrementaldecoder("utf-8")()
+    parser = json.JSONDecoder()
+    text, active, fd, release, denied = "", set(), None, None, False
+    while True:
+        wait = None if release is None else max(0, release - time.monotonic())
+        if select.select([out], [], [], wait)[0]:
+            data = os.read(out, 1 << 20)
+            if not data:
+                return 1  # PipeWire is gone, systemd starts us again
+            text += utf8.decode(data)
+            while True:
+                text = text.lstrip()
+                try:
+                    objects, end = parser.raw_decode(text)
+                except ValueError:
+                    break  # not complete yet
+                text = text[end:]
+                for o in objects:
+                    if o.get("info") and is_sound(o["info"]):
+                        active.add(o["id"])
+                    else:
+                        active.discard(o["id"])
+        if not active:
+            denied = False
+        if active:
+            release = None
+            if fd is None and not denied:
+                try:
+                    fd = os.open(LATENCY, os.O_WRONLY)
+                except PermissionError as e:
+                    # not logged in at this computer (e.g. over SSH): no
+                    # right to keep its CPU awake; try again at the next sound
+                    denied = True
+                    print(f"no access, deep CPU sleep stays on: {e}", flush=True)
+                    continue
+                os.write(fd, struct.pack("i", LIMIT_US))
+                print("USB audio is running: deep CPU sleep off", flush=True)
+        elif fd is not None:
+            if release is None:
+                release = time.monotonic() + RELEASE_S
+            elif time.monotonic() >= release:
+                os.close(fd)
+                fd = release = None
+                print("USB audio is silent: deep CPU sleep on", flush=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

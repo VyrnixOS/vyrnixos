@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Keep the CPU out of deep sleep states while a USB sound card plays or
+# records (package vyrnix-settings, decision 2027-01-01). Without it, small
+# buffers click: see the comment in /usr/lib/vyrnix-settings/vyrnix-audio-awake.
+# Costs a little more power, but only while USB audio is running.
+#
+# Starts and stops with PipeWire (link in pipewire.service.wants). Switch it
+# off for one user:  systemctl --user mask --now vyrnix-audio-awake.service
+# or for all users:  systemctl --global mask vyrnix-audio-awake.service
+[Unit]
+Description=Keep the CPU out of deep sleep while USB audio is running
+Documentation=https://vyrnixos.org
+BindsTo=pipewire.service
+After=pipewire.service
+# not for the login screen and other system users
+ConditionUser=!@system
+# optional dependency python; pw-dump belongs to pipewire
+ConditionPathExists=/usr/bin/python3
+ConditionPathExists=/usr/bin/pw-dump
+ConditionPathExists=/dev/cpu_dma_latency
+
+[Service]
+ExecStart=/usr/lib/vyrnix-settings/vyrnix-audio-awake
+Restart=on-failure
+RestartSec=5

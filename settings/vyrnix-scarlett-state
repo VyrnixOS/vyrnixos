@@ -1,0 +1,48 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 The VyrnixOS Authors <https://vyrnixos.org>
+# SPDX-License-Identifier: MIT
+#
+# Forget wrongly read settings of a Scarlett Solo, 2i2 or 4i4 4th Gen.
+#
+#   vyrnix-scarlett-state [STATE-FILE [KALLSYMS]]
+#
+# Firmware 2449 and newer (4i4: 2432) moved the settings inside the device.
+# Drivers without mainline commit 848a68e764a7 read them from the old places,
+# and at shutdown "alsactl store" saves that garbage. The first start with a
+# fixed driver would then write it into the device: muted inputs, wrong
+# direct monitor mix (seen 2027-01-01). So after alsactl has stored, this
+# script removes the entry of such a device from the file, but only if the
+# running driver lacks the fix. Nothing is lost: the device keeps its
+# settings itself. Entries of other sound cards stay as they are.
+set -euo pipefail
+
+state=${1:-/var/lib/alsa/asound.state}
+syms=${2:-/proc/kallsyms}
+[ -f "$state" ] || exit 0
+
+# Driver not loaded: it stored nothing. The second function came with the fix.
+grep -q ' scarlett2_' "$syms" || exit 0
+if grep -q ' scarlett2_notify_select_pcm_in' "$syms"; then exit 0; fi
+
+# The driver's oldest supported firmware tells these three devices from all
+# others: 2115 (Solo, 2i2) and 2089 (4i4).
+new=$(mktemp "$state.XXXXXX")
+trap 'rm -f "$new"' EXIT
+awk '
+  /^state\./ { entry = ""; fw = min = 0; name = ""; inside = 1 }
+  !inside    { print; next }
+  { entry = entry $0 "\n" }
+  $1 == "name"  { name = $0 }
+  $1 == "value" && name ~ /\x27Firmware Version\x27/         { fw = $2 }
+  $1 == "value" && name ~ /\x27Minimum Firmware Version\x27/ { min = $2 }
+  /^}/ {
+    inside = 0
+    if ((min == 2115 && fw >= 2449) || (min == 2089 && fw >= 2432)) next
+    printf "%s", entry
+  }
+  END { if (inside) printf "%s", entry }
+' "$state" > "$new"
+cmp -s "$state" "$new" && exit 0
+chmod --reference="$state" "$new"
+mv "$new" "$state"
+echo "removed wrongly read Scarlett 4th Gen settings from $state"

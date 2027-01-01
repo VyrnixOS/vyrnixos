@@ -3,15 +3,17 @@
 # SPDX-License-Identifier: MIT
 #
 # Run-time settings of VyrnixOS (work order 2026-12-08-linux-vyrnix-patches,
-# part C, grundsystem-02 part C, 2026-12-11-vyrnixos-system part A and 2026-12-16-iso-calamares):
+# part C, grundsystem-02 part C, 2026-12-11-vyrnixos-system part A and 2026-12-16-iso-calamares,
+# decision 2027-01-01):
 # sysctl, udev, tmpfiles, a oneshot unit for the EEVDF start values, kernel
-# options for unified kernel images and GRUB, real-time rights. Every value is commented in its file. Only drop-ins, no Arch file
+# options for unified kernel images and GRUB, real-time rights, services for
+# USB audio. Every value is commented in its file. Only drop-ins, no Arch file
 # is changed; removing the package restores Arch's defaults at the next
 # boot. The files live in settings/ of the public repository and are
 # taken from the release tag, like the other packages.
 
 pkgname=vyrnix-settings
-pkgver=0.3.0
+pkgver=0.4.0
 pkgrel=1
 pkgdesc='VyrnixOS run-time settings: CPU performance, scheduler, memory and I/O tuning'
 arch=('any')
@@ -19,6 +21,9 @@ url='https://vyrnixos.org'
 license=('MIT')
 # realtime-privileges: real-time rights for every user (decision 2026-12-16)
 depends=('systemd' 'realtime-privileges')
+optdepends=('python: keep the CPU awake while USB audio is running (vyrnix-audio-awake)'
+            'pipewire: the same')
+checkdepends=('python')
 # These daemons change the governor or the energy preference and would
 # undo the performance settings (decision 2026-12-11). No Arch package
 # needs power-profiles-daemon hard (pactree -rs, 2026-12-11: only optional
@@ -34,6 +39,10 @@ install=vyrnix-settings.install
 source=("vyrnixos::git+https://github.com/VyrnixOS/vyrnixos.git#tag=settings-v${pkgver}")
 sha256sums=('ae4a7dc85936ec5661a975d57cd1d6f7f56f16042a9438fee67ef35d533e7920')
 
+check() {
+  bash "$srcdir/vyrnixos/settings/tests/run-tests.sh"
+}
+
 package() {
   local s="$srcdir/vyrnixos/settings"
   install -Dm644 "$s/70-vyrnix-settings.conf" "$pkgdir/usr/lib/sysctl.d/70-vyrnix-settings.conf"
@@ -42,6 +51,14 @@ package() {
   install -Dm644 "$s/vyrnix-sched-tunables.service" "$pkgdir/usr/lib/systemd/system/vyrnix-sched-tunables.service"
   install -dm755 "$pkgdir/usr/lib/systemd/system/sysinit.target.wants"
   ln -s ../vyrnix-sched-tunables.service "$pkgdir/usr/lib/systemd/system/sysinit.target.wants/vyrnix-sched-tunables.service"
+  # USB audio (decision 2027-01-01): one user service, one system service
+  install -Dm755 -t "$pkgdir/usr/lib/vyrnix-settings" "$s/vyrnix-audio-awake" "$s/vyrnix-scarlett-state"
+  install -Dm644 -t "$pkgdir/usr/lib/systemd/user" "$s/vyrnix-audio-awake.service"
+  install -dm755 "$pkgdir/usr/lib/systemd/user/pipewire.service.wants"
+  ln -s ../vyrnix-audio-awake.service "$pkgdir/usr/lib/systemd/user/pipewire.service.wants/vyrnix-audio-awake.service"
+  install -Dm644 -t "$pkgdir/usr/lib/systemd/system" "$s/vyrnix-scarlett-state.service"
+  install -dm755 "$pkgdir/usr/lib/systemd/system/multi-user.target.wants"
+  ln -s ../vyrnix-scarlett-state.service "$pkgdir/usr/lib/systemd/system/multi-user.target.wants/vyrnix-scarlett-state.service"
   install -Dm644 "$s/50-vyrnix-settings.cmdline" "$pkgdir/etc/cmdline.d/50-vyrnix-settings.conf"
   install -Dm644 "$s/50-vyrnix-settings.grub" "$pkgdir/etc/default/grub.d/50-vyrnix-settings.cfg"
   install -Dm644 "$s/60-vyrnix-realtime.limits" "$pkgdir/etc/security/limits.d/60-vyrnix-realtime.conf"

@@ -525,6 +525,9 @@ _uki = [x for x in open("settings/50-vyrnix-settings.cmdline").read().splitlines
 _g = subprocess.run(["sh", "-c", 'GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3 quiet"; . ./settings/50-vyrnix-settings.grub; echo "$GRUB_CMDLINE_LINUX_DEFAULT"'],
                     capture_output=True, text=True).stdout.strip()
 report("vyrnix-settings: Kernel-Optionen für GRUB wie für UKIs, Archs Optionen bleiben", _g == "loglevel=3 quiet " + " ".join(_uki), _g)
+_r = subprocess.run(["settings/tests/run-tests.sh"], capture_output=True, text=True)
+report("vyrnix-settings: Tests (Dienste für USB-Audio und Scarlett)", _r.returncode == 0,
+       (_r.stdout.strip().splitlines() or [""])[-1])
 _r = subprocess.run(["desktop/tests/run-tests.sh"], capture_output=True, text=True)
 report("vyrnix-desktop-common: Tests (Tastatur, Sitzungsliste, Autostart)", _r.returncode == 0,
        (_r.stdout.strip().splitlines() or [""])[-1])
